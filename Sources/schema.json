@@ -1,0 +1,3405 @@
+{
+  "itemTypes": [
+    {
+      "itemType": "journalArticle",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "publicationTitle"
+        },
+        {
+          "field": "journalAbbreviation"
+        },
+        {
+          "field": "ISSN"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "issue"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "seriesTitle"
+        },
+        {
+          "field": "pmid"
+        },
+        {
+          "field": "pmcid"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "reviewedAuthor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "preprint",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "repository"
+        },
+        {
+          "field": "versionNumber"
+        },
+        {
+          "field": "arxiv"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "conferencePaper",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "conferenceName"
+        },
+        {
+          "field": "proceedingsTitle"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "series"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "book",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "numPages"
+        },
+        {
+          "field": "series"
+        },
+        {
+          "field": "seriesNumber"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "seriesEditor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "bookSection",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "bookTitle"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "series"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "bookAuthor"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "seriesEditor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "thesis",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "university"
+        },
+        {
+          "field": "thesisType"
+        },
+        {
+          "field": "numPages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "report",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "institution"
+        },
+        {
+          "field": "reportNumber"
+        },
+        {
+          "field": "reportType"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "seriesTitle"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "dataset",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "repository"
+        },
+        {
+          "field": "repositoryLocation"
+        },
+        {
+          "field": "versionNumber"
+        },
+        {
+          "field": "format"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "computerProgram",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "company"
+        },
+        {
+          "field": "versionNumber"
+        },
+        {
+          "field": "programmingLanguage"
+        },
+        {
+          "field": "system"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "programmer"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "patent",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "country"
+        },
+        {
+          "field": "patentNumber"
+        },
+        {
+          "field": "assignee"
+        },
+        {
+          "field": "applicationNumber"
+        },
+        {
+          "field": "filingDate"
+        },
+        {
+          "field": "issueDate"
+        },
+        {
+          "field": "priorityNumbers"
+        },
+        {
+          "field": "legalStatus"
+        },
+        {
+          "field": "references"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "inventor"
+        },
+        {
+          "creatorType": "attorneyAgent"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "standard",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "organization"
+        },
+        {
+          "field": "number"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "magazineArticle",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "publicationTitle"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "issue"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "ISSN"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "reviewedAuthor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "newspaperArticle",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "publicationTitle"
+        },
+        {
+          "field": "section"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "ISSN"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "webpage",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "websiteTitle"
+        },
+        {
+          "field": "websiteType"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "blogPost",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "blogTitle"
+        },
+        {
+          "field": "postType"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "forumPost",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "forumTitle"
+        },
+        {
+          "field": "postType"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "dictionaryEntry",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "dictionaryTitle"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "encyclopediaArticle",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "encyclopediaTitle"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "volume"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "manuscript",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "manuscriptType"
+        },
+        {
+          "field": "numPages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "presentation",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "meetingName"
+        },
+        {
+          "field": "presentationType"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "presenter"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "document",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "format"
+        },
+        {
+          "field": "numPages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "map",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "mapType"
+        },
+        {
+          "field": "scale"
+        },
+        {
+          "field": "edition"
+        },
+        {
+          "field": "ISBN"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "cartographer"
+        },
+        {
+          "creatorType": "editor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "artwork",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "artworkMedium"
+        },
+        {
+          "field": "artworkSize"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "artist"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "audioRecording",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "label"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "format"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "performer"
+        },
+        {
+          "creatorType": "composer"
+        },
+        {
+          "creatorType": "producer"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "videoRecording",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "studio"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "format"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "director"
+        },
+        {
+          "creatorType": "producer"
+        },
+        {
+          "creatorType": "scriptwriter"
+        },
+        {
+          "creatorType": "castMember"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "film",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "studio"
+        },
+        {
+          "field": "genre"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "director"
+        },
+        {
+          "creatorType": "producer"
+        },
+        {
+          "creatorType": "scriptwriter"
+        },
+        {
+          "creatorType": "castMember"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "podcast",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "programTitle"
+        },
+        {
+          "field": "episodeNumber"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "podcaster"
+        },
+        {
+          "creatorType": "guest"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "radioBroadcast",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "network"
+        },
+        {
+          "field": "programTitle"
+        },
+        {
+          "field": "episodeNumber"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "director"
+        },
+        {
+          "creatorType": "producer"
+        },
+        {
+          "creatorType": "castMember"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "tvBroadcast",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "network"
+        },
+        {
+          "field": "programTitle"
+        },
+        {
+          "field": "episodeNumber"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "director"
+        },
+        {
+          "creatorType": "producer"
+        },
+        {
+          "creatorType": "scriptwriter"
+        },
+        {
+          "creatorType": "castMember"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "interview",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "interviewMedium"
+        },
+        {
+          "field": "runningTime"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "interviewee"
+        },
+        {
+          "creatorType": "interviewer"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "letter",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "letterType"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "recipient"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "email",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "recipient"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "instantMessage",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "recipient"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "bill",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "billNumber"
+        },
+        {
+          "field": "legislativeBody"
+        },
+        {
+          "field": "session"
+        },
+        {
+          "field": "code"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "sponsor"
+        },
+        {
+          "creatorType": "cosponsor"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "case",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "court"
+        },
+        {
+          "field": "docketNumber"
+        },
+        {
+          "field": "dateDecided"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "counsel"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "hearing",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "committee"
+        },
+        {
+          "field": "legislativeBody"
+        },
+        {
+          "field": "session"
+        },
+        {
+          "field": "number"
+        },
+        {
+          "field": "pages"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "counsel"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    },
+    {
+      "itemType": "statute",
+      "fields": [
+        {
+          "field": "title"
+        },
+        {
+          "field": "abstractNote"
+        },
+        {
+          "field": "DOI"
+        },
+        {
+          "field": "date"
+        },
+        {
+          "field": "affiliation"
+        },
+        {
+          "field": "keywords"
+        },
+        {
+          "field": "code"
+        },
+        {
+          "field": "codeNumber"
+        },
+        {
+          "field": "publicLawNumber"
+        },
+        {
+          "field": "dateEnacted"
+        },
+        {
+          "field": "section"
+        },
+        {
+          "field": "language"
+        },
+        {
+          "field": "publisher"
+        },
+        {
+          "field": "place"
+        },
+        {
+          "field": "shortTitle"
+        },
+        {
+          "field": "citationKey"
+        },
+        {
+          "field": "rights"
+        },
+        {
+          "field": "url"
+        },
+        {
+          "field": "accessDate"
+        },
+        {
+          "field": "archive"
+        },
+        {
+          "field": "archiveLocation"
+        },
+        {
+          "field": "libraryCatalog"
+        },
+        {
+          "field": "callNumber"
+        },
+        {
+          "field": "extra"
+        }
+      ],
+      "creatorTypes": [
+        {
+          "creatorType": "author"
+        },
+        {
+          "creatorType": "translator"
+        },
+        {
+          "creatorType": "contributor"
+        }
+      ]
+    }
+  ],
+  "locales": {
+    "zh-CN": {
+      "fields": {
+        "title": "原题名",
+        "abstractNote": "内容提要",
+        "DOI": "DOI",
+        "publicationTitle": "来源刊物",
+        "date": "日期",
+        "ISSN": "ISSN",
+        "ISBN": "ISBN",
+        "journalAbbreviation": "期刊简称",
+        "volume": "卷",
+        "issue": "期",
+        "pages": "起止页",
+        "numPages": "总页数",
+        "edition": "版本",
+        "publisher": "出版机构",
+        "place": "出版地",
+        "language": "语种",
+        "shortTitle": "简称",
+        "series": "丛书或系列",
+        "seriesNumber": "系列编号",
+        "seriesTitle": "系列名称",
+        "section": "版面或章节",
+        "extra": "补充信息",
+        "archive": "馆藏机构",
+        "archiveLocation": "馆藏位置",
+        "libraryCatalog": "目录来源",
+        "callNumber": "索取号",
+        "rights": "权利说明",
+        "url": "资源地址",
+        "accessDate": "访问日期",
+        "citationKey": "文献引用键",
+        "affiliation": "作者单位",
+        "keywords": "主题词",
+        "pmid": "PMID",
+        "pmcid": "PMCID",
+        "arxiv": "arXiv编号",
+        "bookTitle": "收录书名",
+        "conferenceName": "会议",
+        "proceedingsTitle": "论文集",
+        "institution": "出具机构",
+        "reportNumber": "报告编号",
+        "reportType": "报告类别",
+        "university": "学位授予单位",
+        "thesisType": "学位类别",
+        "repository": "存储库",
+        "repositoryLocation": "存储位置",
+        "versionNumber": "版本标识",
+        "format": "载体格式",
+        "organization": "组织",
+        "number": "编号",
+        "websiteTitle": "站点",
+        "websiteType": "页面类别",
+        "blogTitle": "博客",
+        "forumTitle": "论坛",
+        "postType": "帖子类别",
+        "dictionaryTitle": "词典名",
+        "encyclopediaTitle": "百科全书名",
+        "programmingLanguage": "编程语言",
+        "system": "适用系统",
+        "company": "企业",
+        "assignee": "受让方",
+        "patentNumber": "专利号",
+        "applicationNumber": "申请号",
+        "filingDate": "提交日期",
+        "issueDate": "发布日",
+        "country": "所在国家",
+        "priorityNumbers": "优先权号",
+        "references": "引用说明",
+        "legalStatus": "法律状态",
+        "court": "审判机构",
+        "docketNumber": "案号",
+        "dateDecided": "裁决日期",
+        "code": "法规汇编",
+        "codeNumber": "法规号",
+        "publicLawNumber": "公法编号",
+        "dateEnacted": "颁布日期",
+        "legislativeBody": "立法机关",
+        "session": "届次",
+        "billNumber": "法案编号",
+        "committee": "委员会",
+        "meetingName": "活动名称",
+        "presentationType": "报告形式",
+        "runningTime": "时长",
+        "studio": "制作方",
+        "network": "播出平台",
+        "programTitle": "节目",
+        "episodeNumber": "集数",
+        "label": "发行厂牌",
+        "artworkSize": "尺寸",
+        "artworkMedium": "创作材料",
+        "scale": "比例",
+        "mapType": "地图类别",
+        "interviewMedium": "采访形式",
+        "letterType": "信件类别",
+        "manuscriptType": "稿件类别",
+        "genre": "体裁"
+      },
+      "creatorTypes": {
+        "author": "作者",
+        "editor": "编辑",
+        "translator": "译者",
+        "contributor": "其他贡献者",
+        "bookAuthor": "原书作者",
+        "seriesEditor": "丛书主编",
+        "reviewedAuthor": "被评作品作者",
+        "programmer": "开发者",
+        "inventor": "发明人",
+        "attorneyAgent": "专利代理人",
+        "director": "导演",
+        "producer": "制片人",
+        "scriptwriter": "编剧",
+        "castMember": "演员",
+        "presenter": "报告人",
+        "interviewee": "受访者",
+        "interviewer": "采访者",
+        "recipient": "收件人",
+        "artist": "创作者",
+        "performer": "表演者",
+        "composer": "作曲者",
+        "cartographer": "制图者",
+        "sponsor": "提案人",
+        "cosponsor": "共同提案人",
+        "counsel": "法律顾问",
+        "podcaster": "主播",
+        "guest": "嘉宾"
+      },
+      "itemTypes": {
+        "journalArticle": "期刊论文",
+        "preprint": "预印稿",
+        "conferencePaper": "会议论文",
+        "book": "书籍",
+        "bookSection": "书中章节",
+        "thesis": "学位论文",
+        "report": "研究报告",
+        "dataset": "数据集",
+        "computerProgram": "软件",
+        "patent": "专利",
+        "standard": "标准规范",
+        "magazineArticle": "杂志文章",
+        "newspaperArticle": "报刊文章",
+        "webpage": "网页",
+        "blogPost": "博客文章",
+        "forumPost": "论坛内容",
+        "dictionaryEntry": "词典条目",
+        "encyclopediaArticle": "百科条目",
+        "manuscript": "未出版稿",
+        "presentation": "会议报告",
+        "document": "普通文档",
+        "map": "地图",
+        "artwork": "艺术作品",
+        "audioRecording": "录音",
+        "videoRecording": "视频资料",
+        "film": "电影",
+        "podcast": "播客节目",
+        "radioBroadcast": "广播节目",
+        "tvBroadcast": "电视节目",
+        "interview": "访谈",
+        "letter": "书信",
+        "email": "电子邮件",
+        "instantMessage": "即时通信",
+        "bill": "议案",
+        "case": "司法案例",
+        "hearing": "听证材料",
+        "statute": "法律条文"
+      }
+    }
+  }
+}

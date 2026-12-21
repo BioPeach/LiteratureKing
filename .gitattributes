@@ -1,0 +1,7 @@
+* -text
+*.md text eol=lf
+*.svg text eol=lf
+*.mjs linguist-vendored
+Sources/pdfjs/** linguist-vendored
+Sources/Licenses/** linguist-vendored
+Sources/schema.json linguist-vendored
