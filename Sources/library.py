@@ -16,7 +16,9 @@ def db():
   c.execute('pragma foreign_keys=on')
   with c:yield c
  finally:c.close()
-def init():
+def init(*, staged=False):
+ import version_backup
+ changed=staged or version_backup.before_init(ROOT)
  for s in ['Database','Library','Projects','Backups','Attachments']:(ROOT/s).mkdir(exist_ok=True)
  with db() as c:
   c.execute('pragma journal_mode=WAL')
@@ -42,6 +44,9 @@ def init():
   c.execute('begin immediate')
   c.execute('create table if not exists note_styles(pid integer primary key references papers(id) on delete cascade,fingerprint text,body text)')
   collections23.setup(c);activity23.setup(c);ratings233.setup(c);suite240.setup(c);hit242.setup(c)
+ if staged:
+  version_backup.check_files(ROOT,DB)
+ if changed:version_backup.mark(ROOT)
 def project(n):
  parts=[s.strip() for s in n.strip().split('/')]
  if not n.strip() or any(not s or s[-1]=='.' or re.search(r'[\\:*?"<>|\x00-\x1f]',s) or re.match(r'^(con|prn|aux|nul|com\d|lpt\d)(\.|$)',s,re.I) for s in parts):raise ValueError('请指定有效项目，用 / 分隔层级')

@@ -22,6 +22,7 @@ def main():
     if dest.exists():
         raise SystemExit("Choose a clean checkout. An existing release directory will not be overwritten.")
     subprocess.run([sys.executable, "-B", "tests/test_library.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-B", "tests/test_privacy_upgrade.py"], cwd=ROOT, check=True)
     subprocess.run([sys.executable, "-m", "PyInstaller", "--distpath", str(dest),
                     "--workpath", str(ROOT / "build"), "release.spec"], cwd=SRC, check=True)
     out = dest / "我是文献大王"
@@ -46,6 +47,8 @@ def main():
         for entry in SRC.glob(pattern):
             shutil.copyfile(entry, out / "Sources" / entry.name)
     shutil.copytree(SRC / "Licenses", out / "Sources/Licenses")
+    for name in ("PRIVACY.md", "docs/upgrade.md", "docs/codex.md"):
+        shutil.copyfile(ROOT / name, out / Path(name).name)
     print("Local build:", out)
 
 
