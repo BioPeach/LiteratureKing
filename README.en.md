@@ -4,7 +4,7 @@
 
 **A local Windows library that remembers why you cited a paper.**
 
-[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [中文](README.md) · [Illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [AGPL-3.0](LICENSE)
+[2.5.0 upgrade guide](docs/upgrade.md) · [中文](README.md) · [Illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [AGPL-3.0](LICENSE)
 
 </div>
 
@@ -12,7 +12,7 @@
 
 ## Try it with one paper
 
-1. Download the asset ending in `Windows-x64.zip` from Releases, extract the entire archive, and run `Install.cmd`.
+1. Build this branch, extract the Windows package and run Install.cmd. Select 1 for a new library or 2 to back up and migrate an old installation to a new directory. Keep the old installation for rollback.
 2. Accept the default location or choose a new writable folder on a local NTFS drive. The program stores its library under the installation folder.
 3. Choose **Y** for a public sample paper, a highlight, a reading note and a slide, or **n** for an empty library.
 4. Launch **我是文献大王**. Press **Ctrl + K**, enter **review**, and double-click the sample result. Choose a match to jump to the relevant page.
@@ -30,11 +30,9 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## Optional Codex integration
 
-From the installed directory, run `Codex.cmd`. Option **1** registers a local MCP server and two user-level hooks. Restart Codex and review the commands. Option **2** removes this installation’s matching entries. See [setup and validation](docs/codex.md).
+Remove previous global integration with option 2 of the old Codex.cmd. Use the new Codex.cmd to grant access to a single library project and place the printed configuration in a trusted local workspace. Metadata search is read-only by default. PDF pages and recording existing paper IDs require separate opt-in. Revoke with option 2. See [configuration](docs/codex.md).
 
-A final answer can link multiple papers to one event. Local reading and ordinary searches do not count as citation events. Save only supplements actually used. Note import requires an explicit request. Check receipts for missing papers and failed downloads.
-
-**Privacy** · Tool responses may enter model context. Identifiers may be sent to external scholarly services to retrieve metadata and open PDFs. History reconciliation reads local Codex records when explicitly invoked. Never distribute an installed library, its backups, its Codex configuration or its generated reports.
+Keep databases and snapshots private. Existing notes and citation history are retained locally. No global hooks are registered. The historical reconciliation feature scans local Codex records on request.
 
 [Build notes](docs/build.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Third-party notices](NOTICE.txt)
 

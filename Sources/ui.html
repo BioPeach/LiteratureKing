@@ -2174,7 +2174,7 @@ async function start(){
 
 
 
- area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.4.2</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
+ area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.0</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
 
 
 
@@ -2753,7 +2753,7 @@ async function updateCenter(seq=request){
 
 
 async function auditLoad(refresh){
- if(refresh&&!confirm('将只读扫描本机 Codex 历史回答，在安装目录生成含文献标识和日期的报告。继续？'))return
+ if(refresh&&!confirm('将扫描当前用户跨项目及已归档的 Codex 最终回答，提取文献标识和时间，生成本地报告。确定继续？'))return
 
 
 
@@ -2869,7 +2869,7 @@ async function safety(){
 
 
 
- modal('<h3>备份与校验</h3><p>每天自动备份数据库。完整快照另存原件和附件，建议复制到其他磁盘。</p><div class=btns>'+btn('数据库快照','backup();dlg.close()')+btn('完整快照',"safetyAction('snapshot')")+btn('检查原件',"safetyAction('verify')")+'</div>'+(list.length?'<select id=restoreName>'+options(list)+'</select>'+btn('恢复为独立副本',"safetyAction('restore')"):'')+'<p id=sresult></p>')
+ modal('<h3>备份与校验</h3><p>每天自动备份数据库。升级前自动创建完整快照，包含原件、附件和私密笔记。请将快照另存到受保护的磁盘。</p><div class=btns>'+btn('数据库快照','backup();dlg.close()')+btn('完整快照',"safetyAction('snapshot')")+btn('检查原件',"safetyAction('verify')")+'</div>'+(list.length?'<select id=restoreName>'+options(list)+'</select>'+btn('恢复为独立副本',"safetyAction('restore')"):'')+'<p id=sresult></p>')
 
 
 
