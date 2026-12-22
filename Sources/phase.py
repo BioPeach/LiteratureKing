@@ -61,33 +61,25 @@ def check():
    if not f.is_file() or upgrade.digest(f)!=a['sha']:bad.append('附件 '+str(a['id'])+' 校验失败')
   return dict(db=c.execute('pragma integrity_check').fetchone()[0],issues=bad)
 def snapshot():
- root=ROOT/'Backups'/('完整-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'));root.mkdir()
- with db() as c:
-  dst=sqlite3.connect(root/'library.sqlite3');c.backup(dst);dst.close()
- for name in ('Library','Attachments','Translations','Inbox'):
-  if (ROOT/name).exists():shutil.copytree(ROOT/name,root/name)
- for name in ('journal-editions.sqlite3','theme-color.txt','column-widths.json','answer.key'):
-  src=ROOT/'Database'/name
-  if not src.exists():continue
-  out=root/'Database'/name;out.parent.mkdir(exist_ok=True)
-  if name.endswith('.sqlite3'):
-   from contextlib import closing
-   with closing(sqlite3.connect(src)) as source,closing(sqlite3.connect(out)) as target:source.backup(target)
-  else:shutil.copy2(src,out)
- manifest={str(f.relative_to(root)):hashlib.file_digest(f.open('rb'),'sha256').hexdigest() for f in root.rglob('*') if f.is_file()}
- (root/'manifest.json').write_text(enc(manifest),'utf8')
- return str(root)
+ import version_backup
+ return str(version_backup.snapshot(ROOT,ROOT))
 def restore(name):
  if not re.fullmatch(r'完整-\d{8}-\d{6}-\d{6}',name):raise ValueError('请选择完整快照')
  src=ROOT/'Backups'/name
  dest=ROOT/'Restored'/(name+'-'+uuid.uuid4().hex[:6])
+ return restore_into(src,dest)
+def restore_into(src,dest):
+ from version_backup import digest as file_digest
+ dest.mkdir(exist_ok=False,parents=True)
  manifest=json.loads((src/'manifest.json').read_text('utf8'))
+ if 'library.sqlite3' not in manifest:raise ValueError('快照缺少主数据库')
  for rel,digest in manifest.items():
-  if Path(rel).is_absolute() or '..' in Path(rel).parts or not (dest/rel).resolve().is_relative_to(dest.resolve()):raise ValueError('快照路径异常')
+  if Path(rel).drive or Path(rel).root or '..' in Path(rel).parts or not (dest/rel).resolve().is_relative_to(dest.resolve()):raise ValueError('快照路径异常')
   f=(src/rel).resolve()
-  if not f.is_relative_to(src.resolve()) or hashlib.file_digest(f.open('rb'),'sha256').hexdigest()!=digest:raise ValueError('校验失败 '+rel)
+  if not f.is_relative_to(src.resolve()) or file_digest(f)!=digest:raise ValueError('校验失败 '+rel)
   out=dest/rel if rel!='library.sqlite3' else dest/'Database'/rel
   out.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(f,out)
+  if file_digest(out)!=digest:raise ValueError('恢复校验失败 '+rel)
  c=sqlite3.connect(dest/'Database/library.sqlite3')
  try:
   if c.execute('pragma integrity_check').fetchone()[0]!='ok':raise ValueError('数据库异常')

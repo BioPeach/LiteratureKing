@@ -6,14 +6,14 @@
 
 [下载 Windows 版](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [26 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
 
-**v2.4.2**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
+**v2.5.0**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
 
 </div>
 
 ## 先试一篇论文
 
 1. 在 **[Releases](https://github.com/BioPeach/LiteratureKing/releases)** 的 **Assets** 下载文件名含 `Windows-x64.zip` 的安装包。GitHub 自动生成的 *Source code* 只适合看代码。
-2. 完整解压，双击 `Install.cmd`。按回车接受默认目录，或输入一个尚不存在的本地 NTFS 目录，例如 `D:\Papers\King`。
+2. 完整解压，双击 `Install.cmd`，选择 1 新建或 2 升级。按回车接受默认目录，或输入一个尚不存在的本地 NTFS 目录，例如 `D:\Papers\King`。
 3. 选择 `Y` 安装公开示例，或输入 `n` 从空库开始。安装完双击桌面图标。
 4. 如果装了示例，按 **Ctrl + K** 搜索 `review`，双击结果，点左侧任一正文命中。尝试在第一页划词批注，再打开右侧的单页幻灯片。
 
@@ -81,7 +81,7 @@ Word 仅保留支持的文字格式和基础表格，复杂排版与图片请保
 
 - 日历、周月年折线与柱状图按**首次入库的在库文献**计数。添加笔记、附件或多项目关联不重复加篇数。
 - 可以自定义主题色。期刊分区和 IF 按入库日期匹配本地年度表，分享包未附评分数据库。导入模板见手册第 23 页。
-- 每日数据库备份不含全部原件。迁移前用“备份与校验 → 完整快照”，另存到安全磁盘。恢复生成独立副本，先核验再切换。
+- 安装器选 2 可[并排升级及回退](docs/upgrade.md)，保留旧库并自动制作完整快照。每日数据库备份不含全部原件。迁移前用“备份与校验 → 完整快照”，另存到安全磁盘。恢复生成独立副本，先核验再切换。
 
 <details>
 <summary>查看入库统计与任务中心</summary>

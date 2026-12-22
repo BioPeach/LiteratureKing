@@ -32,25 +32,45 @@ def seed():
  suite240.index_extras()
  with L.db() as c:c.execute("update papers set zh_title='撰写文献综述的十条简单规则',zh_source='示例译名' where id=?",(i,))
 def install():
- print('我是文献大王 2.4.2  |  Windows x64\n请使用新的本地 NTFS 目录。已有目录不会被覆盖。')
- dest=Path(os.environ['LOCALAPPDATA'])/'LiteratureKing'
- s=input(f'安装到 [{dest}]，直接回车或输入新目录：').strip().strip('"')
- if s:dest=Path(s)
- demo=input('包含一篇示例与 PPT 笔记？[Y/n] ').strip().lower()!='n'
+ import tempfile,version_backup
+ print('我是文献大王 '+version_backup.VERSION+'  |  Windows x64')
+ print('升级前请退出旧软件、Codex 和 PPT 编辑器。旧版全局接入请先在旧目录用 Codex.cmd 选择 2 移除。')
+ base=Path(os.environ['LOCALAPPDATA'])/'LiteratureKing'
+ mode=input('1 全新安装，2 从旧安装升级，其他键退出：').strip()
+ if mode not in ('1','2'):return
+ old=None
+ if mode=='2':
+  value=input(f'旧安装目录 [{base}]：').strip().strip('"')
+  old=Path(value or base).resolve()
+  if not (old/'Database/library.sqlite3').is_file():raise ValueError('所选目录没有旧库，未安装')
+  base=old.with_name(old.name+'-'+version_backup.VERSION)
+ dest=Path(input(f'新安装目录 [{base}]：').strip().strip('"') or base)
  if any(x in str(dest) for x in '%!$&^'+chr(96)):raise ValueError('请使用不含特殊命令字符的目录')
- if not dest.is_absolute() or dest.exists() or dest.resolve().is_relative_to(root.resolve()):raise ValueError('请选择尚不存在的绝对路径')
- dest.mkdir(parents=True)
- for name in ['我是文献大王.exe','KingTools.exe','Codex.cmd','使用说明.pdf','NOTICE.txt']:
-  shutil.copy2(root/name,dest/name)
- for name in ['_runtime','Sources','tools']+(['Example'] if demo else []):shutil.copytree(root/name,dest/name)
- subprocess.run([str(dest/'KingTools.exe'),'--seed'],check=True)
+ if not dest.is_absolute() or dest.exists() or dest.resolve().is_relative_to(root.resolve()) or (old and dest.resolve().is_relative_to(old)):
+  raise ValueError('请使用旧目录和解压目录以外、尚不存在的本地 NTFS 目录')
+ demo=not old and input('包含一篇示例与 PPT 笔记？[Y/n] ').strip().lower()!='n'
+ dest.parent.mkdir(parents=True,exist_ok=True)
+ with tempfile.TemporaryDirectory(dir=dest.parent,prefix='.lk-install-') as tmp:
+  stage=Path(tmp)/'new'
+  stage.mkdir()
+  for name in ['我是文献大王.exe','KingTools.exe','Codex.cmd','使用说明.pdf','NOTICE.txt']:
+   shutil.copy2(root/name,stage/name)
+  for name in ['_runtime','Sources','tools']+(['Example'] if demo else []):shutil.copytree(root/name,stage/name)
+  if old:
+   print('正在备份和验证旧库，请勿修改文件。')
+   snapshot=version_backup.import_install(old,stage)
+  if (root/'upgrade.md').is_file():shutil.copy2(root/'upgrade.md',stage/'upgrade.md')
+  subprocess.run([str(stage/'KingTools.exe'),'--finish-upgrade' if old else '--seed'],check=True)
+  if dest.exists():raise FileExistsError(dest)
+  stage.rename(dest)
+ print('安装完成。打开 '+str(dest/'我是文献大王.exe'))
+ if old:print('升级前完整快照：',dest/'Backups'/snapshot,'。旧安装保留在',old)
  if '--no-shortcut' not in sys.argv:
   import win32com.client
   sh=win32com.client.Dispatch('WScript.Shell')
-  shortcut=Path(sh.SpecialFolders('Desktop'))/'我是文献大王.lnk'
+  shortcut=Path(sh.SpecialFolders('Desktop'))/('我是文献大王'+(' '+version_backup.VERSION if old else '')+'.lnk')
   if not shortcut.exists():
    l=sh.CreateShortcut(str(shortcut));l.TargetPath=str(dest/'我是文献大王.exe');l.WorkingDirectory=str(dest);l.Save()
- print('安装完成。打开 '+str(dest/'我是文献大王.exe')+'\n可选：退出 Codex 后，打开安装目录内 Codex.cmd。')
 def configure():
  if not (root/'Database/answer.key').is_file():raise ValueError('请从安装后的目录运行 Codex.cmd')
  home=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
@@ -104,7 +124,11 @@ def configure():
  if op=='1':print('重新打开 Codex，核对并信任两条命令。CLI 可用 /hooks 查看。')
 def run():
  arg=sys.argv[1] if len(sys.argv)>1 else ''
- if arg=='--install':install()
+ if arg=='--finish-upgrade':
+  import library
+  if not library.DB.is_file() or (root/'Database/app-version.txt').exists():raise ValueError('未找到待迁移的副本')
+  library.init(staged=True)
+ elif arg=='--install':install()
  elif arg=='--seed':seed()
  elif arg=='--config':configure()
  elif arg in ['--mcp','--hook','--audit']:
