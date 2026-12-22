@@ -10,6 +10,10 @@
 
 ![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
 
+## macOS
+
+See the [Mac guide](docs/macos.md) for the native app, building, and transferring data. The following setup steps are for Windows.
+
 ## Try it with one paper
 
 1. Download the asset ending in `Windows-x64.zip` from Releases, extract the entire archive, and run `Install.cmd`.

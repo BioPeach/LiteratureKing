@@ -4,6 +4,8 @@
 
 ## 数据保存在哪里
 
+Mac 版默认库位于 `~/Library/Application Support/LiteratureKing`，与应用分开存放。窗口使用非持久 WebKit 数据存储，扫描页通过本机 Apple Vision 识别。系统 Quick Look 和外部编辑器可能保留独立缓存。
+
 | 位置 | 可能包含的内容 |
 | --- | --- |
 | `Database/` | 题录、索引、笔记、标记、项目、足迹、对话标签、期刊表、本机设置和回答去重密钥 |
