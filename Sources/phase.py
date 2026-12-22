@@ -25,6 +25,9 @@ def move(old,new):
    for t in ('projects','memberships'):c.execute(f'update {t} set name=? where name=?',(new+n[len(old):],n))
   for n in names:c.execute('update chat_aliases set project=? where project=?',(new+n[len(old):],n))
   for n in names:c.execute('update search_events set project=? where project=?',(new+n[len(old):],n))
+  access=ROOT/'Database/mcp-access.json'
+  if access.exists() and json.loads(access.read_text('utf8')).get('project') in names:
+   access.unlink()  # Reusing an old project name must never restore MCP access.
   if a.exists():
    a.rename(b)
    try:c.commit()

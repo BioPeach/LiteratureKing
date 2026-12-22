@@ -60,7 +60,8 @@ def run(mode,data):
  if mode=='xlsx':
   import openpyxl
   wb=openpyxl.load_workbook(data,read_only=True,data_only=True,keep_links=False)
-  return [[s.title,'\n'.join('\t'.join(str(x) if x is not None else '' for x in row) for row in s.values)] for s in wb]
+  try:return [[s.title,'\n'.join('\t'.join(str(x) if x is not None else '' for x in row) for row in s.values)] for s in wb if s.sheet_state=='visible']
+  finally:wb.close()
 if __name__=='__main__':
  with contextlib.redirect_stdout(io.StringIO()):
   result=run(sys.argv[1],json.load(sys.stdin))
