@@ -19,6 +19,10 @@ def setup(c):
   "create table if not exists chat_aliases(project text,original text,label text,primary key(project,original))",
   "create view if not exists chats240 as select distinct l.pid,e.project,coalesce(a.label,t.name) name from citation_links l join search_events e using(eid) join event_names t using(eid) join memberships m on m.pid=l.pid and m.name=e.project left join chat_aliases a on a.project=e.project and a.original=t.name"]:
   c.execute(sql)
+ # Purge legacy XLSX search rows before the first post-upgrade search or daily backup.
+ old="select 'a'||id from attachments where lower(path) like '%.xlsx'"
+ c.execute("delete from extras240 where asset in (select asset from files240 where stamp not like 'visible-sheets-v1:%' and asset in ("+old+"))")
+ c.execute("delete from files240 where stamp not like 'visible-sheets-v1:%' and asset in ("+old+")")
 def chats(c):
  return [list(r) for r in c.execute('select project,name,count(*) from chats240 join papers on id=pid where trash=0 group by project,name order by project,name')]
 def engine(mode,data):

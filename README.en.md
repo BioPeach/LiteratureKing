@@ -34,11 +34,9 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## Optional Codex integration
 
-From the installed directory, run `Codex.cmd`. Option **1** registers a local MCP server and two user-level hooks. Restart Codex and review the commands. Option **2** removes this installation’s matching entries. See [setup and validation](docs/codex.md).
+Run `Codex.cmd` in the installation directory. Select **1** to search one library project, **3** to enable AI citation archiving, or **2** to revoke access. Add the generated settings to a trusted workspace and review the hooks for automatic mode. See [setup and validation](docs/codex.md).
 
-A final answer can link multiple papers to one event. Local reading and ordinary searches do not count as citation events. Save only supplements actually used. Note import requires an explicit request. Check receipts for missing papers and failed downloads.
-
-**Privacy** · Tool responses may enter model context. Identifiers may be sent to external scholarly services to retrieve metadata and open PDFs. History reconciliation reads local Codex records when explicitly invoked. Never distribute an installed library, its backups, its Codex configuration or its generated reports.
+Automatic mode relies on the model calling the citation tool. Check the receipt. Single-page PDF access, online lookup, prompt storage and chat names require separate consent. Tool results may enter model context. Keep local settings, reports and backups private.
 
 [Build notes](docs/build.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Third-party notices](NOTICE.txt)
 

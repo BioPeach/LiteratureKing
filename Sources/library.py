@@ -77,7 +77,7 @@ def pdfmeta(data,expected='',title=''):
   doi=upgrade.choose(doc,expected,title)
   return dict(title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
 progress={};paused=False
-def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None):
+def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None):
  from phase import auto_tags,similar
  n=project(n);m={k:str(v or '').strip() for k,v in meta.items() if k!='extra'}
  sha='';pages=0
@@ -107,6 +107,13 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None):
    if candidate and not (doi and candidate['doi']) and not (sha and candidate['sha']):r=candidate
   if not r and not target and (not doi or not data) and m.get('title') and not m.get('authors') and m.get('year'):
    r=c.execute("select * from papers where authors='' and title=? collate nocase and year=? and (doi='' or ?='') and (sha='' or ?='')",(title,m.get('year',''),doi,sha)).fetchone()
+  if archive_scope:
+   archive_scope()
+   if not c.execute('select 1 from projects where name=?',(n,)).fetchone():raise ValueError('请重新授权项目')
+   if r and not c.execute('select 1 from memberships where pid=? and name=?',(r['id'],n)).fetchone():
+    raise ValueError('请在桌面端核对文献归属')
+   if c.execute('select 1 from search_events where eid=? and project!=?',(event['token'],n)).fetchone():
+    raise ValueError('批次已关联其他项目')
   if new_only and r:raise ValueError('已存在匹配条目 #'+str(r['id'])+'，未写入，请直接选择该文献')
   if target and (not r or r['id']!=target):raise ValueError('目标条目不存在或原文已归入其他条目')
   if r and r['doi'] and doi and r['doi']!=doi:raise ValueError('DOI 冲突，请核对原文')

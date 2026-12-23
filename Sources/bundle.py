@@ -74,56 +74,45 @@ def install():
   if not shortcut.exists():
    l=sh.CreateShortcut(str(shortcut));l.TargetPath=str(dest/'我是文献大王.exe');l.WorkingDirectory=str(dest);l.Save()
 def configure():
+ import private_mcp
+ access=root/'Database/mcp-access.json'
  if not (root/'Database/answer.key').is_file():raise ValueError('请从安装后的目录运行 Codex.cmd')
- home=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')
- home.mkdir(exist_ok=True,parents=True)
- cfg=home/'config.toml';hooks=home/'hooks.json'
- print('将操作当前用户的 Codex 配置：',home)
- print('1  接入本地文献库和两条全局钩子\n2  移除本目录添加的接入\n其他键退出\n仅在最终回答引用论文时提示存入提问、目的、关键词与引用原因。所有项目均适用。历史核对须手动启动。')
+ print('1 项目检索，2 撤销本机授权，3 项目检索及 AI 自动归档，其他键退出。不会安装全局钩子。')
  op=input('请选择：').strip()
- if op not in ['1','2']:return
- old=[p.read_bytes() if p.exists() else None for p in [cfg,hooks]]
- t=(old[0] or b'').decode('utf-8-sig').replace('\r\n','\n')
- j=json.loads((old[1] or b'{"hooks":{}}').decode('utf-8-sig'))
- v=tomllib.loads(t)
- exe=str(root/'KingTools.exe')
- if any(x in exe for x in '%!$&^'+chr(96)):raise ValueError('请使用不含特殊命令字符的安装路径')
- cmd='"'+exe+'" --hook'
- block='[mcp_servers.literature_king]\ncommand = '+json.dumps(exe,ensure_ascii=False)+'\nargs = ["--mcp"]\n'
- reg=v.get('mcp_servers',{}).get('literature_king')
- if v.get('hooks') and op=='1':raise ValueError('检测到已有内联 hooks，请先检查冲突')
- if op=='1':
-  if reg is not None and block not in t:raise ValueError('已配置同名 MCP，请先检查，未覆盖')
-  if reg is None:t=t.rstrip()+'\n\n'+block
- else:
-  if block not in t:raise ValueError('找不到本版本原始配置，请手动检查')
-  t=t.replace(block,'')
- for name in ['UserPromptSubmit','Stop']:
-  groups=j.setdefault('hooks',{}).setdefault(name,[])
-  entry={'hooks':[{'type':'command','command':cmd,'timeout':15}]}
-  if op=='1':
-   if any('kingtools.exe' in h.get('command','').lower() and h.get('command')!=cmd for g in groups for h in g.get('hooks',[])):raise ValueError('其他目录已配置文献钩子')
-   if entry not in groups:groups.append(entry)
-  else:
-   if entry in groups:groups.remove(entry)
-   if not groups:j['hooks'].pop(name)
- tomllib.loads(t)
- backup=home/('king-backup-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
- backup.mkdir()
- for p,b in zip([cfg,hooks],old):
-  if b is not None:(backup/p.name).write_bytes(b)
- if [p.read_bytes() if p.exists() else None for p in [cfg,hooks]]!=old:raise ValueError('配置刚被其他应用更新，请重试')
- done=[]
- try:
-  for p,b,data in zip([cfg,hooks],old,[t,json.dumps(j,ensure_ascii=False,indent=2)]):
-   tmp=backup/(p.name+'.new');tmp.write_text(data,encoding='utf8',newline='\n');tmp.replace(p);done.append((p,b))
- except:
-  for p,b in done:
-   if b is None:p.unlink()
-   else:p.write_bytes(b)
-  raise
- print('配置完成。备份保存在',backup)
- if op=='1':print('重新打开 Codex，核对并信任两条命令。CLI 可用 /hooks 查看。')
+ if op=='2':
+  access.unlink(missing_ok=True)
+  print('已撤销。请同时移除之前手动添加的项目 MCP 配置并重启 Codex。')
+  return
+ if op not in ('1','3'):return
+ with private_mcp.connect() as c:
+  names=[n for n, in c.execute('select name from projects order by name')]
+ for i,n in enumerate(names,1):print(i,n)
+ if not names:raise ValueError('请先在文献库内创建项目')
+ choice=int(input('输入授权项目编号（更换授权前请移除旧工作区的 MCP 配置）：'))
+ if not 1<=choice<=len(names):raise ValueError('无效项目')
+ data=dict(project=names[choice-1],pages=input('允许将指定单页 PDF 正文返回模型？[y/N] ').lower()=='y',
+           record=op=='1' and input('允许为库中已存在的文献记录引用次数？[y/N] ').lower()=='y')
+ if op=='3':
+  print('仅在授权工作区按最终回答引用归档题录和简短理由，默认不联网，不保存提问和会话名。')
+  data.update(auto=True,online=input('允许发送论文标识以补题录、获取开放 PDF？[y/N] ').lower()=='y',
+              context=input('允许额外保存原始提问、目的和关键词？[y/N] ').lower()=='y',
+              chat=input('允许从本机索引关联有引用的会话名？[y/N] ').lower()=='y')
+ data['binding']=secrets.token_hex(16)
+ tmp=access.with_suffix('.'+data['binding']+'.tmp')
+ tmp.write_text(json.dumps(data,ensure_ascii=False),'utf8')
+ tmp.replace(access)
+ print('仅在受信任的本地工作区 .codex/config.toml 添加以下内容，不要提交此配置。重新授权后旧配置失效。')
+ print('[mcp_servers.literature_king]')
+ print('command = '+json.dumps(sys.executable if sys.platform=='darwin' else str(root/'KingTools.exe'),ensure_ascii=False))
+ print('args = ["--mcp", "'+data['binding']+'"]')
+ print('default_tools_approval_mode = "prompt"')
+ if data.get('auto'):
+  import shlex
+  exe=sys.executable if sys.platform=='darwin' else str(root/'KingTools.exe')
+  command=('"'+exe+'"' if sys.platform=='win32' else shlex.quote(exe))+' --hook '+data['binding']
+  for event in ('UserPromptSubmit','Stop'):
+   print('[[hooks.'+event+']]')
+   print('hooks = [{type="command", command='+json.dumps(command,ensure_ascii=False)+', timeout=15}]')
 def run():
  arg=sys.argv[1] if len(sys.argv)>1 else ''
  if arg=='--finish-upgrade':
