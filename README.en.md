@@ -29,11 +29,35 @@ Basic search and reading work offline. Citation capture depends on the client an
 
 [Windows setup](#try-it-with-one-paper) · [Assistant setup](docs/codex.md) · [Upgrade instructions](docs/upgrade.md) · [Plugin examples](docs/plugins.md)
 
-## macOS
+## Workflows
 
-This release provides macOS source and build instructions. Only the Windows package was built and tested here.
+- **Organize** one PDF under multiple projects using hard links. Favorites create independent reading lists. Drop a file on an existing row to check its metadata before attaching it.
+- **Search** original and translated titles, abstracts, authors, sections, notes, indexed supplements and slides. Combine up to eight rules. Choose title/abstract priority or order by occurrence count.
+- **Read** continuously with tabs, a resizable results list, a match panel, page thumbnails, four highlight colors and anchored comments. OCR and section recognition are approximate.
+- **Write** rich notes, append supported DOCX content after review, and keep editable single-slide PPTX copies. Complex Word layouts and embedded objects may not transfer. Refresh and copy operations rely on WPS.
+- **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Journal metrics require a separately supplied annual table.
+- **Back up** before upgrading. Use the complete snapshot option to include PDFs and attachments. Restore to a separate copy before switching libraries.
 
-See the [Mac guide](docs/macos.md) for the native app, building, and transferring data. The following setup steps are for Windows.
+![Markdown with a live KaTeX preview in the demo library](docs/screens/250-md.png)
+
+## Theme and reading layout
+
+Open **外观与主题色** in the sidebar to preview changes. Choose **保存外观** to save. Both screenshots show the same demo library.
+
+| Light · Ocean blue | Dark · Bamboo teal |
+| :---: | :---: |
+| ![Light interface with a blue accent](docs/screens/250-home.png) | ![Dark interface with a teal accent](docs/screens/250-dark.png) |
+
+- **Color** — Choose light, dark or system mode. Pick one of eight presets, use the color picker or enter a hex value such as #7350B1. Buttons, selections and the in-app icon follow the accent.
+- **Type and spacing** — Set interface text to 12–19 px. Choose compact, standard or relaxed spacing.
+- **Reader** — Drag dividers to resize results, matches and notes. Double-click to reset. Ctrl + scroll zooms the current PDF. Choose adaptive, high-resolution or memory-saving rendering.
+
+<details>
+<summary>View the appearance settings</summary>
+
+<img src="docs/screens/250-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
+
+</details>
 
 ## Try it with one paper
 
@@ -46,16 +70,11 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
 
-## Workflows
+## macOS
 
-- **Organize** one PDF under multiple projects using hard links. Favorites create independent reading lists. Drop a file on an existing row to check its metadata before attaching it.
-- **Search** original and translated titles, abstracts, authors, sections, notes, indexed supplements and slides. Combine up to eight rules. Choose title/abstract priority or order by occurrence count.
-- **Read** continuously with tabs, a resizable results list, a match panel, page thumbnails, four highlight colors and anchored comments. OCR and section recognition are approximate.
-- **Write** rich notes, append supported DOCX content after review, and keep editable single-slide PPTX copies. Complex Word layouts and embedded objects may not transfer. Refresh and copy operations rely on WPS.
-- **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Journal metrics require a separately supplied annual table.
-- **Back up** before upgrading. Use the complete snapshot option to include PDFs and attachments. Restore to a separate copy before switching libraries.
+This release provides macOS source and build instructions. Only the Windows package was built and tested here.
 
-![Markdown with a live KaTeX preview in the demo library](docs/screens/250-md.png)
+See the [Mac guide](docs/macos.md) for the native app, building, and transferring data.
 
 ## Optional Codex integration
 
@@ -63,28 +82,16 @@ Choose **AI 助手与用量** in the app and apply the desired scope. The Window
 
 Full access includes notes, attachments, online retrieval and question history. Project mode defaults to bibliographic fields. Review tool calls and receipts. Never publish private configuration, backups or user data.
 
-Thanks to [YenningC](https://github.com/YenningC) for project controls, verified migration and the native macOS implementation, and to [zdWang04](https://github.com/zdWang04) for suggesting Markdown, WebDAV and the [plugin system](https://github.com/BioPeach/LiteratureKing/issues/7).
+## Development
 
 [Build notes](docs/build.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Third-party notices](NOTICE.txt)
 
+## License and acknowledgments
+
+Thanks to [YenningC](https://github.com/YenningC) for project controls, verified migration and the native macOS implementation, and to [zdWang04](https://github.com/zdWang04) for suggesting Markdown, WebDAV and the [plugin system](https://github.com/BioPeach/LiteratureKing/issues/7).
+
 Original project code is available under [GNU AGPL version 3](LICENSE). Third-party components and sample material retain their respective licenses.
 
-## Theme and reading layout
+---
 
-Open **外观与主题色** in the sidebar to preview changes. Choose **保存外观** to save. Both screenshots show the same demo library.
-
-| Light · Ocean blue | Dark · Bamboo teal |
-| :---: | :---: |
-| ![Light interface with a blue accent](docs/screens/250-home.png) | ![Dark interface with a teal accent](docs/screens/250-dark.png) |
-
-- **Color** — Choose light, dark or system mode. Pick one of eight presets, use the color picker or enter a hex value such as #7350B1. Buttons, selections and the in-app icon follow the accent.
-- **Illustration** — The translucent cat keeps its original proportions and appears only on the overview. Its glasses follow the accent. The crown and highlighter use a contrasting color. Adjust the background tint and illustration contrast independently.
-- **Type and spacing** — Set interface text to 12–19 px. Choose compact, standard or relaxed spacing.
-- **Reader** — Drag dividers to resize results, matches and notes. Double-click to reset. Ctrl + scroll zooms the current PDF. Choose adaptive, high-resolution or memory-saving rendering.
-
-<details>
-<summary>View the appearance settings</summary>
-
-<img src="docs/screens/250-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
-
-</details>
+Questions, bug reports and feature ideas are welcome on [GitHub Issues](https://github.com/BioPeach/LiteratureKing/issues). I’ll listen to your feedback and use it to improve LiteratureKing.
