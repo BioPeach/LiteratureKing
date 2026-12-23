@@ -1,42 +1,34 @@
 <div align="center">
 
-<img src="docs/brand.svg" width="100%" alt="LiteratureKing · 我是文献大王">
+<img src="Sources/assets243/cat.png" width="180" alt="戴着皇冠、用放大镜读论文的猫">
 
-**在本机读论文、查原文，记住每篇文献当初为什么被引用。**
+# 我是文献大王 · LiteratureKing
 
-[下载 Windows 版](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.0 安装与功能指南](docs/2.5.0.md)　 ·　 [完整图文手册](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
+**把助手引用的论文收进本地文献库，保留当时的问题和引用理由。**
 
-**v2.5.0**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 AI 接入　 ·　 [AGPL-3.0](LICENSE)
+[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [安装与接入](docs/2.5.0.md)　 ·　 [34 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
 
 </div>
 
-## 2.5.0 的新功能
+## 从一次提问找回原文
 
-| 想做什么 | 从哪里开始 |
+写综述时，有时只记得当初问过什么。打开**检索足迹**，找到那次回答，就能看到引用了哪些论文、各自用来说明什么。点击题名回到文献详情，打开 PDF 后还可以在“讨论”或“方法”里查找关键词，回到原文核对。
+
+| 核心功能 | 在 2.5.0 里可以做什么 |
 | --- | --- |
-| 追溯一次检索来自哪个助手 | **AI 助手与用量 → 自动入库来源** 可同时启用 Codex、ChatGPT Work 本地会话及 DeepSeek Harness。足迹按回答分组并显示来源 |
-| 用自己的模型找论文 | **智能检索** 生成双语检索词，勾选后在本地索引查找。仅发送主动提交的问题 |
-| 为自己的工具开放一个项目 | **插件中心** 审核 JSON 清单。支持计数、中英文题名查询和题录读取。[插件接口与可运行示例](docs/plugins.md) |
-| 控制 AI 能读哪些文献 | **AI 助手与用量** → 个人全库、仅限单项目、关闭 Codex 接入。可按需减少钩子提示和工具返回 |
-| 读到图表时顺手看一眼 | 悬停 PDF 内部链接，或点**跨页预览**指定页码。Ctrl + F 查找，Ctrl + 滚轮只放大当前 PDF |
-| 边写公式边看排版 | **阅读笔记** → Markdown。左侧编辑，右侧用 KaTeX 实时预览，保留原有 Word 格式与幻灯片 |
-| 将文献用于写作 | 单篇或批量**导出引用**，9 种引文样式和 10 种文件格式，含 GB/T 7714、AMA、NLM、NBIB 与 RIS |
-| 在另一台电脑接着读 | **WebDAV 同步** → 测试私人目录 → 检查差异 → 确认上传或拉取。可尝试合并两端对不同已有文献的修改 |
-| 在 DeepSeek Harness 里查库 | **AI 助手与用量** → 接入 DeepSeek Harness，按需授权并复制本机 MCP 配置 |
+| [自动入库与检索足迹](#记录为什么引用) | 按需接入 Codex、ChatGPT Work 本地会话和 DeepSeek Harness。收录最终回答实际引用的论文，尝试补齐可获取的 PDF。一次回答记一条足迹，本地查阅不计 |
+| [全文与章节检索](#从关键词回到具体段落) | 搜中英文题名、摘要、正文、笔记、附件和 PPT。限定章节，查看命中次数与上下文，点击正文命中跳转到所在页 |
+| [PDF 阅读与笔记](#让笔记和证据放在一起) | 跨页预览图表，划词高亮或批注。追加 Word 笔记和可编辑的单页 PPT，用 Markdown 写公式，实时预览 KaTeX 排版 |
+| [智能检索与插件](#智能检索与插件) | 用自己的模型生成双语检索词，确认后在本地查找。给插件单独授权一个科研项目，允许只读检索或读取题录 |
+| [收录与整理](#收录与归类) | 拖入 PDF 核对题录，按项目和对话归类。用收藏夹整理精读清单，跨项目共用原文，审核重复条目 |
+| 引用与导出 | 单篇或批量导出，提供 9 种引文样式、10 种文件格式，含 GB/T 7714、AMA、NLM、NBIB 和 RIS |
+| [备份与多设备同步](#统计与备份) | 在本机做完整快照，也可连接自己的 WebDAV 目录，检查差异后手动同步 |
 
-![新版概览使用示例数据，猫咪随主题变色](docs/screens/250-home.png)
+> 基础阅读和检索可离线使用。助手接入、模型 API、插件和同步均可选。自动入库需要客户端提供相应工具或事件，建议核对入库回执。[查看核验范围与限制](docs/verification-2.5.0.md)
 
-<details>
-<summary>查看深色主题和单项目授权界面</summary>
+![演示库中三次回答的检索足迹，展开可查看原问题、软件来源、引用论文和理由](docs/screens/250-trail.png)
 
-![深色界面与自定义配色](docs/screens/243-dark.png)
-![按项目单独授权，联网与上下文选项分开控制](docs/screens/250-access.png)
-
-</details>
-
-## 在 Mac 上开始
-
-[Mac 版安装和构建说明](docs/macos.md)。本次只发布 Windows 安装包。macOS 提供源码与构建脚本，尚未在本次发布环境中实机验证。按 ⌘K 搜索，阅读时按 ⌘F 查找。下文的安装步骤和 Office 自动化针对 Windows。
+**先试用**　[Windows 安装](#先试一篇论文) · [助手设置](docs/codex.md) · [插件开发示例](docs/plugins.md) · [升级和迁移](docs/upgrade.md)
 
 ## 先试一篇论文
 
@@ -47,9 +39,11 @@
 
 > 只做本地阅读无需 Codex、API 密钥或单独安装 Python。接入对话前请阅读 [Codex 配置与数据范围](docs/codex.md)。升级前请先做完整快照。
 
+本次只提供 Windows x64 安装包。macOS 用户可参考[源码构建说明](docs/macos.md)，本版尚未在 Mac 上实机核验。
+
 ![在示例文献中查找 review，左侧查看逐条命中，右侧定位原文](docs/screens/hits.png)
 
-[收录](#收录与归类) · [检索](#从关键词回到具体段落) · [阅读](#让笔记和证据放在一起) · [Codex](#记录为什么引用) · [备份](#统计与备份) · [开发](#开发与复现)
+[收录](#收录与归类) · [检索](#从关键词回到具体段落) · [阅读](#让笔记和证据放在一起) · [助手与足迹](#记录为什么引用) · [备份](#统计与备份) · [开发](#开发与复现) · [外观](#自定义主题色与阅读布局)
 
 ## 收录与归类
 
@@ -103,7 +97,16 @@
 | 粘贴 WPS / PowerPoint 单页 | 保存独立 PPTX 和预览，可插入笔记光标处，双击编辑副本 |
 | 导出富文本 / Markdown | 另存 HTML 或文字笔记。编辑器显示字符数、大小和表格等统计 |
 
+打开 **阅读笔记 → Markdown**，左边输入文字、列表和公式，右边同步预览。双击已有 Markdown 段即可再编辑，同一篇笔记里的 Word 段落和幻灯片会保留。
+
+![演示库里的 Markdown 编辑和 KaTeX 数学公式预览](docs/screens/250-md.png)
+
+<details>
+<summary>查看原文、富文本笔记与单页 PPT 并排阅读</summary>
+
 ![示例论文、富文本笔记与独立的演示文稿单页](docs/screens/slide.png)
+
+</details>
 
 Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮动排版请保留原文档。插入幻灯片需要桌面演示软件，刷新与复制功能使用 WPS 自动化接口。
 
@@ -119,10 +122,19 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 助手优先用 MCP 记录最终引用。个人全库可选在回答结束时补录明确的 DOI。Work 需要能运行本机命令钩子，云端会话不适用。DeepSeek 需单独配置官方客户端与本地伴随插件。无明确来源的共用宿主需要指定默认值。请核对回执，单纯查库和阅读不会增加足迹。
 
+<details>
+<summary>查看来源开关与单项目授权界面</summary>
+
+![分别设置三种助手的入库来源](docs/screens/250-sources.png)
+![按项目授权并控制是否联网及保存上下文](docs/screens/250-access.png)
+
+</details>
+
 ## 统计与备份
 
 - 日历、周月年折线与柱状图按**首次入库的在库文献**计数。添加笔记、附件或多项目关联不重复加篇数。
-- 可以自定义主题色。期刊分区和 IF 按入库日期匹配本地年度表，分享包未附评分数据库。导入列名见手册的期刊评分章节。
+- 期刊分区和 IF 按入库日期匹配本地年度表，分享包未附评分数据库。导入列名见手册的期刊评分章节。
+- **WebDAV 同步** 支持自定义地址和账号。先检查差异，再选择上传或拉取。有共同快照、文件集相同且两端修改了不同的已有文献时，可尝试合并。服务端能读取上传内容，请使用可信的私人目录。
 - 安装器选 2 可[并排升级及回退](docs/upgrade.md)，保留旧库并自动制作完整快照。每日数据库备份不含全部原件。迁移前用“备份与校验 → 完整快照”，另存到安全磁盘。恢复生成独立副本，先核验再切换。
 
 <details>
@@ -144,3 +156,23 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 感谢 [@YenningC](https://github.com/YenningC) 提交代码，带来了[单项目授权与可选自动归档](https://github.com/BioPeach/LiteratureKing/pull/2)、[升级前完整备份与迁移校验](https://github.com/BioPeach/LiteratureKing/pull/3)以及 [macOS 原生窗口、Vision OCR 和构建脚本](https://github.com/BioPeach/LiteratureKing/pull/4)。感谢 [@zdWang04](https://github.com/zdWang04) 提出 [Markdown 与公式](https://github.com/BioPeach/LiteratureKing/issues/5)和 [WebDAV 同步](https://github.com/BioPeach/LiteratureKing/issues/6)需求。
 
 项目自有代码采用 [GNU AGPL 第 3 版](LICENSE)。[组件清单与源码入口](docs/third-party.md) 说明随包分发的依赖、字体、模型和示例各自的许可。公开版用[独立字段定义](metadata_fields.py)生成 37 种条目编辑表单。WPS、PowerPoint 和 Codex 由用户另行安装，项目与这些产品没有官方隶属关系。
+
+## 自定义主题色与阅读布局
+
+在左侧打开 **外观与主题色**，可以边调边看效果，满意后点 **保存外观**。下面是同一个演示库的两种配色。
+
+| 浅色 · 海蓝 | 深色 · 青竹 |
+| :---: | :---: |
+| ![浅色界面与海蓝强调色](docs/screens/250-home.png) | ![深色界面与青竹强调色](docs/screens/250-dark.png) |
+
+- **配色**　选择浅色、深色或跟随系统。可用 8 款预设色，也能用取色器或输入十六进制色值，例如 #7350B1。按钮、选中项和应用内图标底色随之变化。
+- **插图**　戴皇冠的猫只在文献概览里出现，半透明、等比显示。眼镜跟随主题色，皇冠和荧光笔使用对比色。背景着色和插图对比色可以分别调节。
+- **字号与间距**　界面字号可在 12–19 px 之间调整。文献列表想多看几行可选“紧凑”，长时间阅读可试“宽松”。
+- **阅读布局**　拖动分隔线调整文献列表、命中栏和笔记栏的宽度，双击恢复默认。Ctrl + 滚轮只缩放当前 PDF，清晰度可选自适应、高清或节省内存。
+
+<details>
+<summary>查看外观与主题色设置</summary>
+
+<img src="docs/screens/250-theme.png" width="440" alt="主题色、字号、间距、插图对比色与 PDF 清晰度的设置面板">
+
+</details>
