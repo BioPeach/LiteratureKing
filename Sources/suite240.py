@@ -65,22 +65,33 @@ def identity(c,m):
 def duplicates(c):
  from phase import key
  groups={}
- for r in c.execute("select id,title,year,journal,doi,json_extract(extra,'$.pmcid') pmc,file from papers where trash=0"):
+ for r in c.execute("select id,title,year,journal,doi,json_extract(extra,'$.pmcid') pmc,json_extract(extra,'$.pmid') pmid,json_extract(extra,'$.arxiv') preprint,file from papers where trash=0"):
   k=key(r['title'])
-  if k:groups.setdefault(k,[]).append(dict(r))
- return [sorted(g,key=lambda d:(bool(d['file']),bool(d['doi']),bool(d['pmc'])),reverse=True) for g in groups.values() if len(g)>1]
+  if k:groups.setdefault(('title',k),[]).append(dict(r))
+  for col in ('pmc','pmid','preprint'):
+   if r[col] and key(r[col]):groups.setdefault((col,key(r[col])),[]).append(dict(r))
+ unique={tuple(sorted(x['id'] for x in g)):g for g in groups.values() if len(g)>1}
+ return [sorted(g,key=lambda d:(bool(d['file']),bool(d['doi']),bool(d['pmc'])),reverse=True) for g in unique.values()]
 def merge(c,a,b):
  import upgrade,richnotes
  from phase import key
  if a==b:raise ValueError('需要两条不同的记录')
  main,old=[c.execute('select * from papers where id=? and trash=0',(i,)).fetchone() for i in (a,b)]
- if not main or not old or key(main['title'])!=key(old['title']) or old['file'] or old['doi']:raise ValueError('仅支持将同名且无 DOI、无原文的副本合入主记录')
+ if not main or not old:raise ValueError('记录已变化')
+ if old['doi'] and main['doi'] and L.norm(main['doi'])!=L.norm(old['doi']):raise ValueError('两条 DOI 冲突，不能合并')
+ if old['file']:
+  if not main['file']:raise ValueError('请保留有正文的一条作为主记录')
+  if c.execute('select 1 from marks where pid=?',(b,)).fetchone():raise ValueError('副本有坐标批注，不能跨版本移动')
+  if old['file']!='Library/'+old['sha']+'.pdf' or upgrade.digest(L.ROOT/old['file'])!=old['sha']:raise ValueError('副本文件校验失败')
  x,y=[json.loads(r['extra']) for r in [main,old]]
  for u,v in [(main['year'],old['year']),(main['journal'],old['journal'])]+[(x.get(k),y.get(k)) for k in ('pmid','pmcid','arxiv')]:
   if u and v and key(u)!=key(v):raise ValueError('题录标识、年份或期刊冲突')
  if not any(x.get(k) and x[k]==y.get(k) for k in ('pmid','pmcid','arxiv')):raise ValueError('缺少共同的唯一标识，保留两条记录')
  if c.execute('select 1 from trail_pre11 where pid=?',(b,)).fetchone():raise ValueError('该副本含早期迁移记录，需单独审核')
  c.execute('insert into merges240 values(?,?,?,?)',(b,a,L.enc(dict(paper=dict(old),links=[dict(t) for t in c.execute('select * from citation_links where pid=?',(b,))],body=richnotes.read(c,b,old['note']))),L.now()))
+ if old['file']:
+  c.execute('insert into paper_versions values(?,?,?)',(a,old['sha'],old['file']))
+ c.execute('update paper_versions set pid=? where pid=?',(a,b))
  for k,v in y.items():
   if k in ('个人标签','自动关键词','keywords'):x[k]=', '.join(dict.fromkeys(upgrade.split(x.get(k))+upgrade.split(v)))
   elif v and not x.get(k):x[k]=v
@@ -100,17 +111,21 @@ def merge(c,a,b):
    c.execute('update citation_links set reason=?,at=min(at,?) where id=?',(reasons,l['at'],existing['id']))
    c.execute('delete from citation_links where id=?',(l['id'],))
   else:c.execute('update citation_links set pid=?,token=? where id=?',(a,l['eid']+':'+str(a),l['id']))
+ for oldid,newid in c.execute('select a.id,b.id from attachments a join attachments b using(sha) where a.pid=? and b.pid=?',(b,a)).fetchall():
+  c.execute('insert or ignore into usage_log select ?,reason,at from usage_log where aid=?',(newid,oldid))
+  c.execute('delete from usage_log where aid=?',(oldid,))
+  c.execute("delete from files240 where asset='a'||?",(oldid,))
+  c.execute("delete from extras240 where asset='a'||?",(oldid,))
+  c.execute('delete from attachments where id=?',(oldid,))
  for table in ['attachments','marks','slides','extras240','files240']:c.execute('update '+table+' set pid=? where pid=?',(a,b))
- for table in ['memberships','identities','ocr_pages','pages']:c.execute('delete from '+table+' where pid=?',(b,))
+ for table in ['memberships','identities','ocr_pages','pages','scan_lines242','favlinks']:c.execute('delete from '+table+' where pid=?',(b,))
  c.execute('delete from papers where id=?',(b,))
+ if old['doi'] and not main['doi']:c.execute('update papers set doi=? where id=?',(old['doi'],a))
  upgrade.tidy(c,a);upgrade.identity(c,a)
 def extra_text(kind,path):
- if kind=='PPT':
-  import similar23
-  return [('单页',similar23.slide_data(path)[0])]
- if path.suffix.lower()=='.pdf':
-  import pymupdf
-  with pymupdf.open(path) as doc:return [('第 '+str(p.number+1)+' 页',p.get_text()) for p in doc]
+ if path.suffix.lower() in ('.pdf','.pptx','.zip','.tif','.tiff','.jpg','.jpeg','.png'):
+  import documents250
+  return documents250.text(kind,path)
  if path.suffix.lower() in ('.xlsx','.doc'):return engine(path.suffix.lower()[1:],str(path))
  if path.suffix.lower()=='.docx':
   import richnotes
@@ -126,9 +141,10 @@ def index_extras():
  for i,kind,k,p in todo:
   stamp=str(p.stat().st_mtime_ns) if p.is_file() else 'missing'
   if p.suffix.lower()=='.xlsx':stamp='visible-sheets-v1:'+stamp
+  if p.suffix.lower()!='.xlsx':stamp='extract250:'+stamp
   if known.pop(k,None)==stamp:continue
   try:
-   if p.stat().st_size>128*1024**2:raise ValueError('文件过大')
+   if p.stat().st_size>(256 if p.suffix.lower() in ('.pdf','.txt','.tsv','.csv') else 128)*1024**2:raise ValueError('文件过大')
    data=extra_text(kind,p)
    records=[(i,kind,k,('附件 · '+p.name if kind=='附件' else 'PPT')+' · '+n,t) for n,t in data if t.strip()]
    status='已索引' if records else '无文本'

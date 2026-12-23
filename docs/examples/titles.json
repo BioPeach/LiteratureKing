@@ -1,0 +1,6 @@
+{
+  "api": 1,
+  "id": "demo.titles",
+  "name": "题名速查",
+  "permissions": ["library.count", "library.search", "paper.metadata"]
+}

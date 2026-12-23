@@ -36,7 +36,7 @@ def seed():
 def install():
  import tempfile,version_backup
  print('我是文献大王 '+version_backup.VERSION+'  |  Windows x64')
- print('升级前请退出旧软件、Codex 和 PPT 编辑器。旧版全局接入请先在旧目录用 Codex.cmd 选择 2 移除。')
+ print('升级前请退出旧软件、Codex 和 PPT 编辑器。请先在旧版的 AI 助手与用量里关闭接入，或按旧版 Codex.cmd 菜单移除原授权。')
  base=Path(os.environ['LOCALAPPDATA'])/'LiteratureKing'
  mode=input('1 全新安装，2 从旧安装升级，其他键退出：').strip()
  if mode not in ('1','2'):return
@@ -61,7 +61,8 @@ def install():
   if old:
    print('正在备份和验证旧库，请勿修改文件。')
    snapshot=version_backup.import_install(old,stage)
-  for doc in ['upgrade.md','2.4.3.md','LICENSE']:
+  if (root/'examples').is_dir():shutil.copytree(root/'examples',stage/'examples')
+  for doc in ['upgrade.md','2.5.0.md','plugins.md','LICENSE']:
    if (root/doc).is_file():shutil.copy2(root/doc,stage/doc)
   subprocess.run([str(stage/'KingTools.exe'),'--finish-upgrade' if old else '--seed'],check=True)
   if dest.exists():raise FileExistsError(dest)
@@ -127,6 +128,12 @@ def run():
  elif arg=='--install':install()
  elif arg=='--seed':seed()
  elif arg=='--config':configure()
+ elif arg=='--dsh-final':
+  import archive250
+  archive250.main()
+ elif arg=='--plugin':
+  import plugins250
+  plugins250.main()
  elif arg in ['--mcp','--hook','--audit']:
   import runpy
   for f in [sys.stdin,sys.stdout,sys.stderr]:

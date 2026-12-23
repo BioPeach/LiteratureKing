@@ -1,5 +1,5 @@
 """Review DOCX sections before appending. Never accept file paths or HTML from clients."""
-from similar23 import duplicate
+from similar23 import duplicate,facts
 import time,uuid,re,os,json,threading
 import library as L, richnotes as R,upgrade
 from note_import import titlekey
@@ -27,7 +27,7 @@ def plan(raw):
    if groups and groups[-1][1]==ids and n==groups[-1][0]+1:continue
    groups.append((n,ids))
   if not groups or any(lines[:groups[0][0]-1]):groups.insert(0,(1,set()))
-  if len(groups)>100:raise ValueError('单份文档最多审核 100 个分段，请拆分文件')
+  if len(groups)>300:raise ValueError('单份文档最多审核 300 个分段，请拆分文件')
   out=[]
   for j,(start,ids) in enumerate(groups):
    end=groups[j+1][0]-1 if j+1<len(groups) else len(lines)
@@ -43,6 +43,8 @@ def plan(raw):
    def numbers(v):return re.findall(r'[+-]?\d+(?:\.\d+)?%?',v)
    def shape(v):return re.sub(r'[+-]?\d+(?:\.\d+)?%?','#',re.sub(r'\s+','',v))
    conflict=next(((a,b) for a in note.splitlines() for b in obj['text'].splitlines() if len(b)>6 and numbers(a) and numbers(b) and numbers(a)!=numbers(b) and .75<len(a)/len(b)<1.33 and difflib.SequenceMatcher(None,shape(a)[:600],shape(b)[:600]).ratio()>=.82),None)
+   if not conflict:
+    conflict=next(((a,b) for b in obj['text'].splitlines() for a in note.splitlines() if 4<len(b)<600 and .7<len(a)/len(b)<1.4 and facts(a)!=facts(b) and difflib.SequenceMatcher(None,a,b).ratio()>=.68),None)
    if conflict:row['existing']=conflict[0][:600]
    token=uuid.uuid4().hex
    with lock:
@@ -50,7 +52,7 @@ def plan(raw):
      if time.time()-cache[k][0]>1800:cache.pop(k)
     if len(cache)>=500:cache.pop(next(iter(cache)))
     cache[token]=(time.time(),i,title,R.digest(note+R.read(c,i,note)),obj)
-   row.update(token=token,status='数字差异，请核对 '+', '.join(numbers(conflict[0])[:6])+' → '+', '.join(numbers(conflict[1])[:6]) if conflict else '已有笔记，请审核后追加' if note else '待确认')
+   row.update(token=token,status='数字、单位或结论差异，请核对 '+', '.join(facts(conflict[0])[:6])+' → '+', '.join(facts(conflict[1])[:6]) if conflict else '已有笔记，请审核后追加' if note else '待确认')
   return out
 def apply(items):
  if not items:raise ValueError('请勾选要导入的分段')

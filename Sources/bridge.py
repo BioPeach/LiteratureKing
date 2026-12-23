@@ -1,4 +1,5 @@
 from library import *
+import archive250 as ar
 from urllib.parse import quote,urlparse
 def fetch(url,pdf=False):
  import httpx
@@ -42,6 +43,13 @@ def resolve(m):
   if doi and norm(r.get('doi',''))!=doi:raise ValueError('DOI mismatch')
   for k,v in [('title','title'),('authors','authorString'),('year','pubYear'),('abstract','abstractText'),('journal','journalTitle'),('doi','doi')]:
    if not m.get(k):m[k]=r.get(v,'')
+  al=r.get('authorList',{}).get('author',[])
+  if al and not m.get('_scoped250'):
+   people=[dict(creatorType='author',firstName=z.get('firstName',''),lastName=z['lastName']) if z.get('lastName') else dict(creatorType='author',name=z.get('collectiveName') or z.get('fullName')) for z in al if z.get('lastName') or z.get('collectiveName') or z.get('fullName')]
+   inst=list(dict.fromkeys(u['affiliation'] for z in al for u in z.get('authorAffiliationDetailsList',{}).get('authorAffiliation',[]) if u.get('affiliation')))
+   if people:m.setdefault('extra',{}).setdefault('creators',people)
+   if inst:m.setdefault('extra',{}).setdefault('affiliation','; '.join(inst))
+  if r.get('keywordList',{}).get('keyword'):m.setdefault('extra',{}).setdefault('keywords',r['keywordList']['keyword'])
   for k in ('pmid','pmcid'):
    if r.get(k):m.setdefault(k,r[k])
   if r.get('isOpenAccess')=='Y' and re.fullmatch('PMC[0-9]+',r.get('pmcid','')):
@@ -105,6 +113,7 @@ def scoped_cited(project_name,question,purpose,keywords,papers,batch,*,online=Fa
  valid={a['id']:a for a in out if 'id' in a}
  return dict(unique=len(valid),new=len({r['id'] for r in out if r.get('new')}),missing=sum(not r['pdf'] for r in valid.values()),links=sum(r.get('linked',0) for r in out),events=sum(r.get('trail',0) for r in out),failed=sum('error' in r for r in out),items=out)
 def _scoped(project_name,question,purpose,keywords,papers,batch,*,online=False,authorize=None):
+ src=ar.route(batch,project_name)
  n=project(project_name)
  with db() as c:
   if c.execute("select 1 from projects limit 1").fetchone() and not c.execute('select 1 from projects where name=?',(n,)).fetchone():raise ValueError('请在 Codex 确认项目名并先在文献库中建立项目')
@@ -140,7 +149,7 @@ def _scoped(project_name,question,purpose,keywords,papers,batch,*,online=False,a
    for k in ['pmid','pmcid','arxiv']:
     if m.get(k):m.setdefault('extra',{})[k]=m[k]
    if not m.get('title') and not m.get('doi'):m['title']=m.get('arxiv') or m.get('pmid') or m.get('pmcid')
-   ev=dict(question=question,purpose=purpose,keywords=keywords,reasons=[a.strip() for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
+   ev=dict(client=src,question=ar.clean(question,1400),purpose=ar.clean(purpose),keywords=ar.clean(keywords),reasons=[ar.clean(a,300) for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
    try:first=put(m,n,data,ev,archive_scope=authorize)
    except ValueError as e:
     if not data:raise
@@ -149,19 +158,20 @@ def _scoped(project_name,question,purpose,keywords,papers,batch,*,online=False,a
   except Exception:out.append({'error':'归档失败，请核对题录、项目归属和授权','position':j+1})
  valid={a['id']:a for a in out if 'id' in a}
  return dict(unique=len(valid),new=len({r['id'] for r in out if r.get('new')}),missing=sum(not r['pdf'] for r in valid.values()),links=sum(r.get('linked',0) for r in out),events=sum(r.get('trail',0) for r in out),failed=sum('error' in r for r in out),items=out)
-def cited(project_name,question,purpose,keywords,papers,batch):
- if len(papers)<=1:return _cited(project_name,question,purpose,keywords,papers,batch)
+def cited(project_name,question,purpose,keywords,papers,batch,*,source=None):
+ src=ar.route(batch,project_name,source)
+ if len(papers)<=1:return _cited(project_name,question,purpose,keywords,papers,batch,src)
  from concurrent.futures import ThreadPoolExecutor
  def run(pair):
   j,x=pair
-  try:return _cited(project_name,question,purpose,keywords,[x],batch)['items'][0]
+  try:return _cited(project_name,question,purpose,keywords,[x],batch,src)['items'][0]
   except Exception as e:return dict(error=str(e))
  with ThreadPoolExecutor(max_workers=3) as ex:out=list(ex.map(run,enumerate(papers)))
  for j,x in enumerate(out):
   if 'error' in x:x['position']=j+1
  valid={a['id']:a for a in out if 'id' in a}
  return dict(unique=len(valid),new=len({r['id'] for r in out if r.get('new')}),missing=sum(not r['pdf'] for r in valid.values()),links=sum(r.get('linked',0) for r in out),events=sum(r.get('trail',0) for r in out),failed=sum('error' in r for r in out),items=out)
-def _cited(project_name,question,purpose,keywords,papers,batch):
+def _cited(project_name,question,purpose,keywords,papers,batch,src):
  n=project(project_name)
  with db() as c:
   if c.execute("select 1 from projects limit 1").fetchone() and not c.execute('select 1 from projects where name=?',(n,)).fetchone():raise ValueError('请在 Codex 确认项目名并先在文献库中建立项目')
@@ -197,7 +207,7 @@ def _cited(project_name,question,purpose,keywords,papers,batch):
    for k in ['pmid','pmcid','arxiv']:
     if m.get(k):m.setdefault('extra',{})[k]=m[k]
    if not m.get('title') and not m.get('doi'):m['title']=m.get('arxiv') or m.get('pmid') or m.get('pmcid')
-   ev=dict(question=question,purpose=purpose,keywords=keywords,reasons=[a.strip() for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
+   ev=dict(client=src,question=ar.clean(question,1400),purpose=ar.clean(purpose),keywords=ar.clean(keywords),reasons=[ar.clean(a,300) for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
    try:first=put(m,n,data,ev)
    except ValueError as e:
     if not data:raise
@@ -207,7 +217,7 @@ def _cited(project_name,question,purpose,keywords,papers,batch):
    for item in supp if isinstance(supp,list) else []:
     try:
      if item.get('used') is not True:raise ValueError('未确认实际使用，已跳过')
-     attachments.append(upgrade.attach(first['id'],item['local_file'],item['reason'],item.get('version','')))
+     attachments.append(upgrade.attach(first['id'],item['local_file'],ar.clean(item['reason']),ar.clean(item.get('version',''),80)))
     except Exception as e:attachments.append({'error':str(e)})
    out.append({**first,'warning':warning,'attachments':attachments})
   except Exception as e:out.append({'error':str(e),'position':j+1})
@@ -233,7 +243,7 @@ if __name__=='__main__':
   if not dsh and getattr(sys,'frozen',False) and not (ROOT/'Database/full-access.enabled').is_file():raise ValueError('全库授权已失效')
  check_access()
  init()
- info=assistant.harness()['rule'] if dsh and assistant.config()['mode']!='off' else None
+ info=assistant.harness()['rule'] if dsh and assistant.config()['dshAuto'] and assistant.config()['mode']!='off' else None
  mcp=FastMCP('literature_king',instructions=info)
  @mcp.tool()
  def library_search(query:str='',field:str='全部',project_name:str='',full:bool=False,offset:int=0)->dict:
@@ -258,13 +268,14 @@ if __name__=='__main__':
  def record_citations(project_name:str,question:str,purpose:str,keywords:str,papers:list[dict],batch:str)->dict:
   """仅合并收录最终实际引用的论文。原问题、目的、关键词及项目必填，项目不明先问。每次回答一条足迹，优先用钩子批次，否则新建随机 batch，分批和重试复用。每项含 title 或标识及 reasons:[每次引用理由]，保留原题名，外文补准确 zh_title。可填 doi,authors,year,journal,abstract,local_pdf(已下载绝对路径),pmid,pmcid,arxiv，均字符串。仅已查阅并使用的附件用 used_attachments:[{used:true,local_file,reason,version}] 或另调 add_attachment。禁传会话ID、回答段落、下载网址，对话名勿作自定义标签。核对 failed、warning、附件和缺失原文，重试失败项。按 events 报足迹，links 为关联数。"""
   check_access()
-  return cited(project_name,question,purpose,keywords,papers,batch)
+  if dsh and not batch.strip():raise ValueError('缺少本轮批次')
+  return cited(project_name,question,purpose,keywords,papers,ar.dsh_batch(batch) if dsh else batch,source='deepseek' if dsh else None)
  @mcp.tool()
  def add_attachment(paper_id:int,local_file:str,reason:str,version:str='')->dict:
   """Only save an already downloaded supplement actually used in the research. Supply the specific usage reason. Never fetch unused attachments."""
   import upgrade
   check_access()
-  return upgrade.attach(paper_id,local_file,reason,version)
+  return upgrade.attach(paper_id,local_file,ar.clean(reason),ar.clean(version,80))
  @mcp.tool()
  def list_attachments(paper_id:int,verify:bool=False)->list[dict]:
   """List actually used attachments with usage reasons, optionally verifying SHA-256."""
@@ -272,9 +283,21 @@ if __name__=='__main__':
   check_access()
   return upgrade.files(paper_id,verify)
  from note_import import append_notes as append_authorized
+ import time
+ previews={}
+
  def append_notes(items:list[dict],dry_run:bool=True)->dict:
   check_access()
-  return append_authorized(items,dry_run)
+  key=hashlib.sha256(json.dumps(items,sort_keys=True).encode()).digest()
+  now=time.monotonic()
+  for k,t in list(previews.items()):
+   if t<now:previews.pop(k,None)
+  if not dry_run and not previews.pop(key,None):raise ValueError('请在本连接先预览相同内容，确认后 15 分钟内追加')
+  receipt=append_authorized(items,dry_run)
+  if dry_run and not receipt.get('errors'):
+   if len(previews)>128:previews.clear()
+   previews[key]=now+900
+  return receipt
  append_notes.__doc__=append_authorized.__doc__
  mcp.tool()(append_notes)
  mcp.run()

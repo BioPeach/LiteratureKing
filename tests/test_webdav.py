@@ -62,6 +62,27 @@ try:run('pull',**st);assert False
 except ValueError:pass
 run('pull',resolve=True,**st)
 assert run('check')['action']=='same'
+device('A')
+with L.db() as c:c.execute("update papers set abstract='Device A' where id=1")
+sync('push')
+device('B')
+with L.db() as c:c.execute("update papers set abstract='Device B' where id=2")
+st=run('check');assert st['action']=='conflict'
+run('merge',resolve=True,**st)
+assert L.detail(1)['abstract']=='Device A' and L.detail(2)['abstract']=='Device B'
+sync('push')
+device('A');sync('pull')
+assert L.detail(1)['abstract']=='Device A' and L.detail(2)['abstract']=='Device B'
+print('Three-way merge of changes on different papers passed')
+with L.db() as c:c.execute("update papers set abstract='Remote conflict' where id=1")
+sync('push')
+device('B')
+with L.db() as c:c.execute("update papers set abstract='Keep local' where id=1")
+st=run('check');assert st['action']=='conflict'
+try:run('merge',resolve=True,**st);assert False
+except ValueError:pass
+assert L.detail(1)['abstract']=='Keep local'
+print('Conflicting edits to same record refused without data loss')
 assert all(b'Fake243' not in content for content in db.values())
 print('WebDAV initial transfer, file checks, reverse sync, conflict resolution passed')
 srv.shutdown();srv.server_close();tmp.cleanup()

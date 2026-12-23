@@ -92,6 +92,8 @@ def record_citations(paper_ids: list[int], batch: str) -> dict:
         when = L.now()
         added = c.execute('insert or ignore into search_events values(?,?,?,?,?,?)',
                           (eid,when,'','引用记录','',project)).rowcount
+        import archive250
+        archive250.attach(c,dict(token=eid,client=archive250.source(batch)))
         links = c.executemany('insert or ignore into citation_links(eid,pid,reason,token,at) values(?,?,?,?,?)',
                               [(eid,pid,'',eid+':'+str(pid),when) for pid in ids]).rowcount
         return {'events':added,'links':links}

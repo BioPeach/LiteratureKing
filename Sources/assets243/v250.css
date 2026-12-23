@@ -1,0 +1,17 @@
+.panel250{width:min(610px,73vw);max-width:100%;overflow-wrap:anywhere}
+.panel250 h2,#clients250 h3{margin:6px 0 12px}
+.panel250 p,#clients250 p{font-size:14px;line-height:1.65;margin:8px 0 14px}
+.panel250 textarea,.panel250 label>input:not([type=checkbox]),.panel250 #run250>input{width:100%;display:block;margin:6px 0 12px}
+.panel250 [hidden]{display:none!important}
+.panel250 input[type=checkbox]{width:16px;margin:0 6px 0 0;accent-color:var(--b)}
+.panel250 details{border-block:1px solid var(--l);padding:14px 0;margin:16px 0}
+.panel250 summary{cursor:pointer;font-weight:600}
+.panel250 details[open] summary{margin-bottom:14px}
+.panel250 [role=status],#dshResult{font-size:14px;color:var(--b);margin:8px 0;display:block}
+#term250{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+#term250 label,.plugin250{padding:10px 14px;background:var(--soft);border-radius:10px;display:flex;align-items:center}
+.plugin250{display:block;margin:14px 0;padding:16px}
+.plugin250 small{display:block;margin:6px 0 12px}
+#run250 pre{white-space:pre-wrap;max-height:235px;overflow:auto;background:var(--soft);padding:10px}
+.panel250 select,#clients250 select{min-width:0;max-width:100%}
+@media(max-width:1200px){header button{padding-inline:8px}header #q{min-width:85px}}

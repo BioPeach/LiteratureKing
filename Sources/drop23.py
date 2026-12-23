@@ -12,11 +12,24 @@ def inspect(raw,name,i):
   with pymupdf.open(stream=raw,filetype='pdf') as doc:
    if not doc.page_count or doc.needs_pass:raise ValueError('加密或空 PDF')
    pages=len(doc);p=doc[0];text=p.get_text()
+   if len(text.strip())<24:
+    try:
+     import documents250
+     text=documents250.local_ocr(p) or text
+    except Exception:pass
    title=(doc.metadata.get('title') or '').strip()
    authors=(doc.metadata.get('author') or '').strip()
    if len(title)<8 or title.lower().endswith(('.doc','.docx','.pdf')) or key(title) not in key(text):
     blocks=[(max(s['size'] for s in spans),' '.join(s['text'] for s in spans).strip()) for b in p.get_text('dict',flags=0)['blocks'] if b.get('lines') for spans in [[s for line in b['lines'] for s in line['spans'] if s['text'].strip()]] if spans]
     title=max((v for v in blocks if 8<=len(v[1])<=450),default=(0,''))[1]
+ elif ext=='.zip':
+  import documents250
+  text=' '.join(t for n,t in documents250.zip_text(io.BytesIO(raw)))[:16000]
+ elif ext in ('.jpg','.jpeg','.png','.tif','.tiff'):
+  import pymupdf,documents250
+  with pymupdf.open(stream=raw,filetype=ext[1:]) as doc:
+   try:text=documents250.local_ocr(doc[0])
+   except Exception:pass
  elif ext in ('.txt','.csv','.tsv','.xml','.json'):text=raw[:16000].decode('utf8','ignore')
  elif ext in ('.docx','.xlsx','.pptx'):
   with zipfile.ZipFile(io.BytesIO(raw)) as z:

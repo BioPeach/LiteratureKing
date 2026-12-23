@@ -58,3 +58,9 @@ py -3.12 -m venv .venv
 发布版保留各组件原有许可。可查看 [依赖清单](../Sources/requirements.txt)、[许可文本](../Sources/Licenses)、[示例与模型署名](../NOTICE.txt)。独立解析环境使用 PyMuPDF 1.28.2、PyMuPDF4LLM 0.0.27、openpyxl 3.1.5 和 olefile 0.47。译名环境使用 Argos 英中 1.9 模型、CTranslate2 4.5.0、SentencePiece 0.2.3 和 NumPy 1.26.4。
 
 上游项目包括 [PyMuPDF](https://github.com/pymupdf/PyMuPDF)、[MuPDF](https://mupdf.com/releases/)、[PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm)、[PDF.js](https://github.com/mozilla/pdf.js)、[RapidOCR](https://github.com/RapidAI/RapidOCR)、[Split Grid](https://github.com/nathancahill/split)、[Zotero Schema](https://github.com/zotero/zotero-schema) 及 [Argos 模型索引](https://github.com/argosopentech/argospm-index)。
+
+## 2.5.0 接入与测试
+
+- [archive250.py](../Sources/archive250.py) 处理来源、短期路由、可选结束补录和 Harness 完成事件。[伴随插件](../Sources/assets243/harness250.mjs) 只转交已完成的主会话。
+- [smart250.py](../Sources/smart250.py) 生成双语候选词。[插件契约](plugins.md) 说明统一只读路由和客户端调用。
+- 在 Windows 用独立进程逐个运行 tests/test_*.py。新测试包含临时库、NTFS 硬链接和回环模拟模型，联网不需要真实模型密钥。装好 Node.js 后执行 `node tests/harness250.mjs` 复测伴随插件事件。

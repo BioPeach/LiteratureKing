@@ -1,6 +1,7 @@
 """Read-only, occurrence-level search results for the active document."""
 import re,json,unicodedata,collections,heapq
 import library as L
+import documents250
 
 def setup(c):
  c.execute('create table if not exists scan_lines242(pid integer,page integer,lines text,primary key(pid,page))')
@@ -17,8 +18,8 @@ def stream(c,i):
   yield '原文','第 '+str(n)+' 页 · '+sec,{'全文',sec},t,int(n)
  note=c.execute('select note from papers where id=?',(i,)).fetchone()[0]
  if note:yield '笔记','阅读笔记',{'笔记'},note,0
- for k,loc,t in c.execute('select kind,location,body from extras240 where pid=? order by asset,rowid',(i,)):
-  yield k,loc,{k},t,0
+ for k,loc,t,asset in c.execute('select kind,location,body,asset from extras240 where pid=? order by asset,rowid',(i,)):
+  yield k,(loc,asset),{k},t,0
  for r in c.execute("select at,question,purpose,keywords,reason from trail where pid=? and purpose!='手动收录' order by at,rowid",(i,)):
   if all(v is not None for v in r[1:]):yield '足迹','检索足迹 · '+r[0][:10],{'检索足迹'},' '.join(r[1:]),0
 
@@ -89,6 +90,8 @@ def hits(x):
  items=[];counts=collections.Counter();order=collections.Counter();total=0
  with L.db() as c:
   for k,label,fields,t,n in stream(c,i):
+   src=''
+   if isinstance(label,tuple):label,src=label
    words=[word for word,masks in groups.items() if masks.intersection(fields) or '全部' in masks]
    if not words:continue
    lower=t.lower()
@@ -97,7 +100,7 @@ def hits(x):
    if not size:continue
    counts[k]+=size
    if total+size<=start or total>=start+take:
-    for word,count in amounts.items():order[n,word]+=count
+    for word,count in amounts.items():order[k,n,word]+=count
     total+=size
     continue
    def occurrences(word):
@@ -105,12 +108,12 @@ def hits(x):
    line=1;last=0
    for a,b,word in heapq.merge(*(occurrences(w) for w in words)):
     if total>=start+take:break
-    idx=order[n,word];order[n,word]+=1
+    idx=order[k,n,word];order[k,n,word]+=1
     if k=='笔记':line+=t.count('\n',last,a);last=a
     if start<=total<start+take:
-     pos=label
+     pos=documents250.location(label,t,a) if src else label
      if k=='笔记':pos+=' · 第 '+str(line)+' 行'
-     items.append(dict(kind=k,label=pos,page=n,ord=idx,left=t[max(0,a-52):a],word=t[a:b],right=t[b:b+68],context=t[max(0,a-260):a] if not n else '',tail=t[b:b+360] if not n else ''))
+     items.append(dict(kind=k,label=pos,asset=src,page=n,ord=idx,left=t[max(0,a-52):a],word=t[a:b],right=t[b:b+68],context=t[max(0,a-260):a] if not n else '',tail=t[b:b+360] if not n else ''))
     total+=1
   file=c.execute("select file from papers where id=? and trash=0",(i,)).fetchone()
   if file and file[0] and re.fullmatch(r'Library/[a-f0-9]{64}\.pdf',file[0]):

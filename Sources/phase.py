@@ -28,6 +28,8 @@ def move(old,new):
   access=ROOT/'Database/mcp-access.json'
   if access.exists() and json.loads(access.read_text('utf8')).get('project') in names:
    access.unlink()  # Reusing an old project name must never restore MCP access.
+  import plugins250
+  plugins250.remove_scope(old)
   if a.exists():
    a.rename(b)
    try:c.commit()
@@ -111,6 +113,8 @@ def enrich(m):
   for k,v in fields.items():
    if v and not m.get(k):m[k]=v
   extra=m.setdefault('extra',{})
+  people=[dict(creatorType='author',lastName=a['family'],firstName=a.get('given','')) if a.get('family') else dict(creatorType='author',name=a['name']) for a in authors if a.get('family') or a.get('name')]
+  if people:extra.setdefault('creators',people)
   for k,v in dict(volume=r.get('volume'),issue=r.get('issue'),pages=r.get('page'),ISSN=', '.join(r.get('ISSN',[])),publisher=r.get('publisher'),affiliation='; '.join(dict.fromkeys(x.get('name','') for a in authors for x in a.get('affiliation',[])))).items():
    if v and not extra.get(k):extra[k]=v
  except Exception:pass

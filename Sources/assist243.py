@@ -4,7 +4,7 @@ from pathlib import Path
 
 from library import ROOT
 PREFS = ROOT / 'Database' / 'assistant.json'
-DEFAULT = dict(mode='always', verify=True, project=True, noteHints=True, concise=False, harness=False)
+DEFAULT = dict(mode='always', verify=True, project=True, noteHints=True, concise=False, harness=False, codex=True, work=False, fallbackWork=False, dshAuto=False, finishRefs=False)
 MODES = ('always', 'related', 'off')
 RULE = ('学术检索先用 literature_king.library_search。仅最终实际引用的论文（含中文、题名及链接）合并 record_citations；'
         '禁录、示例、核验、本地查阅及手动导入不计。项目不明先问。按工具说明存译名、PDF及已用附件，'
@@ -29,6 +29,7 @@ def config(values=None):
     return data
 
 def validate(v):
+    if isinstance(v,dict):v=dict(codex=True,work=False,fallbackWork=False,dshAuto=False,finishRefs=False)|v
     if not isinstance(v, dict) or v.get('mode') not in MODES or any(type(v.get(k)) is not bool for k in DEFAULT if k!='mode'):
         raise ValueError('助手设置格式无效')
     return {k:v[k] for k in DEFAULT}

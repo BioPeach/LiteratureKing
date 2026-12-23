@@ -9,7 +9,7 @@ import uuid
 from contextlib import closing, ExitStack
 from pathlib import Path
 
-VERSION = '2.4.3'
+VERSION = '2.5.0'
 DATA = ('Library', 'Attachments', 'Translations', 'Inbox')
 SETTINGS = ('answer.key', 'theme-color.txt', 'column-widths.json', 'appearance.json')
 DATABASES = ('library.sqlite3', 'journal-editions.sqlite3')
@@ -36,6 +36,8 @@ def check_files(root, database):
         checks = [('Library', "select file,sha from papers where file!=''")]
         if conn.execute("select 1 from sqlite_master where name='attachments'").fetchone():
             checks.append(('Attachments', 'select path,sha from attachments'))
+        if conn.execute("select 1 from sqlite_master where name='paper_versions'").fetchone():
+            checks.append(('Library','select path,sha from paper_versions'))
         for folder, sql in checks:
             for name, sha in conn.execute(sql):
                 path = (root / name).resolve()

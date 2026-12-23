@@ -20,7 +20,7 @@ LOCK=threading.Lock()
 # Parent rows before children. Indexes and machine-local state are rebuilt, not uploaded.
 TABLES=('papers','projects','memberships','marks','slides','attachments','usage_log',
         'search_events','citation_links','identities','note_styles','favfolders','favlinks',
-        'event_names','merges240','chat_aliases','journal_snapshots','activity23')
+        'event_names','event_sources','paper_versions','merges240','chat_aliases','journal_snapshots','activity23')
 INDEXES=('pages','ocr_pages','extras240','files240','scan_lines242','journal_pending')
 HEX=re.compile('[0-9a-f]{64}')
 EXT='.pdf .xls .xlsx .doc .docx .csv .tsv .txt .zip .png .jpg .jpeg .tif .tiff .pptx .gz .json .xml .ods'.split()
@@ -87,6 +87,9 @@ def expected(rows):
         if row['file']:
             if row['file']!='Library/'+row['sha']+'.pdf':raise ValueError('PDF 与记录不一致')
             files[row['file']]=row['sha']
+    for row in rows.get('paper_versions',[]):
+        if row['path']!='Library/'+row['sha']+'.pdf' or not HEX.fullmatch(row['sha']):raise ValueError('多版本原文记录不一致')
+        files[row['path']]=row['sha']
     for row in rows['attachments']:files[row['path'].replace('\\','/')]=row['sha']
     for row in rows['slides']:
         if not re.fullmatch('[a-f0-9]{32}',row['id']):raise ValueError('幻灯片编号异常')
@@ -115,6 +118,7 @@ def snapshot(c):
 
 def validate(data,c):
     rows,files=data['rows'],data['files']
+    for extra in ('event_sources','paper_versions'):rows.setdefault(extra,[])
     if data['schema']!=1 or set(rows)!=set(TABLES):raise ValueError('同步版本不兼容')
     for t in TABLES:
         fields=set(columns(c,t))
@@ -170,7 +174,7 @@ class Dav:
             for block in r.iter_bytes(262144):
                 if f.tell()+len(block)>size:raise ValueError('文件超出声明大小')
                 f.write(block)
-    def pull(self,remote,local):
+    def pull(self,remote,local,merge_base='',local_raw=None):
         with tempfile.TemporaryDirectory(dir=L.ROOT/'Backups') as tmp:
             root=Path(tmp)
             self.download(remote+'.gz',root/'snapshot.gz',LIMIT+1048576)
@@ -178,6 +182,15 @@ class Dav:
             if len(raw)>LIMIT or hashed(raw)!=remote:raise ValueError('同步快照校验失败')
             data=json.loads(raw)
             with L.db() as c:validate(data,c)
+            if merge_base:
+                if not HEX.fullmatch(merge_base):raise ValueError('缺少共同版本')
+                self.download(merge_base+'.gz',root/'base.gz',LIMIT+1048576)
+                with gzip.open(root/'base.gz','rb') as f:prior=f.read(LIMIT+1)
+                if len(prior)>LIMIT or hashed(prior)!=merge_base:raise ValueError('共同版本校验失败')
+                base=json.loads(prior)
+                with L.db() as c:validate(base,c)
+                data=combine(base,json.loads(local_raw),data)
+                with L.db() as c:validate(data,c)
             incoming={}
             for name,(key,size) in data['files'].items():
                 p=checked(name)
@@ -193,6 +206,40 @@ class Dav:
             backup=apply(data,local,remote,incoming,root)
             return len(incoming),backup
 
+def combine(base,left,right):
+    # No remapping of IDs. Resolve independent changes to existing papers only.
+    if base['files']!=left['files'] or base['files']!=right['files']:
+        raise ValueError('文件发生变化，未合并')
+    result={}
+    for table in TABLES:
+        a,b,c=[v['rows'][table] for v in (base,left,right)]
+        if table=='activity23':
+            result[table]=list({encode(r):r for r in a+b+c}.values())
+            continue
+        if table not in ('papers','identities','note_styles','journal_snapshots'):
+            if a!=b or a!=c:raise ValueError('项目、批注或关联记录有变化，未合并')
+            result[table]=a
+            continue
+        key='id' if table=='papers' else 'pid'
+        x,y,z=[{v[key]:v for v in rows} for rows in (a,b,c)]
+        if table=='papers':
+            if x.keys()!=y.keys() or x.keys()!=z.keys():raise ValueError('无法合并新增或删除的条目')
+            for i,v in x.items():
+                if any(r[i][k]!=v[k] for k in ('doi','sha','file','trash','created') for r in (y,z)):
+                    raise ValueError('文献身份发生变化，未合并')
+        out=[]
+        for i in x.keys()|y.keys()|z.keys():
+            before,l,r=x.get(i),y.get(i),z.get(i)
+            if l==r or r==before:chosen=l
+            elif l==before:chosen=r
+            else:raise ValueError('同一记录两端均有不同编辑，请核对后处理')
+            if chosen:out.append(chosen)
+        result[table]=out
+    return dict(schema=1,rows=result,files=base['files'])
+
+def equivalent(a,b):
+    return a['files']==b['files'] and all(sorted(map(encode,a['rows'][k]))==sorted(map(encode,b['rows'][k])) for k in TABLES)
+
 def apply(data,local,remote,incoming,temp):
     import phase
     backup=phase.snapshot()
@@ -203,6 +250,8 @@ def apply(data,local,remote,incoming,temp):
             if snapshot(c)[0]!=local:raise ValueError('本机已修改，请重新检查差异')
             c.execute('pragma defer_foreign_keys=on')
             if (L.ROOT/'Database/mcp-access.json').exists():raise ValueError('拉取会改变项目归属，请先撤销单项目授权，再同步并重新授权')
+            import plugins250
+            if plugins250.installed():raise ValueError('请先撤销本机插件的项目授权，防止拉取后误授权')
             for t in (*INDEXES,*reversed(TABLES)):c.execute('delete from '+t)
             for t in TABLES:
                 if t=='activity23':c.execute('delete from activity23')
@@ -218,7 +267,7 @@ def apply(data,local,remote,incoming,temp):
                 old=temp/uuid.uuid4().hex if dest.exists() else None
                 if old:shutil.copy2(dest,old)
                 os.replace(src,dest);restored.append((dest,old))
-            if snapshot(c)[0]!=remote:raise ValueError('本机写入核验失败，已回滚')
+            if not equivalent(json.loads(snapshot(c)[1]),data):raise ValueError('本机写入核验失败，已回滚')
             for r in c.execute("select p.id,p.title,p.file,m.name from papers p join memberships m on p.id=m.pid where p.file!='' and p.trash=0"):
                 folder=L.folder(r['name'])
                 link=folder/(str(r['id'])+'_'+re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',r['title'])[:55]+'.pdf')
@@ -262,7 +311,8 @@ def run(x):
                 if action=='same':cfg.update(base=local,last=L.now())
                 store(prefs,cfg);return state
             if x.get('local')!=local or x.get('remote')!=remote:raise ValueError('版本已变化，请重新检查差异')
-            if op not in ('pull','push') or action not in (op,'conflict') or (action=='conflict' and not x.get('resolve')):
+            if op=='merge' and (action!='conflict' or not base):raise ValueError('无共同版本可合并')
+            if op not in ('pull','push','merge') or action not in (op,'conflict') or (action=='conflict' and not x.get('resolve')):
                 raise ValueError('请先确认同步方向')
             if op=='push':
                 sent=dav.push(remote,tag,local,raw,files,n)
@@ -271,8 +321,9 @@ def run(x):
             else:
                 if L.progress:raise ValueError('正在建立索引，请稍后再拉取')
                 paused=L.paused;L.paused=True
-                try:received,backup=dav.pull(remote,local)
+                try:received,backup=dav.pull(remote,local,base if op=='merge' else '',raw)
                 finally:L.paused=paused
+                if op=='merge':result=dict(message=f'已在本机合并。再次检查并上传才能更新远端。原库备份在 {backup}')
                 cfg['base']=remote
                 result=dict(message=f'已拉取 {received} 个文件，原库备份在 {backup}')
             cfg['last']=L.now()

@@ -2,7 +2,7 @@ import os,re,sqlite3,json,hashlib,shutil,datetime,uuid,threading,time,html
 from pathlib import Path
 from contextlib import contextmanager
 import ratings233,subprocess
-import suite240,hit242
+import suite240,hit242,archive250,documents250
 APP=Path(__file__).resolve().parent
 import sys
 ROOT=Path(os.environ['LITERATUREKING_HOME']) if sys.platform=='darwin' and os.getenv('LITERATUREKING_HOME') else APP.parent
@@ -44,7 +44,7 @@ def init(*, staged=False):
  with db() as c:
   c.execute('begin immediate')
   c.execute('create table if not exists note_styles(pid integer primary key references papers(id) on delete cascade,fingerprint text,body text)')
-  collections23.setup(c);activity23.setup(c);ratings233.setup(c);suite240.setup(c);hit242.setup(c)
+  collections23.setup(c);activity23.setup(c);ratings233.setup(c);suite240.setup(c);hit242.setup(c);archive250.setup(c)
  if staged:
   version_backup.check_files(ROOT,DB)
  if changed:version_backup.mark(ROOT)
@@ -75,7 +75,9 @@ def pdfmeta(data,expected='',title=''):
   m=doc.metadata or {};t=doc[0].get_text()
   import upgrade
   doi=upgrade.choose(doc,expected,title)
-  return dict(title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
+  fields=documents250.pdf_fields(doc)
+  if m.get('keywords'):fields['keywords']=m['keywords']
+  return dict(**fields,title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
 progress={};paused=False
 def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None):
  from phase import auto_tags,similar
@@ -91,6 +93,7 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
   for k,v in pm.items():
    if not m.get(k):m[k]=v
   if m.get('doi') and pm.get('doi') and norm(m['doi'])!=pm['doi']:raise ValueError('PDF 首面 DOI 与题录不一致')
+ meta=documents250.enrich(dict(m,extra=dict(meta.get('extra') or {})))
  m['tags']=auto_tags(m)
  doi=norm(m.get('doi',''))
  if doi and not re.fullmatch(r'10\.\d{4,9}/\S+',doi):raise ValueError('DOI 格式不正确')
@@ -112,8 +115,8 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
    if not c.execute('select 1 from projects where name=?',(n,)).fetchone():raise ValueError('请重新授权项目')
    if r and not c.execute('select 1 from memberships where pid=? and name=?',(r['id'],n)).fetchone():
     raise ValueError('请在桌面端核对文献归属')
-   if c.execute('select 1 from search_events where eid=? and project!=?',(event['token'],n)).fetchone():
-    raise ValueError('批次已关联其他项目')
+  if event and c.execute('select 1 from search_events where eid=? and project!=?',(event['token'],n)).fetchone():
+   raise ValueError('批次已关联其他项目')
   if new_only and r:raise ValueError('已存在匹配条目 #'+str(r['id'])+'，未写入，请直接选择该文献')
   if target and (not r or r['id']!=target):raise ValueError('目标条目不存在或原文已归入其他条目')
   if r and r['doi'] and doi and r['doi']!=doi:raise ValueError('DOI 冲突，请核对原文')
@@ -151,6 +154,7 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
    prefix=event['token']+':'
    token=prefix+str(i)
    added=c.execute('insert or ignore into search_events values(?,?,?,?,?,?)',(event['token'],now(),event['question'],event['purpose'],event['keywords'],n)).rowcount
+   archive250.attach(c,event)
    prev=c.execute('select reason from trail where token=?',(token,)).fetchone()
    reasons=list(dict.fromkeys((prev[0].split('；') if prev else [])+event['reasons']))
    if prev:c.execute('update citation_links set reason=? where token=?',('；'.join(reasons),token))
@@ -325,7 +329,8 @@ def detail(i):
   r['extra'].update({'历史收录原因':a[0] for a in c.execute("select reason from trail where pid=? and purpose='手动收录'",(i,))})
   r['chats']=[list(t) for t in c.execute('select project,name from chats240 where pid=? order by project,name',(i,))]
   r['projects']=[x[0] for x in c.execute('select name from memberships where pid=?',(i,))]
-  r['trail']=[dict(x) for x in c.execute("select at,question,purpose,keywords,project,reason from trail where purpose!='手动收录' and pid=? order by rowid desc",(i,))]
+  r['trail']=[dict(x) for x in c.execute("select at,question,purpose,keywords,project,reason,coalesce((select client from event_sources es where es.eid=trail.eid),'legacy') client from trail where purpose!='手动收录' and pid=? order by rowid desc",(i,))]
+  r['versions']=[v[0] for v in c.execute('select sha from paper_versions where pid=? order by sha',(i,))]
   r['slides']=[x[0] for x in c.execute('select id from slides where pid=?',(i,))]
   r['marks']=[dict(x) for x in c.execute('select * from marks where pid=?',(i,))]
   import upgrade
@@ -350,6 +355,9 @@ def section_name(line):
  if len(line)>90:return None
  h=re.sub(r'^[\d.、\s]+','',line.strip().lower()).rstrip(':：')
  h=re.sub(r'^(?:[一二三四五六七八九十]+[、.．]|[（(][一二三四五六七八九十0-9]+[）)])\s*','',h)
+ h=re.sub(r'^(?:(?:section|part)\s+)?(?:[ivx]{1,5}|\d+(?:\.\d+)*)[.．:、)\s-]+','',h).strip(' #·:：.．')
+ h=re.sub(r'[ \t]+',' ',re.sub(r'(?<=[一-龥])\s+(?=[一-龥])','',h))
+ h={'discussion and conclusions':'讨论','discussion and conclusion':'讨论','discussion & conclusions':'讨论','general discussion':'讨论','discussion and implications':'讨论','discussion of results':'讨论','results & discussion':'讨论','讨论与展望':'讨论','讨论与分析':'讨论','分析与讨论':'讨论','方法学':'方法','研究对象和方法':'方法','材料及方法':'方法','对象及方法':'方法','methods and analysis':'方法','materials & methodology':'方法','study design and methods':'方法','experimental section':'方法','subjects and methods':'方法','materials and method':'方法','experimental design':'方法','findings':'结果','conclusions and perspectives':'结论','concluding remarks':'结论','总结与展望':'结论','背景':'引言'}.get(h,h)
  h={'结果与讨论':'讨论','results and discussion':'讨论','材料和方法':'方法','研究背景':'引言','讨论与结论':'讨论','experimental methods':'方法','patients & methods':'方法','star★methods':'方法'}.get(h,h)
  return next((k for k,v in {'讨论':['讨论','discussion','discussions','general discussion'],'结果':['结果','results'],'引言':['前言','引言','introduction','background'],'方法':['研究方法','材料与方法','对象与方法','资料与方法','研究对象与方法','实验方法','方法','patients and methods','methods and materials','online methods','experimental procedures','star methods','materials & methods','materials and methods','methods','methodology'],'结论':['结论','conclusion','conclusions'],'参考':['参考文献','references','online content','data availability']}.items() if h in v),None)
 
@@ -461,7 +469,7 @@ def worker():
   with db() as c:r=c.execute("select id,status from papers where status in ('待索引','待 OCR','待版面解析') and trash=0 order by id limit 1").fetchone()
   try:
    if time.monotonic()>check_files:
-    check_files=time.monotonic()+45;suite240.index_extras()
+    check_files=time.monotonic()+45;suite240.index_extras();archive250.fill_one()
    if suite240.translate() and not r:continue
   except Exception as error:progress.update(error=str(error)[:120])
   if not r:time.sleep(3);continue

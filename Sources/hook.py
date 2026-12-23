@@ -6,6 +6,7 @@ import sys
 
 import king_state as state
 import private_mcp as mcp
+import archive250 as ar
 
 
 def respond(payload):
@@ -20,6 +21,7 @@ def respond(payload):
         return
     event = payload.get('hook_event_name')
     if event == 'UserPromptSubmit':
+        if not ar.begin(payload,batch,opt):return
         prompt = payload.get('prompt') or ''
         if re.search(r'(?:不(?:要|用|必|需)?|禁止|别|勿)\s*(?:自动)?\s*(?:归档|入库|记录引用|收录)|(?:do not|don\'t|never) archive|no archiving', prompt, re.I):
             return
@@ -30,7 +32,7 @@ def respond(payload):
         if access.get('context'):
             context += '已授权保存原始提问，调用时可填写 question、purpose、keywords。'
         return {'hookSpecificOutput':dict(hookEventName=event, additionalContext=context)}
-    if event != 'Stop' or not mcp.permitted(access,batch):
+    if event != 'Stop' or not ar.check_stop(payload,batch,opt) or not mcp.permitted(access,batch):
         return
     if access.get('chat') and state.linked_count(batch):
         import chat240
@@ -39,7 +41,7 @@ def respond(payload):
     text = payload.get('last_assistant_message') or ''
     if payload.get('stop_hook_active') or re.search('禁止入库|不入库|不要归档|未授权|拒绝|未写入',text):
         return
-    if state.ids(text) - state.linked(batch):
+    if state.ids(text) - state.linked(batch) or (not state.linked_count(batch) and ar.suggest(text)):
         return {'decision':'block','reason':
                 '请核实是否遗漏最终回答实际引用的文献。仅补录确认遗漏的真实引用，沿用 record_citations batch='
                 + batch + '。已拒绝、禁止归档、核对或举例时不写入。仅核对一次。'}
@@ -75,14 +77,19 @@ def project_hint(x):
 def full_response(x,cfg):
     event=x.get('hook_event_name')
     if cfg['mode']=='off' or event not in ('UserPromptSubmit','Stop'):return
-    if event=='Stop' and x.get('stop_hook_active'):return
     try:b=batch(x.get('turn_id'))
     except OSError:b=''
     if event=='UserPromptSubmit':
+        if not ar.begin(x,b,cfg):return
         hint=project_hint(x) if cfg['project'] else ''
         ctx=instruction(cfg,x.get('prompt') or '',b,hint)
         if ctx:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':ctx}}
         return
+    if not ar.check_stop(x,b,cfg):return
+    if b and cfg.get('finishRefs'):
+        try:ar.finish(x,b,cfg)
+        except (ValueError,TypeError,OSError,sqlite3.Error):pass
+    if x.get('stop_hook_active'):return
     # Attach the display name only once an answer event exists, even with checking off.
     if b:
         try:
@@ -96,7 +103,7 @@ def full_response(x,cfg):
     receipt=re.search(r'文献库[｜|]',s)
     hint=re.search(r'(?:nature\.com/articles/|sciencedirect\.com/science/article/|cnki\.net/|wanfangdata\.com\.cn/|biorxiv\.org/content/|medrxiv\.org/content/|journals\.plos\.org/|onlinelibrary\.wiley\.com/doi/|link\.springer\.com/article/|(?:^|\n)#{0,4}\s*(?:参考文献|References)\s*[:：\n])',s,re.I)
     extra_hint=re.search(r'(?:ncbi\.nlm\.nih\.gov/articles|science\.org/doi/|academic\.oup\.com/[^ ]+/article|cell\.com/.+/fulltext|jamanetwork\.com/journals/|chinajournal\.net\.cn/|【参考文献】|\[\d+\].{3,180}\[[JDM]\])',s,re.I)
-    if not names and not hint and not extra_hint and not re.search(r'https?://(?:www\.)?(?:frontiersin\.org/(?:journals|articles)|mdpi\.com/\d|sciencedirect\.com/science/article|bmj\.com/content|tandfonline\.com/doi|pubs\.acs\.org/doi)',s,re.I):return
+    if not names and not hint and not extra_hint and not ar.suggest(s) and not re.search(r'https?://(?:www\.)?(?:frontiersin\.org/(?:journals|articles)|mdpi\.com/\d|sciencedirect\.com/science/article|bmj\.com/content|tandfonline\.com/doi|pubs\.acs\.org/doi)',s,re.I):return
     reason='请核实最终回答是否实际引用学术论文。'
     if b:
         try:
@@ -120,7 +127,7 @@ if __name__=='__main__':
     cfg=config()
     result=full_response(x,cfg)
     if result:print(json.dumps(result,ensure_ascii=False))
-    elif cfg['mode']!='off' and cfg['verify'] and x.get('hook_event_name')=='Stop' and ids(x.get('last_assistant_message') or ''):
+    elif cfg['mode']!='off' and cfg['verify'] and x.get('hook_event_name')=='Stop' and ar.check_stop(x,batch(x.get('turn_id')),cfg) and ids(x.get('last_assistant_message') or ''):
         try:
             import king_state
             if hasattr(king_state,'refresh'):king_state.refresh()

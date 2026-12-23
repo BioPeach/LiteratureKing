@@ -74,6 +74,9 @@ def theme_color():
 import appearance243
 
 def api(a,x):
+ if a=='v250':
+  import service250
+  return service250.api(x)
  if a=='appearance243':return appearance243.save(x)
  if a=='access243':
   import access243
@@ -142,7 +145,7 @@ def api(a,x):
   with db() as c:
    result={}
    for row in c.execute("""with items as (
-    select t.eid as grp,
+    select t.eid as grp,coalesce((select client from event_sources es where es.eid=t.eid),'legacy') client,
      t.rowid as seq,p.title,t.pid,e.at,t.question,t.purpose,t.keywords,t.project,t.reason
     from trail t join search_events e on e.eid=t.eid join papers p on p.id=t.pid where trash=0 and t.purpose!='手动收录'),
     picked as (select grp,max(seq) as last,max(at) as stamp from items group by grp order by stamp desc,last desc limit 100 offset ?)
@@ -150,6 +153,12 @@ def api(a,x):
     d=dict(row);g=d.pop('grp');d.pop('seq')
     result.setdefault(g,dict(**d,legacy=g.startswith('old'),papers=[]))['papers'].append(d)
    return list(result.values())
+ if a=='versionPDF':
+  import upgrade
+  with db() as c:
+   obj=c.execute('select path,sha from paper_versions where pid=? and sha=?',(i,x['sha'])).fetchone()
+   if not obj or not re.fullmatch('[a-f0-9]{64}',obj[1]) or obj[0]!='Library/'+obj[1]+'.pdf' or upgrade.digest(ROOT/obj[0])!=obj[1]:raise ValueError('原文版本校验失败')
+  return open_local(ROOT/obj[0])
  if a=='attachment':
   import upgrade
   f=next(v for v in upgrade.files(i,True) if v['id']==x['aid'])

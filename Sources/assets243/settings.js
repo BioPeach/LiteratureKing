@@ -3,7 +3,8 @@ async function assistant243(){
  const {prefs,defaults,harness:h}=await api('assistant243')
  let auth=await api('access243',{op:'status'})
  const row=(key,name,tip)=>'<label class=option243><input type=checkbox id='+key+'><span>'+name+'<small>'+tip+'</small></span></label>'
- modal('<div id=ai243 class=tools243><h2>AI 助手与用量</h2><section id=auth243></section><hr><label>Codex 每轮提示<select id=mode243><option value=always>精简全功能 · 每轮提示（推荐）</option><option value=related>按需提示 · 仅匹配文献线索或项目时</option><option value=off>暂停提示与漏录检查 · 保留手动工具</option></select></label><p id=modeHint class=muted></p>'+row('verify','回答结束时检查漏录','关闭后不再提醒补录。一次回答仍只记一次足迹。')+row('project','提示候选项目','根据目录或问题匹配。关闭后仍可手动指定项目。')+row('noteHints','笔记操作提示','只在涉及笔记、Word 或幻灯片时追加。关闭不影响编辑器。')+row('concise','精简 MCP 查询返回','减少列表字段，读取单篇时隐藏笔记和足迹等。用 full=true 随时取回完整内容。')+'<div class=row><button id=aiReset>恢复默认</button><span class=grow></span><button id=aiSave class=primary>保存设置</button></div><hr><details id=dsh243><summary>接入 DeepSeek Harness</summary>'+row('harness','允许 Harness 全库接入','仅在可信设备使用。可读取笔记、全文和附件，写入足迹。保存后重启连接。与单项目授权互斥。')+'<p>在 Harness 的 MCP 设置中添加本地 stdio 服务，名称填 literature_king，超时建议 300 秒。下方是此安装目录的启动命令与参数。也可复制 Cordis 配置到对应 Agent 作用域，两种方式选其一。</p><label>命令<input readonly id=dshCmd></label><label>参数（逐项）<textarea readonly id=dshArgs rows=3></textarea></label><div class=btns><button id=copyDsh>复制 Cordis YAML</button><button id=copyRule>复制归档规则</button></div><small>支持本地检索、阅读、最终引用入库、已用附件和笔记。Harness 通过 MCP 接收规则，建议同时添加到项目指令。Codex 的结束检查与对话名提取仅在 Codex 中运行。</small></details></div>')
+ modal('<div id=ai243 class=tools243><h2>AI 助手与用量</h2><section id=auth243></section><hr><section id=clients250></section><hr><label>每轮提示<select id=mode243><option value=always>精简全功能 · 每轮提示（推荐）</option><option value=related>按需提示 · 仅匹配文献线索或项目时</option><option value=off>暂停提示与漏录检查 · 保留手动工具</option></select></label><p id=modeHint class=muted></p>'+row('verify','回答结束时检查漏录','关闭后不再提醒补录。一次回答仍只记一次足迹。')+row('project','提示候选项目','根据目录或问题匹配。关闭后仍可手动指定项目。')+row('noteHints','笔记操作提示','只在涉及笔记、Word 或幻灯片时追加。关闭不影响编辑器。')+row('concise','精简 MCP 查询返回','减少列表字段，读取单篇时隐藏笔记和足迹等。用 full=true 随时取回完整内容。')+'<div class=row><button id=aiReset>恢复默认</button><span class=grow></span><button id=aiSave class=primary>保存设置</button></div><hr><details id=dsh243><summary>接入 DeepSeek Harness</summary>'+row('harness','允许 Harness 全库接入','仅在可信设备使用。可读取笔记、全文和附件，写入足迹。保存后重启连接。与单项目授权互斥。')+'<p>在 Harness 的 MCP 设置中添加本地 stdio 服务，名称填 literature_king，超时建议 300 秒。下方是此安装目录的启动命令与参数。也可复制 Cordis 配置到对应 Agent 作用域，两种方式选其一。</p><label>命令<input readonly id=dshCmd></label><label>参数（逐项）<textarea readonly id=dshArgs rows=3></textarea></label><div class=btns><button id=copyDsh>复制 Cordis YAML</button><button id=copyRule>复制归档规则</button></div><small>支持本地检索、阅读、最终引用入库、已用附件和笔记。Harness 通过 MCP 接收规则，建议同时添加到项目指令。可在上方生成自动归档伴随插件配置，仍须加载官方 MCP 客户端。</small></details></div>')
+ clients250(auth,h)
  const authPanel=$('#auth243')
  function renderAuth(){
   authPanel.innerHTML='<div class="row"><b>Codex 访问范围</b><span class=grow></span><small id=currentAuth></small></div><label><select id=scope243 aria-label="Codex 访问范围">'+(auth.windows?'<option value=full>个人全库</option>':'')+'<option value=project>仅限单项目</option><option value=off>关闭 Codex 接入</option></select></label><small id=scopeHint></small><div id=projectChoices><label>允许访问的科研项目<select id=scopeProject></select></label>'+row('scopePages','允许读取指定 PDF 页','只返回所选项目的指定页文字。')+row('scopeAuto','自动归档最终引用','允许新增题录和简短理由。下列额外权限默认关闭。')+'<div id=scopeMore>'+row('scopeOnline','联网补全题录和原文','会发送论文标识。')+row('scopeContext','保存原始提问、目的和关键词','仅用于已引用文献的检索足迹。')+row('scopeChat','关联对话名称','从本机索引读取名称，作为项目下的标签。')+'</div><div id=scopeRecordOption>'+row('scopeRecord','允许显式记录已有文献的引用','只作用于所选项目内已有的题录。')+'</div></div><div class=btns><button id=applyScope>应用访问范围</button><button id=copyScope>复制项目配置</button></div><small id=scopeResult role=status></small>'
@@ -35,7 +36,7 @@ async function assistant243(){
     auth=await api('access243',{op:'apply',mode:requested,project:project.value,flags:flags(),revision:auth.revision,confirm:true})
     renderAuth()
     $('#harness').disabled=requested==='project'
-    if(requested==='project')$('#harness').checked=false
+    if(requested==='project'){$('#harness').checked=false;$('#dshAuto').checked=false}
     $('#harness').parentElement.querySelector('small').textContent=requested==='project'?'当前已绑定单项目，不能同时授权全库。':'可读取全库内容，仅在可信设备上使用。'
     $('#scopeResult').textContent=requested==='project'?'已授权。请复制配置到工作区，再重启 Codex。':'已应用。请移除旧工作区中的手动配置并重启 Codex。'
    }catch(e){apply.disabled=false;$('#scopeResult').textContent=e.message}
@@ -62,6 +63,7 @@ async function assistant243(){
   if(!$('#applyScope').disabled){$('#applyScope').focus();$('#scopeResult').textContent='访问范围有改动，请先点「应用访问范围」确认授权。';return}
   let values={mode:mode.value}
   for(let k in defaults)if(k!=='mode')values[k]=$('#'+k).checked
+  if(values.dshAuto&&!values.harness){say('请先允许 Harness 全库接入或关闭 Harness 自动归档');return}
   await api('assistant243',{values});dlg.close();say('已保存，下一轮 Codex 钩子生效')
  }
 }
@@ -75,8 +77,8 @@ async function davPanel(){
  panel.oninput=()=>{actions.replaceChildren();message.textContent='请重新检查连接和差异'}
  dlg.addEventListener('close',()=>{pass.value='';if(panel.isConnected)panel.remove()},{once:true})
  async function perform(op,state={}){
-  const writable=['push','pull'].includes(op)
-  if(writable&&!confirm((op==='pull'?'先备份本机，再用远端快照替换本机库。请确保没有其他程序正在录入或编辑。':'向此 WebDAV 目录上传完整题录、笔记、足迹及相关文件。远端会保留旧版本。')+'\n'+url.value+'\n确认继续？'))return
+  const writable=['push','pull','merge'].includes(op)
+  if(writable&&!confirm((op==='merge'?'尝试逐篇合并两端独立修改的题录和笔记。将备份本机。同篇冲突或文件变化会停止。':op==='pull'?'先备份本机，再用远端快照替换本机库。请确保没有其他程序正在录入或编辑。':'向此 WebDAV 目录上传完整题录、笔记、足迹及相关文件。远端会保留旧版本。')+'\n'+url.value+'\n确认继续？'))return
   const locked=dlg.querySelectorAll('input,button')
   const block=e=>e.preventDefault()
   try{
@@ -87,11 +89,11 @@ async function davPanel(){
    let d=await api('webdav243',{op,address:url.value.trim(),user:user.value.trim(),password:pass.value,remember:keep.checked,local:state.local,remote:state.remote,resolve:state.action==='conflict'})
    if(d.message){
     message.textContent=d.message;if(op==='test'&&keep.checked){pass.value='';pass.placeholder='已保存，留空沿用'}
-    if(op==='pull'){openDocs.clear();await homeView()}
+    if(op==='pull'||op==='merge'){openDocs.clear();await homeView()}
     return
    }
-   message.textContent='本机 '+d.count+' 篇，'+d.files+' 个文件　·　远端 '+d.other+' 篇　'+(d.at||'').replace('T',' ')+'。'+({push:'可以上传本机变更。',pull:'远端有更新，拉取前会完整备份本机。',same:'两端一致。',conflict:'两端版本有分歧，无法自动合并。请确认保留哪一端。'})[d.action]
-   for(let [dir,label] of [['push','上传本机版本'],['pull','拉取远端版本']]){
+   message.textContent='本机 '+d.count+' 篇，'+d.files+' 个文件　·　远端 '+d.other+' 篇　'+(d.at||'').replace('T',' ')+'。'+({push:'可以上传本机变更。',pull:'远端有更新，拉取前会完整备份本机。',same:'两端一致。',conflict:'两端均有修改。可尝试逐篇合并已有文献，或确认保留哪一端。'})[d.action]
+   for(let [dir,label] of [['merge','尝试逐篇合并'],['push','上传本机版本'],['pull','拉取远端版本']]){
     if(d.action!==dir&&d.action!=='conflict')continue
     const b=document.createElement('button');b.textContent=label;b.onclick=()=>perform(dir,d);actions.append(b)
    }

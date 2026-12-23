@@ -10,13 +10,17 @@
 
 ![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
 
-## What’s new in 2.4.3
+## What’s new in 2.5.0
+
+Choose Codex, local ChatGPT Work sessions with command hooks, or DeepSeek Harness with its optional companion. Citation history records the client for new batches. Shared clients with no source marker require a default. Cloud sessions cannot run the local hook.
+
+An optional Chat Completions endpoint suggests bilingual terms. Only the submitted question goes to that endpoint. Review the terms, then search the local index. [Plugin API v1](docs/plugins.md) offers project-scoped read-only calls through a single dispatcher. Thanks to @zdWang04 for the suggestion in #7.
 
 Set Codex access to one project, your full personal library on Windows, or off. The assistant panel also offers shorter reminders, compact tool results and an opt-in MCP configuration for DeepSeek Harness. Use Ctrl + F to search, hover over internal PDF links to preview another page and Ctrl + scroll to zoom just the current document.
 
-Notes now support live Markdown and KaTeX alongside existing formatted content. Export single or multiple references in nine citation styles and ten file formats. Optional WebDAV sync transfers changed files and a library snapshot after confirmation. Use a private server you trust. Divergent copies require you to choose one version.
+Notes now support live Markdown and KaTeX alongside existing formatted content. Export single or multiple references in nine citation styles and ten file formats. Optional WebDAV sync transfers changed files and a library snapshot after confirmation. Use a private server you trust. With a common base, edits to different existing records can be merged. Conflicting changes require review.
 
-[Setup and detailed guide in Chinese](docs/2.4.3.md) · [Upgrade instructions](docs/upgrade.md)
+[Setup and detailed guide in Chinese](docs/2.5.0.md) · [Upgrade instructions](docs/upgrade.md)
 
 ![Theme preview with a temporary sample library](docs/screens/243-dark.png)
 

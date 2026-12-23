@@ -3,15 +3,19 @@ from lxml import etree as ET
 def normalized(s):
  s=re.sub(r'(?<=\d)[,\s，、;；:：]+(?=\d)','|',s)
  return re.sub(r'[\s，。,:：;；、!！?？“”"‘’·]','',''.join(unicodedata.normalize('NFKC',s).lower()))
+def facts(s):
+ text=unicodedata.normalize('NFKC',s).casefold()
+ return re.findall(r'\d+(?:[.,]\d+)?(?:e[-+]?\d+)?(?:\s*(?:%|‰|[a-zμµ]{1,7}(?:/[a-zμµ]{1,7})?|人|例|倍|周|天|月|年|岁|分钟|毫升|毫克))?|[<>≤≥±=+-]|显著|不|非|未|无|增加|减少|提高|降低|上调|下调|阳性|阴性|negative|positive|not|increase|decrease|without|significant',text)
 def duplicate(old,text):
  n=normalized(text)
  if not n or not old:return False
- if len(n)<18:return any(normalized(p)==n for p in old.splitlines())
+ if len(n)<18:return any(normalized(p)==n and facts(p)==facts(text) for p in old.splitlines())
  def features(v):return re.findall(r'\d+(?:\.\d+)?%?|[-+><=≤≥]|不|非|未|无|否|增|减|高|低|升|降|阳性|阴性|negative|positive|not|increase|decrease|without|significant',v)
  def grams(v):return {v[j:j+4] for j in range(len(v)-3)}
  group=grams(n)
  for paragraph in [old,*re.split(r'\n\s*\n',old),*old.splitlines()]:
   a=normalized(re.sub(r'^【[^】]{1,200}】\s*','',paragraph))
+  if facts(re.sub(r'^【[^】]{1,200}】\s*','',paragraph))!=facts(text):continue
   if a==n:return True
   if len(n)<45 or not .92<=len(a)/len(n)<=1.08 or features(a)!=features(n):continue
   other=grams(a)
