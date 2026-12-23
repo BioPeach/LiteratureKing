@@ -130,7 +130,7 @@ def auto_archive(papers: list[dict], batch: str, question: str = '', purpose: st
     def authorize():
         if grant() != access or not permitted(access,batch):
             raise ValueError('授权已变更，请重新连接')
-    return bridge.cited(access['project'],question,purpose,keywords,papers,batch,
+    return bridge.scoped_cited(access['project'],question,purpose,keywords,papers,batch,
                         online=access.get('online') is True,authorize=authorize)
 
 

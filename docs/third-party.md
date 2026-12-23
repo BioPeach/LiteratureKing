@@ -4,7 +4,7 @@ LiteratureKing 自有代码采用 [GNU AGPL-3.0-only](../LICENSE)。保留随附
 
 ## 源码与构建入口
 
-- [此发布版的源码](https://github.com/BioPeach/LiteratureKing/tree/v2.4.2) · [打包脚本](../build_release.py) · [构建说明](build.md) · [主要依赖版本](../Sources/requirements.txt) · [随包许可文本](../Sources/Licenses)
+- [此发布版的源码](https://github.com/BioPeach/LiteratureKing/tree/v2.4.3) · [打包脚本](../build_release.py) · [构建说明](build.md) · [主要依赖版本](../Sources/requirements.txt) · [随包许可文本](../Sources/Licenses)
 - 主程序使用 PyMuPDF 2.3。独立解析进程使用 PyMuPDF 1.28.2 和 PyMuPDF4LLM 0.0.27。这些组件采用其 GNU AGPL 路径。可在 [PyMuPDF 2.3 源码发行页](https://pypi.org/project/PyMuPDF/2.3/#files)、[PyMuPDF 1.28.2](https://pypi.org/project/PyMuPDF/1.28.2/#files)、[PyMuPDF4LLM 0.0.27](https://pypi.org/project/pymupdf4llm/0.0.27/#files) 及 [MuPDF 源码](https://mupdf.com/releases/) 中取得上游版本。请按相应源包内构建文件指定的 MuPDF 版本取用。
 - 其他 Python 依赖可按清单中的包名和精确版本从 [PyPI](https://pypi.org/) 的项目 Files 页面获取。Launcher 使用 [PyInstaller](https://github.com/pyinstaller/pyinstaller) 的标准引导程序，遵循其随附许可和例外条款。
 
@@ -27,3 +27,16 @@ Argos 英中 1.9 模型基于 OPUS-MT。作者 Jörg Tiedemann、Santhosh Thotti
 ## 外部软件与兼容性
 
 不随安装包提供 WPS Office、Microsoft PowerPoint 或 Codex 客户端。幻灯片功能调用已安装的办公软件，Codex 集成使用项目自身的 MCP 服务与用户可选的本地钩子。题录编辑表单由本项目独立定义，保留可互操作的字段标识。项目不包含 Zotero 应用、Zotero Reader、Zotero 的原始 schema.json、GROBID 服务或全文翻译程序。
+
+## 2.4.3 本地前端依赖
+
+[分发文件、许可及 npm 完整性记录](../Sources/assets243) 随源代码和 Windows 包提供，渲染时不需要访问 CDN。
+
+| 组件 | 版本及用途 | 许可与出处 |
+| --- | --- | --- |
+| [markdown-it](https://github.com/markdown-it/markdown-it) | 14.1.1，解析笔记 | [MIT](../Sources/assets243/markdown-it-LICENSE.txt) |
+| [KaTeX](https://github.com/KaTeX/KaTeX) | 0.19.1，数学公式与字体 | [MIT](../Sources/assets243/katex-LICENSE.txt) |
+| [citeproc-js](https://github.com/Juris-M/citeproc-js) | npm citeproc 2.5.0，格式化题录 | [选用 AGPL 分支](../Sources/assets243/citeproc-LICENSE.txt) |
+| [CSL 样式](https://github.com/citation-style-language/styles) 和 [语言文件](https://github.com/citation-style-language/locales) | 9 个样式、3 个语言文件 | 保留各 XML 内的作者和许可声明，样式按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 等相应许可分发 |
+
+参考 [PubMed 的引用与保存选项](https://pubmed.ncbi.nlm.nih.gov/help/#cite-an-article)。导出由本地元数据生成，标点、刊名缩写与 PubMed 显示可能有差异。DeepSeek Harness 通过 [MCP 接口](https://github.com/deepseek-ai/deepseek-harness) 对接，未捆绑客户端。

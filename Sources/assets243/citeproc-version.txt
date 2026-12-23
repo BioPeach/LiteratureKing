@@ -1,0 +1,3 @@
+citeproc 2.5.0
+https://registry.npmjs.org/citeproc/-/citeproc-2.5.0.tgz
+sha512-gCY1FpDCPnnCWiJ3gapf15+Vng43Idx/Yqd9s8vfPh7ghnTQjkYN75BOwoakSZGoMify9TeA3D8FigUGteAmJQ==

@@ -10,7 +10,19 @@
 
 ![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
 
+## What’s new in 2.4.3
+
+Set Codex access to one project, your full personal library on Windows, or off. The assistant panel also offers shorter reminders, compact tool results and an opt-in MCP configuration for DeepSeek Harness. Use Ctrl + F to search, hover over internal PDF links to preview another page and Ctrl + scroll to zoom just the current document.
+
+Notes now support live Markdown and KaTeX alongside existing formatted content. Export single or multiple references in nine citation styles and ten file formats. Optional WebDAV sync transfers changed files and a library snapshot after confirmation. Use a private server you trust. Divergent copies require you to choose one version.
+
+[Setup and detailed guide in Chinese](docs/2.4.3.md) · [Upgrade instructions](docs/upgrade.md)
+
+![Theme preview with a temporary sample library](docs/screens/243-dark.png)
+
 ## macOS
+
+This release provides macOS source and build instructions. Only the Windows package was built and tested here.
 
 See the [Mac guide](docs/macos.md) for the native app, building, and transferring data. The following setup steps are for Windows.
 
@@ -34,9 +46,11 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## Optional Codex integration
 
-Run `Codex.cmd` in the installation directory. Select **1** to search one library project, **3** to enable AI citation archiving, or **2** to revoke access. Add the generated settings to a trusted workspace and review the hooks for automatic mode. See [setup and validation](docs/codex.md).
+Choose **AI 助手与用量** in the app and apply the desired scope. The Windows command-line alternative is Codex.cmd. Options 1 and 3 generate a per-workspace project configuration, 2 revokes it, 4 installs the full-library server and global hooks and 5 removes that global setup. Review the commands and restart Codex. [Setup and validation](docs/codex.md).
 
-Automatic mode relies on the model calling the citation tool. Check the receipt. Single-page PDF access, online lookup, prompt storage and chat names require separate consent. Tool results may enter model context. Keep local settings, reports and backups private.
+Full access includes notes, attachments, online retrieval and question history. Project mode defaults to bibliographic fields. Review tool calls and receipts. Never publish private configuration, backups or user data.
+
+Thanks to [YenningC](https://github.com/YenningC) for project controls, verified migration and the native macOS implementation, and to [zdWang04](https://github.com/zdWang04) for suggesting Markdown and WebDAV.
 
 [Build notes](docs/build.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Third-party notices](NOTICE.txt)
 

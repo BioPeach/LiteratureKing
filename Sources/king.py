@@ -71,7 +71,22 @@ def theme_color():
   if re.fullmatch('#[0-9a-fA-F]{6}',value):return value.lower()
  except (OSError,UnicodeError):pass
  return '#2657bf'
+import appearance243
+
 def api(a,x):
+ if a=='appearance243':return appearance243.save(x)
+ if a=='access243':
+  import access243
+  return access243.manage(x)
+ if a=='assistant243':
+  import assist243
+  return assist243.settings(x)
+ if a=='webdav243':
+  import sync243
+  return sync243.run(x)
+ if a=='citations243':
+  import citations243
+  return citations243.export(x)
  if a=='hits242':
   import hit242
   return hit242.hits(x)
@@ -202,7 +217,8 @@ def page(i,n,render=True):
  with db() as c:r=c.execute('select file from papers where id=?',(i,)).fetchone()
  with pymupdf.open(ROOT/r['file']) as doc:
   p=doc[n-1];w=p.rect.width;h=p.rect.height
-  return dict(image=base64.b64encode(p.get_pixmap(matrix=pymupdf.Matrix(1.8,1.8)).tobytes('png')).decode() if render else '',words=[[b.x0/w,b.y0/h,b.width/w,b.height/h,t] for x,y,u,v,t,*_ in p.get_text('words') for b in [pymupdf.Rect(x,y,u,v)*p.rotation_matrix]])
+  scale=min(3.4,(11000000/(w*h))**.5,7000/max(w,h))
+  return dict(image=base64.b64encode(p.get_pixmap(matrix=pymupdf.Matrix(scale,scale)).tobytes('png')).decode() if render else '',words=[[b.x0/w,b.y0/h,b.width/w,b.height/h,t] for x,y,u,v,t,*_ in p.get_text('words') for b in [pymupdf.Rect(x,y,u,v)*p.rotation_matrix]])
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def send(self,b,typ='application/json'):
@@ -236,7 +252,10 @@ class Handler(BaseHTTPRequestHandler):
      self.wfile.write(b);left-=len(b)
   except (ConnectionError,BrokenPipeError):pass
  def do_GET(self):
-  if self.path=='/favicon.ico':return self.send((APP/'king.ico').read_bytes(),'image/x-icon')
+  icon=re.fullmatch('/favicon[.]ico(?:[?]color=([0-9a-fA-F]{6}))?',self.path)
+  if icon:
+   color='#'+icon[1] if icon[1] else appearance243.values()['color']
+   return self.send(appearance243.icons(color),'image/x-icon')
   prefix='/'+KEY+'/'
   if not self.path.startswith(prefix):return self.send_error(404)
   sub=self.path[len(prefix):]
@@ -244,11 +263,15 @@ class Handler(BaseHTTPRequestHandler):
   if m:return self.pdf(int(m[1]))
   from urllib.parse import unquote
   sub=unquote(sub)
+  if re.fullmatch(r'assets243/(fonts/)?[A-Za-z0-9_.-]+[.](js|xml|css|png|woff2)',sub):
+   types=dict(js='text/javascript',xml='application/xml',css='text/css',png='image/png',woff2='font/woff2')
+   f=APP/sub
+   if f.is_file():return self.send(f.read_bytes(),types[sub.rsplit('.',1)[-1]])
   if re.fullmatch(r'pdfjs/(build|cmaps|standard_fonts)/[A-Za-z0-9_.-]+\.(mjs|bcmap|ttf|pfb)',sub):
    f=APP/sub
    if f.is_file():return self.send(f.read_bytes(),'text/javascript' if sub.endswith('.mjs') else 'application/octet-stream')
   if self.path!='/'+KEY+'/':return self.send_error(404)
-  self.send((APP/'ui.html').read_bytes().replace(b'__LK_PLATFORM__',sys.platform.encode('ascii'),1).replace(b'__ACCENT_HEX__',theme_color().encode('ascii'),1),'text/html; charset=utf-8')
+  self.send((APP/'ui.html').read_bytes().replace(b'__LK_PLATFORM__',sys.platform.encode('ascii'),1).replace(b'__ACCENT_HEX__',theme_color().encode('ascii'),1).replace(b'__PREFS243__',enc(appearance243.values()).encode('ascii'),1),'text/html; charset=utf-8')
  def do_POST(self):
   if not self.path.startswith('/'+KEY+'/') or self.headers.get('Origin')!=origin or self.headers.get('X-King')!='1':return self.send_error(403)
   try:
@@ -291,7 +314,9 @@ def launch(url):
  import ctypes
  ctypes.windll.kernel32.SetDllDirectoryW(None)
  edge=Path(os.environ.get('ProgramFiles(x86)',''))/'Microsoft/Edge/Application/msedge.exe'
- if edge.exists():subprocess.Popen([str(edge),'--app='+url,'--user-data-dir='+str(ROOT/'WindowProfile'),'--no-first-run'])
+ if edge.exists():
+  child=subprocess.Popen([str(edge),'--app='+url,'--user-data-dir='+str(ROOT/'WindowProfile'),'--no-first-run'])
+  appearance243.watch(child.pid)
  else:webbrowser.open(url)
 if __name__=='__main__' and Path(sys.executable).stem.lower()=='kingtools':
  import bundle
@@ -321,5 +346,3 @@ elif __name__=='__main__':
    state.write_text(url);launch(url)
   threading.Thread(target=worker,daemon=True).start();server.serve_forever()
  except Exception:(ROOT/'startup-error.txt').write_text(traceback.format_exc(),encoding='utf8');raise
-
-

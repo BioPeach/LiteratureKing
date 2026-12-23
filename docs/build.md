@@ -8,12 +8,18 @@
 
 在单独工作区检出代码。不要在已安装的文献库目录中执行 Git 初始化。运行 `Sources/king.py` 会在上级目录创建数据库和运行数据，日常开发建议从临时副本运行。
 
-### 无需联网的测试
+### 使用临时库的测试
+
+安装运行依赖并准备 openpyxl。WebDAV 测试仅连接临时回环服务，文件系统测试需支持硬链接。分别运行脚本，避免在同一解释器里复用临时路径。
 
 使用带 SQLite FTS5 的 Python 3.12，在仓库根目录运行以下命令。测试将模块复制到临时目录，使用合成题录与临时配置，覆盖跨项目去重、收藏夹关系、中文题名检索、对话名归并、一次回答的多篇引用以及项目路径校验。
 
 ```powershell
 python -B tests/test_library.py -v
+python -B tests/test_privacy.py -v
+python -B tests/test_backup.py -v
+python -B tests/test_access.py -v
+python -B tests/test_webdav.py
 ```
 
 ### 题录编辑器

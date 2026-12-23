@@ -167,7 +167,7 @@ def stats():
    (select count(*) from papers where trash=0 and id in (select pid from attachments)),
    (select count(*) from papers where trash=0 and (note!='' or id in (select pid from slides))),
    (select count(distinct t.eid) from trail t join search_events e on t.eid=e.eid join papers p on p.id=t.pid where p.trash=0 and t.purpose!='手动收录')""").fetchone()),counts=list(c.execute("select count(*),coalesce(sum(star>0),0),coalesce(sum(file!=''),0) from papers where trash=0").fetchone()),trash=c.execute('select count(*) from papers where trash').fetchone()[0],projects=dict(c.execute('select p.name,coalesce(m.n,0) from projects p left join (select name,count(*) n from memberships where pid not in (select id from papers where trash=1) group by name) m on m.name=p.name')),queued=c.execute("select count(*) from papers where trash=0 and status in ('待索引','待 OCR','待版面解析')").fetchone()[0])
-def search(q='',scope='',field='全部',offset=0,limit=40,sort='题名或摘要优先',advanced=None):
+def search(q='',scope='',field='全部',offset=0,limit=40,sort='题名或摘要优先',advanced=None,ids_only=False):
  order={'年份降序':'year desc,id desc','年份升序':'year asc,id desc','题名排序':'title collate nocase,id desc','最早入库':'id asc'}.get(sort,'id desc')
  if not 1<=limit<=100:raise ValueError('分页大小异常')
  q=q.strip();conds=['trash=?'];args=[int(scope=='回收站')]
@@ -234,6 +234,7 @@ def search(q='',scope='',field='全部',offset=0,limit=40,sort='题名或摘要�
    if sort=='题名或摘要优先':order='priority desc,hits desc,id desc'
    elif sort=='命中次数降序':order='hits desc,id desc'
   else:select+=' from papers'
+  if ids_only:return [r[0] for r in c.execute(select+" where "+' and '.join(conds)+' order by '+order,args)]
   rows=[dict(x) for x in c.execute(select+" where "+' and '.join(conds)+' order by '+order+' limit ? offset ?',args+[min(limit,100),max(0,offset)])]
   if rows and (q or advanced):
    pending={r['id']:r for r in rows}
@@ -467,4 +468,3 @@ def worker():
   try:index(r[0])
   except Exception as e:
    with db() as c:c.execute('update papers set status=? where id=?',('解析失败 '+str(e)[:100],r[0]))
-

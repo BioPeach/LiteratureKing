@@ -207,7 +207,8 @@ final class LiteratureKing: NSObject, NSApplicationDelegate, NSWindowDelegate, W
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, message.webView?.url == location,
               let values = message.body as? [String:String], let name = values["name"],
-              ["我是文献大王.bib","阅读笔记.md","阅读笔记.html"].contains(name), let text = values["text"] else { return }
+              (["我是文献大王.bib","阅读笔记.md","阅读笔记.html"].contains(name) ||
+               name.range(of: #"^LiteratureKing-(?:[a-z]+-)?[0-9]+\.(?:md|txt|csv|bib|json|nbib|ris|enw)$"#, options: .regularExpression) != nil), let text = values["text"] else { return }
         let panel = NSSavePanel()
         panel.nameFieldStringValue = name
         if panel.runModal() == .OK, let url = panel.url {

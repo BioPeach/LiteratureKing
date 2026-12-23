@@ -4,22 +4,43 @@
 
 **在本机读论文、查原文，记住每篇文献当初为什么被引用。**
 
-[下载 Windows 版](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [26 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
+[下载 Windows 版](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.4.3 安装与功能指南](docs/2.4.3.md)　 ·　 [基础图文手册（2.4.2）](docs/guide-zh-CN.pdf)　 ·　 [English](README.en.md)　 ·　 [隐私说明](PRIVACY.md)
 
-**v2.5.0**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
+**v2.4.3**　 ·　 Windows x64　 ·　 中文界面　 ·　 本地 SQLite　 ·　 可选 Codex MCP　 ·　 [AGPL-3.0](LICENSE)
 
 </div>
 
+## 2.4.3 的新功能
+
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 控制 AI 能读哪些文献 | **AI 助手与用量** → 个人全库、仅限单项目、关闭 Codex 接入。可按需减少钩子提示和工具返回 |
+| 读到图表时顺手看一眼 | 悬停 PDF 内部链接，或点**跨页预览**指定页码。Ctrl + F 查找，Ctrl + 滚轮只放大当前 PDF |
+| 边写公式边看排版 | **阅读笔记** → Markdown。左侧编辑，右侧用 KaTeX 实时预览，保留原有 Word 格式与幻灯片 |
+| 将文献用于写作 | 单篇或批量**导出引用**，9 种引文样式和 10 种文件格式，含 GB/T 7714、AMA、NLM、NBIB 与 RIS |
+| 在另一台电脑接着读 | **WebDAV 同步** → 测试私人目录 → 检查差异 → 确认上传或拉取。双端有修改时自行选择保留的版本 |
+| 在 DeepSeek Harness 里查库 | **AI 助手与用量** → 接入 DeepSeek Harness，按需授权并复制本机 MCP 配置 |
+
+![新版概览使用示例数据，猫咪随主题变色](docs/screens/243-home.png)
+
+<details>
+<summary>查看深色主题和单项目授权界面</summary>
+
+![深色界面与自定义配色](docs/screens/243-dark.png)
+![按项目单独授权，联网与上下文选项分开控制](docs/screens/243-access.png)
+
+</details>
+
 ## 在 Mac 上开始
 
-[Mac 版安装和构建说明](docs/macos.md)。macOS 使用独立应用和用户数据目录。按 ⌘K 搜索，阅读时按 ⌘F 查找。下文的安装步骤和 Office 自动化针对 Windows。
+[Mac 版安装和构建说明](docs/macos.md)。本次只发布 Windows 安装包。macOS 提供源码与构建脚本，尚未在本次发布环境中实机验证。按 ⌘K 搜索，阅读时按 ⌘F 查找。下文的安装步骤和 Office 自动化针对 Windows。
 
 ## 先试一篇论文
 
 1. 在 **[Releases](https://github.com/BioPeach/LiteratureKing/releases)** 的 **Assets** 下载文件名含 `Windows-x64.zip` 的安装包。GitHub 自动生成的 *Source code* 只适合看代码。
 2. 完整解压，双击 `Install.cmd`，选择 1 新建或 2 升级。按回车接受默认目录，或输入一个尚不存在的本地 NTFS 目录，例如 `D:\Papers\King`。
 3. 选择 `Y` 安装公开示例，或输入 `n` 从空库开始。安装完双击桌面图标。
-4. 如果装了示例，按 **Ctrl + K** 搜索 `review`，双击结果，点左侧任一正文命中。尝试在第一页划词批注，再打开右侧的单页幻灯片。
+4. 如果装了示例，按 **Ctrl + F** 搜索 `review`，双击结果，点左侧任一正文命中。尝试在第一页划词批注，再打开右侧的单页幻灯片。
 
 > 只做本地阅读无需 Codex、API 密钥或单独安装 Python。接入对话前请阅读 [Codex 配置与数据范围](docs/codex.md)。升级前请先做完整快照。
 
@@ -75,11 +96,15 @@ Word 仅保留支持的文字格式和基础表格，复杂排版与图片请保
 
 ## 记录为什么引用
 
-在安装目录运行 `Codex.cmd`，选择 **1** 按项目检索，或选择 **3** 启用 AI 自动归档。将生成的配置加入指定工作区，重启 Codex 并审核钩子。[配置、核对与撤销 →](docs/codex.md)
+在左栏点 **AI 助手与用量 → Codex 访问范围**，选择模式后点 **应用访问范围**。全新安装默认关闭。可在下方单独调节每轮提示、结束检查和工具返回。[配置、核对与撤销 →](docs/codex.md)
 
-> 先检索本地文献库。仅归档这次最终回答实际引用的论文，记录引用理由。
+- **仅限单项目**　先选项目，可只开放题录检索。读取 PDF 单页、写入、联网、保存提问和关联对话名各自授权。复制配置到受信任项目的本地配置文件，别把配置提交到 Git。
+- **个人全库**　适用于自己的可信 Windows 设备。可访问全库笔记、正文和附件，自动补原文并保留提问、对话名与引用理由。确认启用后会备份和更新用户级 Codex 配置。
+- **关闭接入**　撤销 Codex 权限，保留文献库。切换后请移除旧工作区中手动粘贴的配置，重启 Codex 并核对命令。
 
-按回执核对收录结果。自动模式默认不联网补录、不保存提问和会话名，读取 PDF 单页也需另行授权。
+> 先检索本地文献库。只收录最终回答实际引用的论文，同一回答按一条检索足迹计。笔记仅在明确要求时追加。
+
+自动归档需要助手实际调用工具。请核对回执，单纯查库和阅读不会增加足迹。
 
 ## 统计与备份
 
@@ -97,10 +122,12 @@ Word 仅保留支持的文字格式和基础表格，复杂排版与图片请保
 
 ## 开发与复现
 
-[构建与项目结构](docs/build.md) · [版本记录](CHANGELOG.md) · [隐私边界](PRIVACY.md) · [第三方组件和示例署名](NOTICE.txt)
+[构建与项目结构](docs/build.md) · [版本记录](CHANGELOG.md) · [2.4.3 核验范围](docs/verification-2.4.3.md) · [隐私边界](PRIVACY.md) · [第三方组件和示例署名](NOTICE.txt)
 
 本仓库提供 Windows 分享版的源码、安装入口、测试与公开示例。模型和运行环境随 Release 分发。请在独立副本中开发，避免将实际文献库放进 Git 工作区。反馈问题时请使用示例库复现，并删去私人路径、原始提问与密钥。
 
 ## 许可与致谢
+
+感谢 [@YenningC](https://github.com/YenningC) 提交代码，带来了[单项目授权与可选自动归档](https://github.com/BioPeach/LiteratureKing/pull/2)、[升级前完整备份与迁移校验](https://github.com/BioPeach/LiteratureKing/pull/3)以及 [macOS 原生窗口、Vision OCR 和构建脚本](https://github.com/BioPeach/LiteratureKing/pull/4)。感谢 [@zdWang04](https://github.com/zdWang04) 提出 [Markdown 与公式](https://github.com/BioPeach/LiteratureKing/issues/5)和 [WebDAV 同步](https://github.com/BioPeach/LiteratureKing/issues/6)需求。
 
 项目自有代码采用 [GNU AGPL 第 3 版](LICENSE)。[组件清单与源码入口](docs/third-party.md) 说明随包分发的依赖、字体、模型和示例各自的许可。公开版用[独立字段定义](metadata_fields.py)生成 37 种条目编辑表单。WPS、PowerPoint 和 Codex 由用户另行安装，项目与这些产品没有官方隶属关系。

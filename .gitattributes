@@ -5,3 +5,8 @@
 Sources/pdfjs/** linguist-vendored
 Sources/Licenses/** linguist-vendored
 Sources/schema.json linguist-vendored
+Sources/assets243/*.xml linguist-vendored
+Sources/assets243/*.min.js linguist-vendored
+Sources/assets243/*.min.css linguist-vendored
+Sources/assets243/citeproc.js linguist-vendored
+Sources/assets243/fonts/* linguist-vendored

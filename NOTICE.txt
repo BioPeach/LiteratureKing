@@ -1,15 +1,17 @@
-﻿LiteratureKing 2.4.2 · Copyright (c) BioPeach and contributors · GNU AGPL version 3. See LICENSE. No warranty. Third-party components retain their original licenses.
-项目源码及构建脚本 https://github.com/BioPeach/LiteratureKing/tree/v2.4.2
-组件源码与许可指引 https://github.com/BioPeach/LiteratureKing/blob/v2.4.2/docs/third-party.md
+LiteratureKing 2.4.3 · Copyright (c) BioPeach and contributors · GNU AGPL version 3. See LICENSE. No warranty. Third-party components retain their original licenses.
+项目源码及构建脚本 https://github.com/BioPeach/LiteratureKing/tree/v2.4.3
+组件源码与许可指引 https://github.com/BioPeach/LiteratureKing/blob/v2.4.3/docs/third-party.md
 示例原文（未修改） © 2013 Marco Pautasso. Ten Simple Rules for Writing a Literature Review. PLOS Computational Biology 9(7), e1003149. https://doi.org/10.1371/journal.pcbi.1003149
 Creative Commons Attribution (CC BY). 许可与署名见原刊页面 https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003149。中文笔记为独立示例，非作者原文。
 使用 PDF.js 4.10.38、Split Grid 1.0.11、PyMuPDF、RapidOCR、ONNX Runtime 等。许可见 Sources、_runtime/pdfjs 与各组件目录。
 PyMuPDF / MuPDF: https://github.com/pymupdf/PyMuPDF · https://mupdf.com/releases/  相关开源版本采用 GNU AGPLv3。https://www.gnu.org/licenses/agpl-3.0.html
 重建程序：在 Windows x64 Python 3.12 中安装 requirements.txt 的依赖、PyInstaller 和 zstandard，将 _runtime/pdfjs 复制到 Sources/pdfjs，在 Sources 下运行 python -m PyInstaller release.spec。Example 与命令文件另行保留。请同时保留 tools。
 本地配置备份请勿转发。分享时请使用未运行的原始 ZIP。
-本版本 2.4.2。Windows 嵌入式 Python 3.12.10 见 tools/python/LICENSE.txt。
+本版本 2.4.3。Windows 嵌入式 Python 3.12.10 见 tools/python/LICENSE.txt。
 题名翻译模型为 Argos Translate en-zh 1.9，基于 OPUS-MT，原模型 CC BY 4.0。署名见 tools/translate240/README.md。
 https://github.com/argosopentech/argospm-index · https://creativecommons.org/licenses/by/4.0/
 版面与表格解析依赖 PyMuPDF4LLM、PyMuPDF、openpyxl、olefile。翻译运行库含 CTranslate2、SentencePiece、NumPy。相应版本及许可请参阅 tools 下各包元数据。
 不内置期刊评分数据。可导入本人有权使用的年度表。历史核对仅在入库中心主动点击重新核对时运行。
-
+2.4.3 新增的阅读笔记与引文组件均放在 Sources/assets243。markdown-it 14.1.1 和 KaTeX 0.19.1 采用 MIT，citeproc-js 2.5.0 选用 AGPL。保留各项目随附的授权、版本与来源文件。
+CSL 样式 https://github.com/citation-style-language/styles ，本地化 https://github.com/citation-style-language/locales 。署名、来源和适用的许可保留在各 XML 文件中。
+感谢 YenningC 的单项目访问、升级保护和 macOS 代码贡献。感谢 zdWang04 的 Markdown 和 WebDAV 建议。

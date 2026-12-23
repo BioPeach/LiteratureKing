@@ -1,5 +1,18 @@
 # 版本记录
 
+## v2.4.3 · Windows x64
+
+- 在应用里切换 Codex 全库、单项目与关闭。精简每轮提示，可选按需触发、暂停核验及精简工具返回。另可配置 DeepSeek Harness MCP。
+- PDF 按屏幕像素重绘，Ctrl + 滚轮只缩放当前文献。Ctrl + F 按界面查找。支持悬停跨页预览与手动指定页码。
+- Markdown 编辑与 KaTeX 实时预览，保留 Word 和幻灯片笔记。新增 9 种引文样式、10 种导出格式及批量操作。
+- 可手动通过 WebDAV 同步整库快照，上传缺少的文件，拉取前备份，发生冲突时手动选定一端。
+- 丰富外观选项，窗口图标响应主题色和 DPI。文献概览使用随主题变化的半透明插图。
+- Windows 并排升级前备份并核验旧库。加入 macOS 源码与构建工具，本次未发布 Mac 安装包。
+
+[安装与使用指南](docs/2.4.3.md) · [升级与回退](docs/upgrade.md)
+
+感谢 [@YenningC](https://github.com/YenningC) 提交代码，带来了[单项目授权与可选自动归档](https://github.com/BioPeach/LiteratureKing/pull/2)、[升级前完整备份与迁移校验](https://github.com/BioPeach/LiteratureKing/pull/3)以及 [macOS 原生窗口、Vision OCR 和构建脚本](https://github.com/BioPeach/LiteratureKing/pull/4)。感谢 [@zdWang04](https://github.com/zdWang04) 提出 [Markdown 与公式](https://github.com/BioPeach/LiteratureKing/issues/5)和 [WebDAV 同步](https://github.com/BioPeach/LiteratureKing/issues/6)需求。
+
 ## v2.4.2 · Windows x64 分享版
 
 本页记录首个 GitHub 发布快照的能力和边界，便于后续版本比较。

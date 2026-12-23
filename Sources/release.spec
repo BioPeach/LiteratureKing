@@ -2,7 +2,7 @@
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
-datas = [('king.ico','.'),('./schema.json', '.'), ('./pdfjs', 'pdfjs'), ('./ui.html', '.')]
+datas = [('assets243','assets243'),('king.ico','.'),('./schema.json', '.'), ('./pdfjs', 'pdfjs'), ('./ui.html', '.')]
 binaries = []
 datas += collect_data_files('rapidocr_onnxruntime')
 

@@ -61,7 +61,8 @@ def install():
   if old:
    print('正在备份和验证旧库，请勿修改文件。')
    snapshot=version_backup.import_install(old,stage)
-  if (root/'upgrade.md').is_file():shutil.copy2(root/'upgrade.md',stage/'upgrade.md')
+  for doc in ['upgrade.md','2.4.3.md','LICENSE']:
+   if (root/doc).is_file():shutil.copy2(root/doc,stage/doc)
   subprocess.run([str(stage/'KingTools.exe'),'--finish-upgrade' if old else '--seed'],check=True)
   if dest.exists():raise FileExistsError(dest)
   stage.rename(dest)
@@ -77,8 +78,16 @@ def configure():
  import private_mcp
  access=root/'Database/mcp-access.json'
  if not (root/'Database/answer.key').is_file():raise ValueError('请从安装后的目录运行 Codex.cmd')
- print('1 项目检索，2 撤销本机授权，3 项目检索及 AI 自动归档，其他键退出。不会安装全局钩子。')
+ print('1 单项目检索，2 撤销单项目授权，3 单项目检索与可选 AI 归档。')
+ if sys.platform=='win32':print('4 个人全库模式（安装 Codex 全局钩子），5 移除个人全库接入。其他键退出。')
  op=input('请选择：').strip()
+ if op in ('4','5') and sys.platform=='win32':
+  if op=='4':
+   if access.exists():raise ValueError('请先撤销单项目授权并清理旧的工作区配置')
+   if input('全库模式可读取全库、笔记和附件，记录原提问及对话名，并联网补全文献。仅限个人可信工作区。确认启用？[y/N] ').lower()!='y':return
+  return global_config('1' if op=='4' else '2')
+ if op in ('1','3') and (root/'Database/assistant.json').exists() and json.loads((root/'Database/assistant.json').read_text('utf8')).get('harness'):raise ValueError('请先在软件中关闭 Harness 全库接入')
+ if op in ('1','3') and (root/'Database/full-access.enabled').exists():raise ValueError('请先移除全库接入并退出原有会话')
  if op=='2':
   access.unlink(missing_ok=True)
   print('已撤销。请同时移除之前手动添加的项目 MCP 配置并重启 Codex。')
@@ -102,17 +111,13 @@ def configure():
  tmp.write_text(json.dumps(data,ensure_ascii=False),'utf8')
  tmp.replace(access)
  print('仅在受信任的本地工作区 .codex/config.toml 添加以下内容，不要提交此配置。重新授权后旧配置失效。')
- print('[mcp_servers.literature_king]')
- print('command = '+json.dumps(sys.executable if sys.platform=='darwin' else str(root/'KingTools.exe'),ensure_ascii=False))
- print('args = ["--mcp", "'+data['binding']+'"]')
- print('default_tools_approval_mode = "prompt"')
- if data.get('auto'):
-  import shlex
-  exe=sys.executable if sys.platform=='darwin' else str(root/'KingTools.exe')
-  command=('"'+exe+'"' if sys.platform=='win32' else shlex.quote(exe))+' --hook '+data['binding']
-  for event in ('UserPromptSubmit','Stop'):
-   print('[[hooks.'+event+']]')
-   print('hooks = [{type="command", command='+json.dumps(command,ensure_ascii=False)+', timeout=15}]')
+ import access243
+ print(access243.block(root,data['binding'],data.get('auto')))
+def global_config(op):
+ import access243
+ backup=access243.global_config(root,op=='1')
+ print('配置完成。备份保存在',backup)
+ print('请重启 Codex，核对并信任命令。CLI 可用 /hooks 查看。')
 def run():
  arg=sys.argv[1] if len(sys.argv)>1 else ''
  if arg=='--finish-upgrade':
@@ -126,5 +131,14 @@ def run():
   import runpy
   for f in [sys.stdin,sys.stdout,sys.stderr]:
    if f is not None:f.reconfigure(encoding='utf8')
-  runpy.run_module({'--mcp':'bridge','--hook':'hook','--audit':'king_state'}[arg],run_name='__main__')
+  # The MCP SDK wraps stdout.buffer and can close it at EOF. The frozen
+  # launcher still needs the original stdout for its final flush.
+  if arg=='--mcp':
+   original=sys.stdout
+   with os.fdopen(os.dup(original.fileno()),'w',encoding='utf8') as stream:
+    try:
+     sys.stdout=stream
+     runpy.run_module('bridge',run_name='__main__')
+    finally:sys.stdout=original
+  else:runpy.run_module({'--hook':'hook','--audit':'king_state'}[arg],run_name='__main__')
  else:print('请从安装目录运行 Codex.cmd')

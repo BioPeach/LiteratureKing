@@ -13,7 +13,7 @@ export PYTHONDONTWRITEBYTECODE=1
   --osx-bundle-identifier com.yenningc.literatureking --distpath "$out/dist" \
   --workpath "$out/work" --specpath "$out" --paths "$PWD/Sources" \
   --add-data "$PWD/Sources/king.ico:." --add-data "$PWD/Sources/ui.html:." \
-  --add-data "$PWD/Sources/schema.json:." --add-data "$PWD/Sources/pdfjs:pdfjs" \
+  --add-data "$PWD/Sources/assets243:assets243" --add-data "$PWD/Sources/schema.json:." --add-data "$PWD/Sources/pdfjs:pdfjs" \
   --add-data "$PWD/NOTICE.txt:." --add-data "$PWD/LICENSE:." --add-data "$PWD/Sources/Licenses:Licenses" \
   --add-data "$PWD/PRIVACY.md:." --add-data "$PWD/docs/macos.md:." \
   --copy-metadata mcp --copy-metadata pydantic \
