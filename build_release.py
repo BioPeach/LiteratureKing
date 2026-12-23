@@ -46,6 +46,7 @@ def main():
         for entry in SRC.glob(pattern):
             shutil.copyfile(entry, out / "Sources" / entry.name)
     shutil.copytree(SRC / "Licenses", out / "Sources/Licenses")
+    shutil.copyfile(ROOT / "docs/upgrade.md", out / "upgrade.md")
     print("Local build:", out)
 
 
