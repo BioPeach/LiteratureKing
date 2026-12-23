@@ -1,4 +1,4 @@
-import re,json,sqlite3,subprocess,os,hashlib,datetime,uuid,threading
+import sys,re,json,sqlite3,subprocess,os,hashlib,datetime,uuid,threading
 from contextlib import closing
 from pathlib import Path
 import library as L
@@ -22,13 +22,17 @@ def setup(c):
 def chats(c):
  return [list(r) for r in c.execute('select project,name,count(*) from chats240 join papers on id=pid where trash=0 group by project,name order by project,name')]
 def engine(mode,data):
- runner=L.ROOT/'Sources/engine240.py'
+ if sys.platform=='darwin':
+  from mac_server import command
+  cmd=command('--engine',mode)
+ else:cmd=[str(L.ROOT/'tools/python/python.exe'),'-X','utf8',str(L.ROOT/'Sources/engine240.py'),mode]
  env={k:v for k,v in os.environ.items() if not k.startswith('_PYI')}
- res=subprocess.run([str(L.ROOT/'tools/python/python.exe'),'-X','utf8',str(runner),mode],input=json.dumps(data),capture_output=True,text=True,encoding='utf8',env=env,creationflags=subprocess.CREATE_NO_WINDOW,timeout=180 if mode in ('layout','layout_fast') else 70)
+ res=subprocess.run(cmd,input=json.dumps(data),capture_output=True,text=True,encoding='utf8',env=env,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),timeout=180 if mode in ('layout','layout_fast') else 70)
  if res.returncode:raise ValueError('本机组件失败 '+mode+' '+str(res.returncode)+' '+res.stderr[-140:])
  return json.loads(res.stdout)
 def chinese(t):return bool(re.search('[一-龥]',t))
 def translate():
+ if sys.platform=='darwin':return False
  with L.db() as c:
   todo=c.execute("select id,title from papers where zh_title='' and zh_source='' and trash=0 order by id limit 32").fetchall()
  if not todo:return False
@@ -117,6 +121,7 @@ def index_extras():
   known=dict(c.execute('select asset,stamp from files240'))
  for i,kind,k,p in todo:
   stamp=str(p.stat().st_mtime_ns) if p.is_file() else 'missing'
+  if p.suffix.lower()=='.xlsx':stamp='visible-sheets-v1:'+stamp
   if known.pop(k,None)==stamp:continue
   try:
    if p.stat().st_size>128*1024**2:raise ValueError('文件过大')

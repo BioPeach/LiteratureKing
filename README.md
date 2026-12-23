@@ -10,6 +10,10 @@
 
 </div>
 
+## 在 Mac 上开始
+
+[Mac 版安装和构建说明](docs/macos.md)。macOS 使用独立应用和用户数据目录。按 ⌘K 搜索，阅读时按 ⌘F 查找。下文的安装步骤和 Office 自动化针对 Windows。
+
 ## 先试一篇论文
 
 1. 在 **[Releases](https://github.com/BioPeach/LiteratureKing/releases)** 的 **Assets** 下载文件名含 `Windows-x64.zip` 的安装包。GitHub 自动生成的 *Source code* 只适合看代码。

@@ -1,5 +1,7 @@
 # 运行测试与构建 Windows 版
 
+[macOS 构建方法](macos.md)不依赖 Windows 发布包。
+
 [主页](../README.md) · [接入说明](codex.md) · [隐私边界](../PRIVACY.md)
 
 ## 安全的开发目录
