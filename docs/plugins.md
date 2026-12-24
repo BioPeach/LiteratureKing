@@ -1,10 +1,10 @@
-# 插件接口 v1 · LiteratureKing 2.5.0
+# 插件接口 v1 · LiteratureKing 2.5.1
 
 感谢 [@zdWang04](https://github.com/zdWang04) 在 [#7](https://github.com/BioPeach/LiteratureKing/issues/7) 提出公共入口、契约和统一路由的建议。外部程序和桌面内置试用面板共用 `plugins250.dispatch`，项目范围由文献库决定。
 
 ## 用示例走完一遍
 
-1. 先在文献库建立项目并放入一篇公开示例。左栏打开 **插件中心 → 安装插件**。选择 [titles.json](examples/titles.json)，也可以点 **示例清单**。应用只读取清单。
+1. 先在文献库建立项目并放入一篇公开示例。左栏打开 **设置 → 插件中心 → 安装插件**。选择 [titles.json](examples/titles.json)，也可以点 **示例清单**。应用只读取清单。
 2. 查看名称、标识和申请的权限。明确选择一个项目，点 **确认授权**。同一标识只能安装一次。更换项目或权限前先撤销，再重新审核。
 3. 在授权卡片上点 **搜索中英文题名**，输入 `review` 再点 **运行**。试用面板使用本地界面会话。外部调用需在首次授权时复制本机密钥，丢失后撤销并重新授权。
 4. 外部测试可在安装目录打开终端，使用单独安装的 Python 3 执行 `python examples/client.py`，按提示输入检索词和授权密钥。参考 [client.py](examples/client.py)。密钥经标准输入传入工具。请勿把它写入清单、命令行、日志、源码或问题截图。

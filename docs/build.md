@@ -18,6 +18,7 @@
 python -B tests/test_library.py -v
 python -B tests/test_history.py -v
 python -B tests/test_projects_undo.py -v
+python -B tests/test_update251.py -v
 python -B tests/test_privacy.py -v
 python -B tests/test_backup.py -v
 python -B tests/test_access.py -v
@@ -61,7 +62,7 @@ py -3.12 -m venv .venv
 
 上游项目包括 [PyMuPDF](https://github.com/pymupdf/PyMuPDF)、[MuPDF](https://mupdf.com/releases/)、[PyMuPDF4LLM](https://github.com/pymupdf/pymupdf4llm)、[PDF.js](https://github.com/mozilla/pdf.js)、[RapidOCR](https://github.com/RapidAI/RapidOCR)、[Split Grid](https://github.com/nathancahill/split)、[Zotero Schema](https://github.com/zotero/zotero-schema) 及 [Argos 模型索引](https://github.com/argosopentech/argospm-index)。
 
-## 2.5.0 接入与测试
+## 2.5.1 接入与测试
 
 - [archive250.py](../Sources/archive250.py) 处理来源、短期路由、可选结束补录和 Harness 完成事件。[伴随插件](../Sources/assets243/harness250.mjs) 只转交已完成的主会话。
 - [smart250.py](../Sources/smart250.py) 生成双语候选词。[插件契约](plugins.md) 说明统一只读路由和客户端调用。

@@ -6,7 +6,7 @@
 
 **Keep the papers an assistant cited, the question you asked and the reasons each paper mattered.**
 
-[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [中文](README.md) · [34-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
+[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
 
 </div>
 
@@ -23,13 +23,19 @@ Find an earlier answer in your citation history, open a paper it referenced and 
 | Extend the library | [Plugin API v1](docs/plugins.md) offers revocable, read-only access to counts, titles and metadata in one approved project. |
 | Export and sync | Export references in nine styles and ten file formats. Check differences before manually syncing with a private WebDAV server. |
 
-Basic search and reading work offline. Citation capture depends on the client and the available identifiers. Shared hosts may need a source setting. Check your receipts. [What was tested](docs/verification-2.5.0.md)
+Basic search and reading work offline. Citation capture depends on the client and the available identifiers. Shared hosts may need a source setting. Check your receipts. [What was tested](docs/verification-2.5.1.md)
 
-![Three example citation batches with the originating client and the reason a paper was cited](docs/screens/250-trail.png)
+![Three example citation batches with the originating client and the reason a paper was cited](docs/screens/251-trail.png)
 
 [Windows setup](#try-it-with-one-paper) · [Assistant setup](docs/codex.md) · [Upgrade instructions](docs/upgrade.md) · [Plugin examples](docs/plugins.md)
 
 ## Workflows
+
+Select individual papers across pages, the current page, or an entire conversation group. The last option includes papers hidden by the current search. Use the selection bar to move papers, add a second group, or save them to one or more favorites folders. Check the count before confirming. **Ctrl + Z** outside the editor undoes the most recent eligible library change.
+
+![The selection bar shows three selected papers in a group of nine](docs/screens/251-bar.png)
+
+The PDF reader opens with notes on the right. Switch to **文献详情** to check the citation trail or save the current paper to a favorites folder without losing your place.
 
 - **Organize** one PDF under multiple projects using hard links. Favorites create independent reading lists. Drop a file on an existing row to check its metadata before attaching it.
 - **Search** original and translated titles, abstracts, authors, sections, notes, indexed supplements and slides. Combine up to eight rules. Choose title/abstract priority or order by occurrence count.
@@ -38,15 +44,23 @@ Basic search and reading work offline. Citation capture depends on the client an
 - **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Journal metrics require a separately supplied annual table.
 - **Back up** before upgrading. Use the complete snapshot option to include PDFs and attachments. Restore to a separate copy before switching libraries.
 
-![Markdown with a live KaTeX preview in the demo library](docs/screens/250-md.png)
+![Markdown with a live KaTeX preview in the demo library](docs/screens/251-md.png)
+
+### Settings and updates
+
+**设置** brings appearance, assistant access, updates, plugins and WebDAV together. Windows checks for stable GitHub releases at most once per day by default. Automatic installation and updating hooks are separate opt-ins. To apply an automatic update, allow downloads and pending work to finish, then use **退出应用**. Checks run locally without adding a prompt to each conversation.
+
+| Settings | Software and hooks |
+| --- | --- |
+| ![Five settings panels](docs/screens/251-settings.png) | ![Windows update controls](docs/screens/251-updates.png) |
 
 ## Theme and reading layout
 
-Open **外观与主题色** in the sidebar to preview changes. Choose **保存外观** to save. Both screenshots show the same demo library.
+Open **设置 → 外观与主题色** in the sidebar to preview changes. Choose **保存外观** to save. Both screenshots show the same demo library.
 
 | Light · Ocean blue | Dark · Bamboo teal |
 | :---: | :---: |
-| ![Light interface with a blue accent](docs/screens/250-home.png) | ![Dark interface with a teal accent](docs/screens/250-dark.png) |
+| ![Light interface with a blue accent](docs/screens/251-home.png) | ![Dark interface with a teal accent](docs/screens/251-dark.png) |
 
 - **Color** — Choose light, dark or system mode. Pick one of eight presets, use the color picker or enter a hex value such as #7350B1. Buttons, selections and the in-app icon follow the accent.
 - **Type and spacing** — Set interface text to 12–19 px. Choose compact, standard or relaxed spacing.
@@ -55,7 +69,7 @@ Open **外观与主题色** in the sidebar to preview changes. Choose **保存�
 <details>
 <summary>View the appearance settings</summary>
 
-<img src="docs/screens/250-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
+<img src="docs/screens/251-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
 
 </details>
 
@@ -68,7 +82,7 @@ Open **外观与主题色** in the sidebar to preview changes. Choose **保存�
 
 The interface and guide are in Chinese. Basic reading and search work locally without Codex. Desktop presentation software is needed to edit slides.
 
-![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/hits.png)
+![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/251-hits.png)
 
 ## macOS
 
@@ -81,6 +95,19 @@ See the [Mac guide](docs/macos.md) for the native app, building, and transferrin
 Choose **设置 → AI 助手与用量** in the app and apply the desired scope. The Windows command-line alternative is Codex.cmd. Options 1 and 3 generate a per-workspace project configuration, 2 revokes it, 4 installs the full-library server and global hooks and 5 removes that global setup. Review the commands and restart Codex. [Setup and validation](docs/codex.md).
 
 Full access includes notes, attachments, online retrieval and question history. Project mode defaults to bibliographic fields. Review tool calls and receipts. Never publish private configuration, backups or user data.
+
+## How we got here
+
+LiteratureKing started with a question. Months after saving a paper, could we still find the question that led us to it?
+
+| December 2026, UTC+8 | Version | Milestone |
+| --- | --- | --- |
+| 20 | Local prototype and 1.1 | Local PDFs, projects and one citation trail per final answer. |
+| 21 | 2.0 to 2.4.1 | Desktop reader, formatted notes, search locations, favorites, translated titles and conversation groups. [Early version details in Chinese](README.md#我们的来时路) |
+| 22 | 2.4.2 | First public Windows release with sample data, local layout extraction, selective OCR and navigation to matches. |
+| 23 | 2.4.3 | Project access, cross-page previews, Markdown math, citation styles, WebDAV and verified migration. |
+| 24 | 2.5.0 | Three assistant sources, query expansion and plugins. Follow-up builds added history import, project editing and one-step undo. |
+| 24 | 2.5.1 | Cross-page selection, batch moves and favorites, reader details, unified settings and optional updates. |
 
 ## Development
 
