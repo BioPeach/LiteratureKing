@@ -49,6 +49,7 @@ def import_slide(pid, raw):
             if other.is_file() and similar23.same_slide(slide,similar23.slide_data(other)):
                 raise ValueError('已存在相同幻灯片')
         path.write_bytes(raw)
+        lib.undo250.created_file(c,path,lib.undo250.digest(path))
         c.execute('insert into slides values(?,?)',(sid,pid))
     try:
         preview(path)

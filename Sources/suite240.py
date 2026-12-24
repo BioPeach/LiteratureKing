@@ -24,7 +24,8 @@ def setup(c):
  c.execute("delete from extras240 where asset in (select asset from files240 where stamp not like 'visible-sheets-v1:%' and asset in ("+old+"))")
  c.execute("delete from files240 where stamp not like 'visible-sheets-v1:%' and asset in ("+old+")")
 def chats(c):
- return [list(r) for r in c.execute('select project,name,count(*) from chats240 join papers on id=pid where trash=0 group by project,name order by project,name')]
+ import projects250
+ return projects250.counts(c)
 def engine(mode,data):
  if sys.platform=='darwin':
   from mac_server import command
@@ -103,6 +104,14 @@ def merge(c,a,b):
   body='<br><br>'.join(filter(None,[richnotes.read(c,r['id'],r['note']) for r in [main,old]]))
   richnotes.save(c,a,text,body);c.execute('update papers set note=? where id=?',(text,a))
  for n, in c.execute('select name from memberships where pid=?',(b,)).fetchall():L.link(c,a,n)
+ # Materialize visible groups on the survivor; a hidden duplicate must not
+ # silently move either copy back to a discarded automatic classification.
+ import undo250
+ for n, in c.execute('select name from memberships where pid=?',(b,)).fetchall():undo250.remove_links(c,b,n)
+ c.execute("""insert into group_choices select ?,project,name,enabled from group_choices where pid=?
+           on conflict(pid,project,name) do nothing""",(a,b))
+ c.execute("""insert or replace into group_choices select ?,project,name,1
+           from chats240 where pid in (?,?)""",(a,a,b))
  c.execute('insert or ignore into favlinks select fid,? from favlinks where pid=?',(a,b))
  for l in c.execute('select * from citation_links where pid=?',(b,)).fetchall():
   existing=c.execute('select * from citation_links where pid=? and eid=?',(a,l['eid'])).fetchone()

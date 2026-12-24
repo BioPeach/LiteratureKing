@@ -261,7 +261,9 @@ def save_paper(c,row,ev,item,scope):
     # Defer filesystem links until the exact preview has been checked.
     if old:
         pid=old["id"]
-        L.link(c,pid,n,preview=True)
+        # A repeat of the same historical answer must respect a later manual move.
+        if not c.execute('select 1 from citation_links where pid=? and eid=?',(pid,event['token'])).fetchone():
+            L.link(c,pid,n,preview=True)
         added,linked=L.save_event(c,pid,n,event)
         return dict(id=pid, new=False, trail=added, linked=linked, pdf=bool(old["file"]))
     if scope:
@@ -347,7 +349,7 @@ def complete_files(work,fetch_pdf,authorize):
                             (len(title)>=8 and title in key(first))):
                         raise ValueError("PDF 身份待核验")
                     authorize()
-                    L.put(m,n,data,target=pid)
+                    L.put(m,n,data,target=pid,keep_projects=True)
                     downloaded.add(pid)
                 except Exception:
                     warnings.append(dict(id=pid,warning="原文未获取或未通过核验，保留题录"))
@@ -439,7 +441,8 @@ class Review:
                 raise ValueError("文献或足迹已变化，请重新预览")
             authorize()
             for pid,n in dict.fromkeys((pid,n) for pid,n,_ in work):
-                L.link(c,pid,n)
+                if c.execute('select 1 from memberships where pid=? and name=?',(pid,n)).fetchone():
+                    L.link(c,pid,n)
         response.update(preview=False,saved_pdf=0,attachments=0,warnings=[])
         if batch:
             state["history_done"]=True
@@ -458,8 +461,9 @@ def register(server,authorize,scope=None,dsh=False):
         if scope and scope.get("auto") and not preview_id and records is not None:
             import private_mcp
             if not private_mcp.permitted(scope,batch):raise ValueError("请使用当前已授权的批次")
-        result=review.run(records,preview_id,fetch_pdf=fetch_pdf,allow_files=not scope,
-                          authorize=authorize,scope=scope,batch=ar.dsh_batch(batch) if dsh and batch else batch)
+        with L.undo250.step('导入历史足迹' if preview_id else None):
+            result=review.run(records,preview_id,fetch_pdf=fetch_pdf,allow_files=not scope,
+                              authorize=authorize,scope=scope,batch=ar.dsh_batch(batch) if dsh and batch else batch)
         # The assistant supplied the answers. Return only the fields needed for verification.
         if preview_id:
             result.pop("items",None)

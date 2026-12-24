@@ -20,7 +20,8 @@ LOCK=threading.Lock()
 # Parent rows before children. Indexes and machine-local state are rebuilt, not uploaded.
 TABLES=('papers','projects','memberships','marks','slides','attachments','usage_log',
         'search_events','citation_links','identities','note_styles','favfolders','favlinks',
-        'event_names','event_sources','paper_versions','merges240','chat_aliases','journal_snapshots','activity23')
+        'event_names','event_sources','paper_versions','merges240','chat_aliases','group_names','group_choices',
+        'journal_snapshots','activity23')
 INDEXES=('pages','ocr_pages','extras240','files240','scan_lines242','journal_pending')
 HEX=re.compile('[0-9a-f]{64}')
 EXT='.pdf .xls .xlsx .doc .docx .csv .tsv .txt .zip .png .jpg .jpeg .tif .tiff .pptx .gz .json .xml .ods'.split()
@@ -118,12 +119,16 @@ def snapshot(c):
 
 def validate(data,c):
     rows,files=data['rows'],data['files']
-    for extra in ('event_sources','paper_versions'):rows.setdefault(extra,[])
+    for extra in ('event_sources','paper_versions','group_names','group_choices'):rows.setdefault(extra,[])
     if data['schema']!=1 or set(rows)!=set(TABLES):raise ValueError('同步版本不兼容')
     for t in TABLES:
         fields=set(columns(c,t))
         if any(set(r)!=fields for r in rows[t]):raise ValueError('同步字段不兼容')
     for r in rows['projects']:L.project(r['name'])
+    projects={r['name'] for r in rows['projects']}
+    for r in rows['group_names']+rows['group_choices']:
+        if r['project'] not in projects or not isinstance(r['name'],str) or not r['name'].strip():
+            raise ValueError('附属项目归属无效')
     mandatory=expected(rows)
     optional={'Attachments/'+r['id']+'.png' for r in rows['slides']}
     if set(mandatory)-set(files) or set(files)-set(mandatory)-optional:raise ValueError('文件清单不一致')
@@ -267,15 +272,19 @@ def apply(data,local,remote,incoming,temp):
                 old=temp/uuid.uuid4().hex if dest.exists() else None
                 if old:shutil.copy2(dest,old)
                 os.replace(src,dest);restored.append((dest,old))
+                if old:
+                    L.undo250.fs(c,'replaced',[name,digest(dest),Path(backup).name,digest(old)])
+                else:L.undo250.created_file(c,dest,digest(dest))
             if not equivalent(json.loads(snapshot(c)[1]),data):raise ValueError('本机写入核验失败，已回滚')
             for r in c.execute("select p.id,p.title,p.file,m.name from papers p join memberships m on p.id=m.pid where p.file!='' and p.trash=0"):
-                folder=L.folder(r['name'])
+                folder=L.folder(r['name'],c)
                 link=folder/(str(r['id'])+'_'+re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',r['title'])[:55]+'.pdf')
                 pdf=checked(r['file'])
                 if link.exists() and not link.samefile(pdf):
                     link=folder/(link.stem+'-'+r['file'][8:20]+'.pdf')
                 if not link.exists():
                     os.link(pdf,link);created.append(link)
+                    L.undo250.link_change(c,pdf,link,True)
         return backup
     except Exception:
         for link in reversed(created):link.unlink(missing_ok=True)

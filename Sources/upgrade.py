@@ -54,6 +54,7 @@ def attach(i,filename,reason,version=''):
   p=pathof(rel);p.parent.mkdir(exist_ok=True,parents=True)
   if not p.exists():
    tmp=p.with_suffix('.'+uuid.uuid4().hex+'.part');shutil.copyfile(src,tmp);tmp.replace(p)
+   L.undo250.created_file(c,p,sha)
   aid=register(c,i,rel,reason,version,sha)
  return {'id':aid,'sha':sha,'path':rel}
 def migrate():

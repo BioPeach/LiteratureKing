@@ -73,6 +73,7 @@ def read_paper(paper_id: int, page: int = 0) -> dict:
         return result
 
 
+@L.undo250.operation('助手归档引用')
 def record_citations(paper_ids: list[int], batch: str) -> dict:
     """Only on explicit request. Record existing paper IDs with a fresh random UUID per answer; reuse on retry."""
     access = grant()

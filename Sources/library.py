@@ -3,6 +3,7 @@ from pathlib import Path
 from contextlib import contextmanager,nullcontext
 import ratings233,subprocess
 import suite240,hit242,archive250,documents250
+import undo250
 APP=Path(__file__).resolve().parent
 import sys
 ROOT=Path(os.environ['LITERATUREKING_HOME']) if sys.platform=='darwin' and os.getenv('LITERATUREKING_HOME') else APP.parent
@@ -15,7 +16,7 @@ def db():
  c.row_factory=sqlite3.Row
  try:
   c.execute('pragma foreign_keys=on')
-  with c:yield c
+  with undo250.record(c):yield c
  finally:c.close()
 def init(*, staged=False):
  import version_backup
@@ -45,6 +46,8 @@ def init(*, staged=False):
   c.execute('begin immediate')
   c.execute('create table if not exists note_styles(pid integer primary key references papers(id) on delete cascade,fingerprint text,body text)')
   collections23.setup(c);activity23.setup(c);ratings233.setup(c);suite240.setup(c);hit242.setup(c);archive250.setup(c)
+  import projects250
+  projects250.setup(c);undo250.setup(c)
  if staged:
   version_backup.check_files(ROOT,DB)
  if changed:version_backup.mark(ROOT)
@@ -52,20 +55,25 @@ def project(n):
  parts=[s.strip() for s in n.strip().split('/')]
  if not n.strip() or any(not s or s[-1]=='.' or re.search(r'[\\:*?"<>|\x00-\x1f]',s) or re.match(r'^(con|prn|aux|nul|com\d|lpt\d)(\.|$)',s,re.I) for s in parts):raise ValueError('请指定有效项目，用 / 分隔层级')
  return '/'.join(parts)
-def folder(n):
+def folder(n,c=None):
  p=(ROOT/'Projects'/project(n)).resolve()
  if not p.is_relative_to((ROOT/'Projects').resolve()):raise ValueError('项目路径异常')
+ if c is not None and not p.exists() and undo250.current():
+  for d in reversed([p,*p.parents]):
+   if not d.exists():undo250.made_folder(c,d)
  p.mkdir(parents=True,exist_ok=True)
  return p
 def link(c,i,n,*,preview=False):
- p=None if preview else folder(n)
+ p=None if preview else folder(n,c)
  c.execute('insert or ignore into projects values(?)',(n,))
  c.execute('insert or ignore into memberships values(?,?)',(i,n))
  if preview:return
  r=c.execute('select title,file from papers where id=?',(i,)).fetchone()
  if r['file']:
   path=p/(str(i)+'_'+re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',r['title'])[:55]+'.pdf')
-  if not path.exists():os.link(ROOT/r['file'],path)
+  if not path.exists():
+   os.link(ROOT/r['file'],path)
+   undo250.link_change(c,ROOT/r['file'],path,True)
   elif not path.samefile(ROOT/r['file']):raise ValueError('项目链接与原文不符，请检查文件')
 def norm(s):
  return re.sub('^(https?://(dx[.])?doi[.]org/|doi: *)','',s.strip().lower()).rstrip('.,;')
@@ -102,7 +110,7 @@ def save_event(c,i,n,event):
  c.execute('insert into citation_links(eid,pid,reason,token,at) values(?,?,?,?,?)',(eid,i,reason,token,when))
  return added,1
 
-def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None,connection=None,preview=False):
+def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None,connection=None,preview=False,keep_projects=False):
  from phase import auto_tags,similar
  if preview and (connection is None or data):raise ValueError('预览需要独立事务且不接受文件')
  n=project(n);m={k:str(v or '').strip() for k,v in meta.items() if k!='extra'}
@@ -164,9 +172,12 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
    if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest()!=sha:raise ValueError('已有原件校验异常')
    if not dest.exists():
     part=dest.with_suffix('.part');part.write_bytes(data);part.replace(dest)
+    undo250.created_file(c,dest,sha)
    c.execute("update papers set file=?,sha=?,pages=?,status='待索引' where id=?",(f,sha,pages,i))
    for a in c.execute('select name from memberships where pid=?',(i,)).fetchall():link(c,i,a[0])
-  link(c,i,n,preview=preview)
+  if not (keep_projects and target) and not (event and r and c.execute(
+     "select 1 from citation_links where pid=? and eid=?",(i,event['token'])).fetchone()):
+   link(c,i,n,preview=preview)
   if m.get('manual_reason') and not event:
    extra['手动收录原因']=m['manual_reason']
    c.execute('update papers set extra=? where id=?',(enc(extra),i))

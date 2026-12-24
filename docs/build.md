@@ -17,6 +17,7 @@
 ```powershell
 python -B tests/test_library.py -v
 python -B tests/test_history.py -v
+python -B tests/test_projects_undo.py -v
 python -B tests/test_privacy.py -v
 python -B tests/test_backup.py -v
 python -B tests/test_access.py -v

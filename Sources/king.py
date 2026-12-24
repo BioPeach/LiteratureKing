@@ -42,6 +42,7 @@ def slide(i,a,s):
       doc.Saved=-1;doc.Close();doc=None;path.unlink(missing_ok=True)
       return '重复幻灯片，已跳过'
     c.execute('insert into slides values(?,?)',(s,i))
+    undo250.created_file(c,path,undo250.digest(path))
   else:doc=w.Presentations.Open(str(path),-1,0,0)
   if doc.Slides.Count!=1:raise ValueError('仅支持单页幻灯片')
   if a=='copy':doc.Slides.Item(1).Copy()
@@ -74,6 +75,13 @@ def theme_color():
 import appearance243
 
 def api(a,x):
+ if a=='undo':return undo250.action(x)
+ with undo250.desktop(a,x):return dispatch(a,x)
+def dispatch(a,x):
+ if a=='appearanceRead':return appearance243.values()
+ if a=='projects':
+  import projects250
+  return projects250.action(x)
  if a=='v250':
   import service250
   return service250.api(x)
@@ -192,8 +200,10 @@ def api(a,x):
  if a=='schema':
   d=json.loads((APP/'schema.json').read_text('utf8'));return {'labels':d['locales']['zh-CN'],'roles':{t['itemType']:[v['creatorType'] for v in t.get('creatorTypes',[])] for t in d['itemTypes']},'types':{t['itemType']:[v['field'] for v in t['fields']] for t in d['itemTypes'] if t['fields'] and t['itemType']!='attachment'}}
  if a=='folder':
-  n=project(x['name']);folder(n)
-  with db() as c:c.execute('insert or ignore into projects values(?)',(n,))
+  n=project(x['name'])
+  with db() as c:
+   folder(n,c)
+   c.execute('insert or ignore into projects values(?)',(n,))
   return
  if a=='bib':return bib(x)
  if a=='create':
@@ -220,7 +230,9 @@ def api(a,x):
     upgrade.tidy(c,i);upgrade.identity(c,i)
    import ratings233
    ratings233.flush(c,i)
-  elif a=='mark':c.execute('insert into marks(pid,page,rect,color,comment) values(?,?,?,?,?)',(i,int(x['page']),enc(x['rect']),int(x['color']),x['comment']))
+  elif a=='mark':
+   for part in x.get('parts',[x]):
+    c.execute('insert into marks(pid,page,rect,color,comment) values(?,?,?,?,?)',(i,int(part['page']),enc(part['rect']),int(x['color']),part['comment']))
   elif a=='unmark':c.execute('delete from marks where pid=? and id=?',(i,x['mid']))
   elif a=='retry':c.execute("update papers set status='待索引' where id=? and file!=''",(i,))
 
@@ -300,7 +312,7 @@ class Handler(BaseHTTPRequestHandler):
    elif a=='macSlide' and sys.platform=='darwin':
     import mac_files
     from urllib.parse import unquote
-    v=mac_files.import_slide(int(json.loads(unquote(self.headers['X-Info']))['id']),raw)
+    with undo250.desktop(a,{}):v=mac_files.import_slide(int(json.loads(unquote(self.headers['X-Info']))['id']),raw)
    elif a=='wordPlan':
     import batchword
     v=batchword.plan(raw)
@@ -308,11 +320,11 @@ class Handler(BaseHTTPRequestHandler):
     from urllib.parse import unquote
     import drop23
     meta=json.loads(unquote(self.headers['X-Info']))
-    v=drop23.inspect(raw,meta['name'],meta['id']) if a=='inspectDrop' else drop23.save(raw,meta)
+    with undo250.desktop(a,meta):v=drop23.inspect(raw,meta['name'],meta['id']) if a=='inspectDrop' else drop23.save(raw,meta)
    elif a=='upload':
     from urllib.parse import unquote
     meta=json.loads(unquote(self.headers['X-Info']))
-    v=put({'filename':meta['name'],'manual_reason':meta.get('reason','')},meta['project'],raw,target=meta.get('id'))
+    with undo250.desktop(a,meta):v=put({'filename':meta['name'],'manual_reason':meta.get('reason','')},meta['project'],raw,target=meta.get('id'))
    else:
     x=json.loads(raw)
     if a in ('page','words'):v=page(x['id'],x['page'],a=='page')

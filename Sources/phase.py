@@ -20,10 +20,14 @@ def move(old,new):
   if not names:raise ValueError('项目不存在')
   a=(ROOT/'Projects'/old).resolve();b=(ROOT/'Projects'/new).resolve()
   if not all(x.is_relative_to((ROOT/'Projects').resolve()) for x in (a,b)) or b.exists():raise ValueError('目标已存在或路径无效')
-  if '/' in new:folder(new.rsplit('/',1)[0])
+  if any(t[0].casefold()==new.casefold() or t[0].casefold().startswith(new.casefold()+'/') for t in c.execute('select name from projects')):
+   raise ValueError('目标已存在')
+  if '/' in new:folder(new.rsplit('/',1)[0],c)
   for n in names:
    for t in ('projects','memberships'):c.execute(f'update {t} set name=? where name=?',(new+n[len(old):],n))
-  for n in names:c.execute('update chat_aliases set project=? where project=?',(new+n[len(old):],n))
+  for n in names:
+   for table in ('chat_aliases','group_names','group_choices'):
+    c.execute('update '+table+' set project=? where project=?',(new+n[len(old):],n))
   for n in names:c.execute('update search_events set project=? where project=?',(new+n[len(old):],n))
   access=ROOT/'Database/mcp-access.json'
   if access.exists() and json.loads(access.read_text('utf8')).get('project') in names:
@@ -32,8 +36,10 @@ def move(old,new):
   plugins250.remove_scope(old)
   if a.exists():
    a.rename(b)
-   try:c.commit()
-   except Exception:b.rename(a);raise
+   if undo250.current():undo250.fs(c,'move',[old,new],lambda:b.rename(a))
+   else:
+    try:c.commit()
+    except Exception:b.rename(a);raise
 def batch(x):
  ids=list(set(map(int,x['ids'])))
  with db() as c:
@@ -42,12 +48,8 @@ def batch(x):
    v=x['value'].strip()
    if x['op']=='project':link(c,i,project(v))
    elif x['op']=='detach':
-    n=project(v);r=c.execute('select file from papers where id=?',(i,)).fetchone()
-    if not c.execute('select 1 from memberships where pid=? and name=?',(i,n)).fetchone():continue
-    if r[0]:
-     for f in folder(n).glob(str(i)+'_*.pdf'):
-      if (ROOT/r[0]).is_file() and f.samefile(ROOT/r[0]):f.unlink()
-    c.execute('delete from memberships where pid=? and name=?',(i,n))
+    import projects250
+    projects250.detach(c,i,project(v))
    else:
     xtra=json.loads(c.execute('select extra from papers where id=?',(i,)).fetchone()[0]);t=xtra.get('个人标签','')
     old=set(auto_tags({'tags':t}).split(', '));a=set(auto_tags({'tags':v}).split(', '))

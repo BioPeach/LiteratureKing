@@ -73,6 +73,7 @@ def save(raw,x):
   path=upgrade.pathof(rel);path.parent.mkdir(exist_ok=True,parents=True)
   if not path.exists():
    tmp=path.with_suffix('.'+uuid.uuid4().hex+'.part');tmp.write_bytes(raw);tmp.replace(path)
+   L.undo250.created_file(c,path,sha)
   upgrade.register(c,pid,rel,reason,'手动添加',sha)
  if supp and not new:
   with L.db() as c:

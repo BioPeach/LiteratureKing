@@ -171,6 +171,9 @@ def full_enabled(cfg, client):
             and not any((base/k).exists() for k in ('mcp-access.json','codex.disabled')))
 
 def finish(payload,b,cfg):
+    with L.undo250.step('助手补录引用'):return _finish(payload,b,cfg)
+
+def _finish(payload,b,cfg):
     """Opt-in deterministic recovery. No internet calls and no extra assistant messages."""
     import king_state
     text=payload.get('last_assistant_message') or ''

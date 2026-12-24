@@ -100,6 +100,7 @@ def resolve(m):
    m.update(title=r['title'][0],authors='; '.join(a.get('family','')+' '+a.get('given','') for a in r.get('author',[])),journal=(r.get('container-title') or [''])[0],year=str(r['issued']['date-parts'][0][0] or ''))
   except Exception:pass
  return None
+@undo250.operation('助手归档引用')
 def scoped_cited(project_name,question,purpose,keywords,papers,batch,*,online=False,authorize=None):
  if len(papers)<=1:return _scoped(project_name,question,purpose,keywords,papers,batch,online=online,authorize=authorize)
  from concurrent.futures import ThreadPoolExecutor
@@ -107,7 +108,7 @@ def scoped_cited(project_name,question,purpose,keywords,papers,batch,*,online=Fa
   j,x=pair
   try:return _scoped(project_name,question,purpose,keywords,[x],batch,online=online,authorize=authorize)['items'][0]
   except Exception:return dict(error='归档失败，请核对题录、项目归属和授权')
- with ThreadPoolExecutor(max_workers=3) as ex:out=list(ex.map(run,enumerate(papers)))
+ with ThreadPoolExecutor(max_workers=3) as ex:out=list(ex.map(undo250.inherit(run),enumerate(papers)))
  for j,x in enumerate(out):
   if 'error' in x:x['position']=j+1
  valid={a['id']:a for a in out if 'id' in a}
@@ -158,6 +159,7 @@ def _scoped(project_name,question,purpose,keywords,papers,batch,*,online=False,a
   except Exception:out.append({'error':'归档失败，请核对题录、项目归属和授权','position':j+1})
  valid={a['id']:a for a in out if 'id' in a}
  return dict(unique=len(valid),new=len({r['id'] for r in out if r.get('new')}),missing=sum(not r['pdf'] for r in valid.values()),links=sum(r.get('linked',0) for r in out),events=sum(r.get('trail',0) for r in out),failed=sum('error' in r for r in out),items=out)
+@undo250.operation('助手归档引用')
 def cited(project_name,question,purpose,keywords,papers,batch,*,source=None):
  src=ar.route(batch,project_name,source)
  if len(papers)<=1:return _cited(project_name,question,purpose,keywords,papers,batch,src)
@@ -166,7 +168,7 @@ def cited(project_name,question,purpose,keywords,papers,batch,*,source=None):
   j,x=pair
   try:return _cited(project_name,question,purpose,keywords,[x],batch,src)['items'][0]
   except Exception as e:return dict(error=str(e))
- with ThreadPoolExecutor(max_workers=3) as ex:out=list(ex.map(run,enumerate(papers)))
+ with ThreadPoolExecutor(max_workers=3) as ex:out=list(ex.map(undo250.inherit(run),enumerate(papers)))
  for j,x in enumerate(out):
   if 'error' in x:x['position']=j+1
  valid={a['id']:a for a in out if 'id' in a}
@@ -275,7 +277,7 @@ if __name__=='__main__':
   """Only save an already downloaded supplement actually used in the research. Supply the specific usage reason. Never fetch unused attachments."""
   import upgrade
   check_access()
-  return upgrade.attach(paper_id,local_file,ar.clean(reason),ar.clean(version,80))
+  with undo250.step('助手添加附件'):return upgrade.attach(paper_id,local_file,ar.clean(reason),ar.clean(version,80))
  @mcp.tool()
  def list_attachments(paper_id:int,verify:bool=False)->list[dict]:
   """List actually used attachments with usage reasons, optionally verifying SHA-256."""
@@ -293,7 +295,7 @@ if __name__=='__main__':
   for k,t in list(previews.items()):
    if t<now:previews.pop(k,None)
   if not dry_run and not previews.pop(key,None):raise ValueError('请在本连接先预览相同内容，确认后 15 分钟内追加')
-  receipt=append_authorized(items,dry_run)
+  with undo250.step('助手追加笔记' if not dry_run else None):receipt=append_authorized(items,dry_run)
   if dry_run and not receipt.get('errors'):
    if len(previews)>128:previews.clear()
    previews[key]=now+900
