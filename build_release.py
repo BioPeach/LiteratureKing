@@ -49,6 +49,7 @@ def main():
     shutil.copytree(ROOT / "docs/examples", out / "examples")
     shutil.copyfile(ROOT / "docs/plugins.md", out / "plugins.md")
     shutil.copyfile(ROOT / "docs/2.5.0.md", out / "2.5.0.md")
+    shutil.copyfile(ROOT / "docs/history-import.md", out / "history-import.md")
     shutil.copytree(SRC / "Licenses", out / "Sources/Licenses")
     shutil.copyfile(ROOT / "docs/upgrade.md", out / "upgrade.md")
     print("Local build:", out)

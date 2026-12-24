@@ -132,6 +132,27 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual((r["new"],r["events"],r["links"]),(0,1,1))
         self.assertEqual(L.detail(self.b)["trail"],[])
 
+    def test_backfill_chat_names_across_original_answers(self):
+        event=dict(question="原始问题",token="final42",client="codex",purpose="调研",
+                   keywords="主题",at="2021-02-03T12:18:25",reasons=["原来的用途"])
+        L.put(dict(doi="10.9999/original"),"Alpha",event=event)
+        before=L.detail(self.a)
+        rows=[history(chat="选题调研 (2)"),
+              history("第二问",chat="选题调研（3）",at="2021-02-04"),
+              history("第三问",chat="方法讨论",at="2021-02-05")]
+        self.assertEqual(self.write(rows[:1])["events"],0)
+        self.assertEqual(self.write(rows)["events"],2)
+        self.assertEqual(self.write(rows[::-1])["links"],0)
+        after=L.detail(self.a)
+        self.assertEqual(len(after["trail"]),3)
+        self.assertEqual(after["projects"],before["projects"])
+        self.assertEqual(after["extra"],before["extra"])
+        self.assertEqual(after["note"],before["note"])
+        self.assertCountEqual(after["chats"],[["Alpha","选题调研"],["Alpha","方法讨论"]])
+        self.assertCountEqual(L.stats()["chats"],[["Alpha","选题调研",1],["Alpha","方法讨论",1]])
+        for label in ("选题调研","方法讨论"):
+            self.assertEqual([r["id"] for r in L.search(label,field="对话标签")],[self.a])
+
     def test_concurrent_replay(self):
         tickets=[self.r.run([history()])["preview_id"] for _ in range(2)]
         def write(t):
