@@ -10,7 +10,7 @@ import archive250 as ar
 
 
 def respond(payload):
-    from assist243 import config,RELATED,NOTES
+    from assist243 import config,RELATED,NOTES,history_request,history_hint
     opt=config()
     if opt["mode"]=="off":return
     access = mcp.grant('--hook')
@@ -25,6 +25,9 @@ def respond(payload):
         prompt = payload.get('prompt') or ''
         if re.search(r'(?:不(?:要|用|必|需)?|禁止|别|勿)\s*(?:自动)?\s*(?:归档|入库|记录引用|收录)|(?:do not|don\'t|never) archive|no archiving', prompt, re.I):
             return
+        if history_request(prompt):
+            mcp.allow_turn(access, batch)
+            return {'hookSpecificOutput':dict(hookEventName=event,additionalContext=history_hint(batch)+'仅限本项目已有文献编号。')}
         if opt['mode']=='related' and not (RELATED.search(prompt) or NOTES.search(prompt)):return
         mcp.allow_turn(access, batch)
         context = ('学术检索先查 literature_king.library_search。仅最终实际引用且用户允许的论文合并 record_citations，'

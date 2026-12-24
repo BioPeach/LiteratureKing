@@ -146,4 +146,9 @@ def serve():
         server.tool(name='record_citations')(auto_archive)
     elif access.get('record') is True:
         server.tool()(record_citations)
+    if access.get('auto') is True or access.get('record') is True:
+        import history_import
+        def authorize():
+            if grant()!=access:raise ValueError('授权已变更，请重新连接')
+        history_import.register(server,authorize,scope=access)
     server.run()

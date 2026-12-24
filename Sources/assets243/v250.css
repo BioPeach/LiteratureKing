@@ -15,3 +15,17 @@
 #run250 pre{white-space:pre-wrap;max-height:235px;overflow:auto;background:var(--soft);padding:10px}
 .panel250 select,#clients250 select{min-width:0;max-width:100%}
 @media(max-width:1200px){header button{padding-inline:8px}header #q{min-width:85px}}
+
+dialog:has(#pastImport){width:min(94vw,750px);max-height:90vh;padding:20px 26px}
+#pastImport{width:100%}
+#pastInput,#pastCopy{width:100%;font-family:Consolas,monospace;line-height:1.5;padding:12px;resize:vertical;min-height:90px}
+#pastImport .pastActions{flex-wrap:wrap;margin:12px 0 6px}
+#pastItems{max-height:min(340px,35vh);overflow-y:auto;padding-right:8px}
+#pastItems details{margin:0;border-top:0;padding:10px 4px}
+#pastItems summary div{margin-top:4px}
+#pastItems p{margin:8px 0 0 15px}
+.pastLabel{color:var(--b)}
+.pastFilter{flex-wrap:wrap;gap:12px}
+.pastFilter #timeFilter{width:auto;min-width:130px}
+.pastFilter label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pastFilter input[type=checkbox]{width:16px;height:16px;accent-color:var(--b)}

@@ -141,15 +141,19 @@ def api(a,x):
   return action(a,x)
  if a=='stats':return stats()
  if a=='search':return search(**x)
+ if a=='importHistory':
+  import history_import
+  return history_import.desktop.run(x.get('records'),x.get('preview_id',''))
  if a=='history':
   with db() as c:
    result={}
    for row in c.execute("""with items as (
     select t.eid as grp,coalesce((select client from event_sources es where es.eid=t.eid),'legacy') client,
-     t.rowid as seq,p.title,t.pid,e.at,t.question,t.purpose,t.keywords,t.project,t.reason
-    from trail t join search_events e on e.eid=t.eid join papers p on p.id=t.pid where trash=0 and t.purpose!='手动收录'),
+     t.rowid as seq,p.title,t.pid,e.at,t.question,t.purpose,t.keywords,t.project,t.reason,
+     t.eid like 'hist%' as imported,(select name from event_names en where en.eid=t.eid) chat
+    from trail t join search_events e on e.eid=t.eid join papers p on p.id=t.pid where trash=0 and t.purpose!='手动收录' and (?=0 or t.eid like 'hist%')),
     picked as (select grp,max(seq) as last,max(at) as stamp from items group by grp order by stamp desc,last desc limit 100 offset ?)
-    select items.* from items join picked using(grp) order by picked.stamp desc,picked.last desc,seq""",(x.get('offset',0),)):
+    select items.* from items join picked using(grp) order by picked.stamp desc,picked.last desc,seq""",(int(bool(x.get('imported'))),x.get('offset',0))):
     d=dict(row);g=d.pop('grp');d.pop('seq')
     result.setdefault(g,dict(**d,legacy=g.startswith('old'),papers=[]))['papers'].append(d)
    return list(result.values())

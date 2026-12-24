@@ -300,4 +300,6 @@ if __name__=='__main__':
   return receipt
  append_notes.__doc__=append_authorized.__doc__
  mcp.tool()(append_notes)
+ import history_import
+ history_import.register(mcp,check_access,dsh=dsh)
  mcp.run()

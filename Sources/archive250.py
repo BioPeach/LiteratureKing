@@ -66,7 +66,8 @@ def begin(x,b,cfg):
     # An explicit project tag is stronger than a candidate inferred from cwd.
     m=re.search(r'(?:所属(?:科研)?项目|归入项目|项目名|project)\s*[：:=]\s*[「“"]?([^」”"\s，。；,;]+)',note,re.I)
     skip=bool(re.search(r'示例|举例|核验|仅查库|本地查阅|仅本地|example|verify only',note,re.I))
-    state(b,dict(client=src,blocked=no or not enabled(src,cfg),project=store_key(m[1].casefold()) if m else '',
+    from assist243 import history_request
+    state(b,dict(client=src,history=history_request(note),blocked=no or not enabled(src,cfg),project=store_key(m[1].casefold()) if m else '',
                  fallback=bool(cfg.get('finishRefs') and not skip and not x.get('agent_id') and note.strip())))
     return enabled(src,cfg) and not no
 
@@ -75,6 +76,7 @@ def route(batch,project,source=None):
     from assist243 import config
     pref=config()
     src=source or rec.get('client') or resolve({},pref)
+    if rec.get('history') or rec.get('history_done'):raise ValueError('历史补录请使用 import_history，勿将整理回执记为新回答')
     if rec.get('blocked') or not (pref['harness'] if src=='deepseek' else enabled(src,pref)):
         raise ValueError('本轮禁止归档或该软件来源未启用')
     if rec.get('project') and rec['project']!=store_key(project.strip().casefold()):
@@ -98,7 +100,7 @@ def suggest(s):
 
 def check_stop(x,b,cfg):
     data=state(b)
-    return not data.get('blocked') and enabled(data.get('client') or resolve(x,cfg),cfg)
+    return not (data.get('blocked') or data.get('history') or data.get('history_done')) and enabled(data.get('client') or resolve(x,cfg),cfg)
 
 def dsh_batch(b):
     return 'dsh-'+store_key('deepseek:'+b)
@@ -116,6 +118,7 @@ def automatic(packet):
     b=packet.get('batch','')
     if not isinstance(b,str) or not b.strip() or len(b)>256:raise ValueError('缺少本轮批次')
     b=dsh_batch(b)
+    if assist243.history_request(q) or state(b).get('history_done'):return {'status':'skipped'}
     found=references(text,b)
     saved=king_state.linked(b)
     if not found:return {'status':'already-linked' if saved else 'no-explicit-references'}

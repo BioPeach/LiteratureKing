@@ -444,7 +444,7 @@ THE SOFTWARE.
 <script>window.CSL=window.module.exports;delete window.module</script>
 <script src="assets243/markdown-it.min.js"></script><script src="assets243/katex.min.js"></script>
 <script src="assets243/export.js"></script><script src="assets243/notes.js"></script>
-<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><link rel="stylesheet" href="assets243/v250.css">
+<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><script src="assets243/history.js"></script><link rel="stylesheet" href="assets243/v250.css">
 <header><b title="返回概览" style="cursor:pointer" onclick="homeView()"><img src="/favicon.ico" alt="" width="36" height="36" style="vertical-align:middle;margin-right:9px">我是文献大王</b><select id="field"></select><input id=q class=grow placeholder="搜索本地文献、作者、笔记或正文  Ctrl F"><button onclick="searchNow()">搜索</button><button onclick="advancedForm()">高级搜索</button><button onclick="smart250()" id="smart250" title="模型扩展关键词，在本机检索">智能检索</button><button onclick="addForm()">添加题录</button><button class=primary onclick="upload()">＋ 导入 PDF</button></header>
 
 
@@ -553,7 +553,7 @@ async function newProject(){let name=prompt('输入项目名，例如 毕业论�
 
 
 
-function openScope(s){if(['题名或摘要优先','命中次数降序'].includes(ordering))ordering='最近入库';advanced=null;historyFilter='';scope=s;offset=0;q.value=query='';filter=field.value='全部';listing()}
+function openScope(s){historyOnly=false;if(['题名或摘要优先','命中次数降序'].includes(ordering))ordering='最近入库';advanced=null;historyFilter='';scope=s;offset=0;q.value=query='';filter=field.value='全部';listing()}
 
 
 
@@ -631,7 +631,7 @@ async function listing(id){
 
 
 
- if(scope==='足迹'){let t=await api('history',{offset});if(seq===request)timeline(t,head);return}
+ if(scope==='足迹'){let t=await api('history',{offset,imported:historyOnly});if(seq===request)timeline(t,head);return}
 
 
 
@@ -655,7 +655,7 @@ async function listing(id){
 
 
 
-function eventBox(v){return '<details class="event trailDetail"><summary><small>'+esc(v.at)+' · '+esc(v.project)+' · '+esc(client250(v.client))+'</small><span class=trailQuestion>'+esc(v.question)+'</span></summary>目的　'+esc(v.purpose)+'<br>检索词　'+esc(v.keywords)+'<br>引用原因　'+esc(v.reason)+'</details>'}
+function eventBox(v){return '<details class="event trailDetail"><summary><small>'+esc(v.at)+' · '+esc(v.project)+' · '+historyCaption(v)+'</small><span class=trailQuestion>'+esc(v.question)+'</span></summary>目的　'+esc(v.purpose)+'<br>检索词　'+esc(v.keywords)+'<br>引用原因　'+esc(v.reason)+'</details>'}
 
 
 
@@ -2558,10 +2558,13 @@ function timeline(t,head){
 
 
 
- area.innerHTML=head+(offset?btn('上页','offset-=100;listing()'):'')+(t.length===100?btn('下页','offset+=100;listing()'):'')+'</nav><div class=panel22><input id=timeFilter placeholder="筛选本页问题、项目、题名或引用原因"><div id=events22></div></div>'
+ area.innerHTML=head+btn('导入历史足迹','openHistoryImport()','primary')+(offset?btn('上页','offset-=100;listing()'):'')+(t.length===100?btn('下页','offset+=100;listing()'):'')+'</nav><div class=panel22><div class="row pastFilter"><input id=timeFilter class=grow placeholder="筛选本页问题、对话、题名或引用原因"><label><input type="checkbox" id="pastOnly">只看历史补录</label></div><div id=events22></div></div>'
 
 
 
+ const past=$('#pastOnly')
+ past.checked=historyOnly
+ past.onchange=()=>{historyOnly=past.checked;offset=0;listing()}
  let input=$('#timeFilter')
 
 
@@ -2582,7 +2585,7 @@ function timeline(t,head){
 
 
 
-  const visible=t.filter(v=>JSON.stringify(v).toLowerCase().includes(term))
+  const visible=t.filter(v=>(client250(v.client)+' '+JSON.stringify(v)).toLowerCase().includes(term))
 
 
   const papers=Array.from(new Map(visible.flatMap(v=>v.papers.map(p=>[p.pid,{id:p.pid,title:p.title}]))).values())
@@ -2594,7 +2597,7 @@ function timeline(t,head){
   rows=[]
 
 
-  $('#events22').innerHTML=visible.map(v=>'<details class=time22><summary><small>'+esc(v.at.replace('T',' '))+'　·　'+esc(v.project)+'　·　'+esc(client250(v.client))+'　·　'+v.papers.length+' 篇</small><span class=trailQuestion>'+esc(v.question)+'</span></summary><p>'+esc(v.purpose)+'</p><small>关键词　'+esc(v.keywords)+'</small>'+v.papers.map(d=>'<div class=paper data-paper="'+d.pid+'" onclick="selectPaper('+d.pid+')"><div><strong>'+esc(d.title)+'</strong>'+esc(d.reason)+'</div></div>').join('')+'</details>').join('')||'<p>未找到对应足迹</p>'
+  $('#events22').innerHTML=visible.map(v=>'<details class=time22><summary><small>'+esc(v.at.replace('T',' '))+'　·　'+esc(v.project)+'　·　'+historyCaption(v)+'　·　'+v.papers.length+' 篇</small><span class=trailQuestion>'+esc(v.question)+'</span></summary><p>'+esc(v.purpose)+'</p><small>关键词　'+esc(v.keywords)+'</small>'+v.papers.map(d=>'<div class=paper data-paper="'+d.pid+'" onclick="selectPaper('+d.pid+')"><div><strong>'+esc(d.title)+'</strong>'+esc(d.reason)+'</div></div>').join('')+'</details>').join('')||'<p>未找到对应足迹</p>'
 
 
 
@@ -2606,7 +2609,7 @@ function timeline(t,head){
 
 
 
- side.innerHTML='<h2>检索足迹</h2><p>按最终回答分组，展开可查看引用原因。点击题名查看文献详情。</p>'+btn('查看入库情况','openScope(\'入库中心\')')
+ side.innerHTML='<h2>检索足迹</h2><p>按最终回答分组，展开可查看引用原因。点击题名查看文献详情。</p>'+btn('查看入库情况','openScope(\'入库中心\')')+'<h3>补录以前的回答</h3><p>让助手按当时的提问与引用理由整理，保留原日期。只补缺失的足迹，本次整理不计入检索。</p>'+btn('复制给助手的指令','copyHistoryPrompt()')
 
 
 

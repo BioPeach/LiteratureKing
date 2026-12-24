@@ -34,8 +34,22 @@ def validate(v):
         raise ValueError('助手设置格式无效')
     return {k:v[k] for k in DEFAULT}
 
+def history_request(prompt):
+    # Publication date filters ("过去五年发表的论文") are ordinary searches.
+    return bool(re.search(r'补录|导入|入库|录入|归档|收录|补回|import|backfill',prompt,re.I)
+                and re.search(r'历史(?:检索|记录|足迹|对话|文献|最终回答|回答|引用)|(?:补录|导入).{0,8}足迹|'
+                              r'(?:回忆|回顾|回溯|之前|以前|以往|往期|上次|昨日|昨天|过往|过去|旧|此前|最近).{0,16}'
+                              r'(?:检索过|检索的|检索记录|检的记录|检索并引用|查过|查到|查阅过|引用过|引用的|查的|提问|回答|搜过|对话|足迹|会话|已引用)|'
+                              r'(?:historical|previous|past).{0,20}(?:citations?|answers?|conversations?)|import_history',prompt,re.I)
+                and not re.search(r'新增检索|重新检索|同时检索|再检索|另外检索|另查|再查找|再搜|开发|导入功能|怎么用',prompt))
+
+def history_hint(token):
+    return ('先查 literature_king.library_search。历史补录用 import_history，无参数取格式。仅按已核实的原最终回答归档，项目不明先问。预览、提交并报回执，勿另记本轮。'
+            +('保密 batch='+token if token else ''))
+
 def instruction(cfg, prompt='', token='', hint=''):
     if cfg['mode']=='off': return ''
+    if history_request(prompt):return history_hint(token)+hint
     if cfg['mode']=='related' and not (RELATED.search(prompt) or NOTES.search(prompt) or hint): return ''
     s = RULE + ('本轮及重试共用保密 batch='+token if token else '每次回答新建随机 batch，重试复用。')
     if cfg['noteHints'] and NOTES.search(prompt):

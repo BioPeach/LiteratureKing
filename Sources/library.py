@@ -1,6 +1,6 @@
 import os,re,sqlite3,json,hashlib,shutil,datetime,uuid,threading,time,html
 from pathlib import Path
-from contextlib import contextmanager
+from contextlib import contextmanager,nullcontext
 import ratings233,subprocess
 import suite240,hit242,archive250,documents250
 APP=Path(__file__).resolve().parent
@@ -57,10 +57,11 @@ def folder(n):
  if not p.is_relative_to((ROOT/'Projects').resolve()):raise ValueError('项目路径异常')
  p.mkdir(parents=True,exist_ok=True)
  return p
-def link(c,i,n):
- p=folder(n)
+def link(c,i,n,*,preview=False):
+ p=None if preview else folder(n)
  c.execute('insert or ignore into projects values(?)',(n,))
  c.execute('insert or ignore into memberships values(?,?)',(i,n))
+ if preview:return
  r=c.execute('select title,file from papers where id=?',(i,)).fetchone()
  if r['file']:
   path=p/(str(i)+'_'+re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',r['title'])[:55]+'.pdf')
@@ -79,8 +80,31 @@ def pdfmeta(data,expected='',title=''):
   if m.get('keywords'):fields['keywords']=m['keywords']
   return dict(**fields,title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
 progress={};paused=False
-def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None):
+def save_event(c,i,n,event):
+ eid=event['token'];token=eid+':'+str(i)
+ when=event.get('at') or now()
+ added=c.execute('insert or ignore into search_events values(?,?,?,?,?,?)',(eid,when,event['question'],event['purpose'],event['keywords'],n)).rowcount
+ if not added:
+  old=c.execute('select at,project from search_events where eid=?',(eid,)).fetchone()
+  if old['project']!=n:raise ValueError('批次已关联其他项目')
+  when=old['at']
+ elif event.get('at'):
+  c.execute('update activity23 set day=? where k=3 and obj=?',(when[:10],eid))
+ archive250.attach(c,event)
+ if event.get('chat'):
+  c.execute('insert or ignore into event_names(eid,name) values(?,?)',(eid,event['chat']))
+ prev=c.execute('select reason from citation_links where eid=? and pid=?',(eid,i)).fetchone()
+ reasons=list(dict.fromkeys((prev[0].split('；') if prev and prev[0] else [])+event['reasons']))
+ reason='；'.join(reasons)
+ if prev:
+  if prev[0]!=reason:c.execute('update citation_links set reason=? where eid=? and pid=?',(reason,eid,i))
+  return added,0
+ c.execute('insert into citation_links(eid,pid,reason,token,at) values(?,?,?,?,?)',(eid,i,reason,token,when))
+ return added,1
+
+def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None,connection=None,preview=False):
  from phase import auto_tags,similar
+ if preview and (connection is None or data):raise ValueError('预览需要独立事务且不接受文件')
  n=project(n);m={k:str(v or '').strip() for k,v in meta.items() if k!='extra'}
  sha='';pages=0
  if target:
@@ -99,8 +123,8 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
  if doi and not re.fullmatch(r'10\.\d{4,9}/\S+',doi):raise ValueError('DOI 格式不正确')
  title=m.get('title') or m.get('filename') or doi
  if not title:raise ValueError('请填写题名或 DOI')
- with db() as c:
-  c.execute('begin immediate')
+ with (nullcontext(connection) if connection is not None else db()) as c:
+  if connection is None:c.execute('begin immediate')
   r=c.execute("select * from papers where (sha=? and sha!='') or (doi=? and doi!='') or id=?",(sha,doi,target)).fetchone()
   if not r and not target:r=suite240.identity(c,meta)
   if event and not r and not target and not doi and not sha:
@@ -142,23 +166,14 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
     part=dest.with_suffix('.part');part.write_bytes(data);part.replace(dest)
    c.execute("update papers set file=?,sha=?,pages=?,status='待索引' where id=?",(f,sha,pages,i))
    for a in c.execute('select name from memberships where pid=?',(i,)).fetchall():link(c,i,a[0])
-  link(c,i,n)
+  link(c,i,n,preview=preview)
   if m.get('manual_reason') and not event:
    extra['手动收录原因']=m['manual_reason']
    c.execute('update papers set extra=? where id=?',(enc(extra),i))
   import upgrade
   upgrade.tidy(c,i);upgrade.identity(c,i)
   ratings233.flush(c,i)
-  added=0;association=0
-  if event:
-   prefix=event['token']+':'
-   token=prefix+str(i)
-   added=c.execute('insert or ignore into search_events values(?,?,?,?,?,?)',(event['token'],now(),event['question'],event['purpose'],event['keywords'],n)).rowcount
-   archive250.attach(c,event)
-   prev=c.execute('select reason from trail where token=?',(token,)).fetchone()
-   reasons=list(dict.fromkeys((prev[0].split('；') if prev else [])+event['reasons']))
-   if prev:c.execute('update citation_links set reason=? where token=?',('；'.join(reasons),token))
-   else:association=c.execute('insert into citation_links(eid,pid,reason,token,at) values(?,?,?,?,?)',(event['token'],i,'；'.join(reasons),token,now())).rowcount
+  added,association=save_event(c,i,n,event) if event else (0,0)
   if on_save:on_save(c,i)
   has=bool(c.execute('select file from papers where id=?',(i,)).fetchone()[0])
  return dict(id=i,new=not r,pdf=has,trail=added,linked=association)
@@ -329,7 +344,10 @@ def detail(i):
   r['extra'].update({'历史收录原因':a[0] for a in c.execute("select reason from trail where pid=? and purpose='手动收录'",(i,))})
   r['chats']=[list(t) for t in c.execute('select project,name from chats240 where pid=? order by project,name',(i,))]
   r['projects']=[x[0] for x in c.execute('select name from memberships where pid=?',(i,))]
-  r['trail']=[dict(x) for x in c.execute("select at,question,purpose,keywords,project,reason,coalesce((select client from event_sources es where es.eid=trail.eid),'legacy') client from trail where purpose!='手动收录' and pid=? order by rowid desc",(i,))]
+  r['trail']=[dict(x) for x in c.execute("""select at,question,purpose,keywords,project,reason,
+   coalesce((select client from event_sources es where es.eid=trail.eid),'legacy') client,
+   eid like 'hist%' imported,(select name from event_names en where en.eid=trail.eid) chat
+   from trail where purpose!='手动收录' and pid=? order by at desc,rowid desc""",(i,))]
   r['versions']=[v[0] for v in c.execute('select sha from paper_versions where pid=? order by sha',(i,))]
   r['slides']=[x[0] for x in c.execute('select id from slides where pid=?',(i,))]
   r['marks']=[dict(x) for x in c.execute('select * from marks where pid=?',(i,))]
