@@ -349,6 +349,7 @@ PROJECTS=dict(createMain='新建主项目',removeMain='移除空主项目',renam
 def label(a,x):
     op=x.get('op')
     if a=='projects':return PROJECTS.get(op)
+    if a=='updates251' and op=='save':return '更改软件与钩子更新设置'
     if a=='fav' and op not in (None,'list','get'):return '更改收藏夹'
     if a=='bib' and 'content' in x:return '导入 BibTeX'
     if a=='importHistory' and x.get('preview_id'):return '导入历史足迹'
@@ -369,7 +370,7 @@ def desktop(a,x):
     if not name:
         yield
         return
-    paths=dict(appearance243=['appearance.json','theme-color.txt'],theme=['theme-color.txt'],
+    paths=dict(updates251=['updates251.json'],appearance243=['appearance.json','theme-color.txt'],theme=['theme-color.txt'],
                widths242=['column-widths.json'],assistant243=['assistant.json'],
                annual240=['journal-editions.sqlite3'],webdav243=['webdav.json'],
                access243=['mcp-access.json','codex.disabled','full-access.enabled'])

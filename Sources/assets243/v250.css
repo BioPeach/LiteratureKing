@@ -57,3 +57,48 @@ dialog:has(#pastImport){width:min(94vw,750px);max-height:90vh;padding:20px 26px}
 .pastFilter #timeFilter{width:auto;min-width:130px}
 .pastFilter label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .pastFilter input[type=checkbox]{width:16px;height:16px;accent-color:var(--b)}
+
+/* Keep the selection and its actions in the list, separate from folder editing. */
+nav .pickRow,.pickBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;flex-basis:100%;font-size:14px}
+.pickRow button,.pickBar button{padding:5px 10px;font-size:14px}
+.pickRow #pickAll,.pickBar #clearPick{background:transparent;color:var(--b);border:0;padding-inline:0}
+.pickRow #pickAll:hover,.pickBar #clearPick:hover{text-decoration:underline}
+.pickBar{border:1px solid var(--l);background:var(--tint);border-radius:10px;padding:9px 12px;gap:8px}
+.pickBar[hidden],#detailPane[hidden],#notesPane[hidden]{display:none!important}
+.pickBar strong{color:var(--deep);margin-right:4px}
+.pickBar #clearPick{margin-left:auto}
+.paper:has(.sel:checked){background:var(--soft);box-shadow:inset 3px 0 var(--ring)}
+.paper.active:has(.sel:checked){background:var(--tint)}
+aside .branch .edit251{width:23px;flex:none;color:var(--muted);padding:2px 0;justify-content:center;line-height:24px;opacity:.68}
+aside .branch .edit251:hover,aside .branch .edit251:focus-visible{opacity:1;color:var(--b)}
+aside .group251{gap:0}
+aside .branch .group251 .chatNode{flex:1;min-width:0}
+dialog:has(.pop251){width:min(94vw,520px);max-height:90vh;padding:20px 24px}
+.pop251{margin-top:12px}
+.pop251 label,.pop251 select,.pop251 input:not([type=checkbox]){display:block;width:100%;margin:6px 0 13px}
+.pop251 .selected251,.pop251 #preview251{background:var(--soft);padding:9px 12px;border-radius:8px;color:var(--deep)}
+.pop251 #favList{max-height:35vh;overflow-y:auto;border:1px solid var(--l);border-radius:10px;margin-bottom:14px}
+.pop251 #favList label{display:flex;align-items:center;margin:0;padding:8px;cursor:pointer}
+.pop251 #favList label:hover,.pop251 #favList label:has(:checked){background:var(--tint)}
+.pop251 #favList input{flex:none}
+.confirm251{margin-top:17px}
+.meta251{flex-wrap:wrap}
+.meta251 button{padding:6px 9px}
+section .right251{position:sticky;top:0;z-index:4;margin:0 0 14px;flex-wrap:nowrap;background:var(--soft);box-shadow:0 0 0 4px var(--hint)}
+.right251 button{white-space:nowrap}
+.right251 button[aria-pressed=true]{color:#fff;background:var(--b)}
+#notesPane .row:first-child h3{font-size:0;margin:0}
+aside .row>button:has(+[data-fav]){width:20px;padding:2px;flex:none}
+aside .row>button[data-fav]{flex:1;gap:6px}
+aside .row>button[data-fav] span:last-child{flex:none}
+main:not(.reading) article nav:has(#pickPage){position:sticky;top:0;z-index:5;background:var(--hint)}
+#updateForm251 [hidden]{display:none!important}
+dialog:has(#hub251){width:min(92vw,520px);padding:20px 24px;max-height:90vh}
+#hub251 h2{font-size:19px;margin:12px 0 6px}
+#hub251 button{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:12px 10px;white-space:normal;background:transparent;border:0}
+#hub251 button:hover,#hub251 button:focus-visible{background:var(--soft)}
+#hub251 button svg{color:var(--b);width:38px;height:38px;flex:none;padding:8px;background:var(--tint);border-radius:10px}
+#hub251 button b{font-size:15px;font-weight:600}
+#hub251 button small{display:block;font-size:13px;margin-top:3px}
+#hub251 button span:last-child{font-size:20px;color:var(--muted)}
+.back251{color:var(--b);font-size:15px}

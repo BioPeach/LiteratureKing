@@ -4,6 +4,12 @@ import re
 import sqlite3
 import sys
 
+if __name__=='__main__' and sys.platform=='win32' and not getattr(sys,'_lk_pinned',False):
+    from library import ROOT
+    if (ROOT/'PinnedHook/manifest.json').is_file():
+        from update251 import run_pinned
+        run_pinned(ROOT)
+
 import king_state as state
 import private_mcp as mcp
 import archive250 as ar

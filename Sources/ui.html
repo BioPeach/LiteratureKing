@@ -444,7 +444,7 @@ THE SOFTWARE.
 <script>window.CSL=window.module.exports;delete window.module</script>
 <script src="assets243/markdown-it.min.js"></script><script src="assets243/katex.min.js"></script>
 <script src="assets243/export.js"></script><script src="assets243/notes.js"></script>
-<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><script src="assets243/history.js"></script><script src="assets243/projects.js"></script><link rel="stylesheet" href="assets243/v250.css">
+<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><script src="assets243/history.js"></script><script src="assets243/projects.js"></script><script src="assets243/updates.js"></script><link rel="stylesheet" href="assets243/v250.css">
 <header><b title="返回概览" style="cursor:pointer" onclick="homeView()"><img src="/favicon.ico" alt="" width="36" height="36" style="vertical-align:middle;margin-right:9px">我是文献大王</b><button type=button id=undoLast title="撤销上一步 (Ctrl+Z)" aria-label="撤销上一步" onclick="undoLast()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg><span>撤销</span></button><select id="field"></select><input id=q class=grow placeholder="搜索本地文献、作者、笔记或正文  Ctrl F"><button onclick="searchNow()">搜索</button><button onclick="advancedForm()">高级搜索</button><button onclick="smart250()" id="smart250" title="模型扩展关键词，在本机检索">智能检索</button><button onclick="addForm()">添加题录</button><button class=primary onclick="upload()">＋ 导入 PDF</button></header>
 
 
@@ -499,7 +499,13 @@ async function api(a,x={},file){let h={'X-King':'1'};if(file)h['X-Info']=encodeU
 
 
 
-function modal(s){dlg.innerHTML='<div class=row><h2 class=grow>我是文献大王</h2>'+btn('关闭','dlg.close()')+'</div>'+s;dlg.showModal()}
+function modal(s){
+ dlg.innerHTML='<div class=row><h2 class=grow>我是文献大王</h2>'+btn('关闭','dlg.close()')+'</div>'+s
+ if(dlg.querySelector('#themeSettings,#ai243,#updateForm251,#installed250,#dav243')){
+  dlg.querySelector('h2').innerHTML=btn('‹ 返回设置','backSettings251()','back251')
+ }
+ dlg.showModal();dlg.scrollTop=0
+}
 
 
 
@@ -537,7 +543,7 @@ async function sidebar(){
 
 
 
- $('aside').innerHTML=nav('全部文献','',stats.counts[0])+nav('已有原文','原文',stats.counts[2])+nav('缺少原文','缺少原文',stats.counts[0]-stats.counts[2])+nav('有附件','有附件',stats.extras[0])+nav('有笔记','有笔记',stats.extras[1])+nav('入库中心','入库中心')+nav('检索足迹','足迹',stats.extras[2])+btn('入库统计','calendarPanel()')+btn('外观与主题色','themeSettings()','themeEntry')+btn('AI 助手与用量','assistant243()')+btn('插件中心','plugins250()')+btn('WebDAV 同步','davPanel()')+'<small>收藏夹</small>'+favTree()+btn('＋ 新建收藏夹',"editFav('create')")+'<div class="pkHeading"><small>科研项目</small><button type=button onclick="projectManager()" title="新建、重命名或调整项目">管理</button></div>'+tree()+btn('＋ 新建项目','newProject()')+'<small>整理工具</small>'+btn('重复题录审核','review240()')+btn('更新年度期刊表','annualForm()')+btn('批量导入 Word 笔记','wordBatch()')+btn('导入 BibTeX',"document.getElementById('bib').click()")+btn('导出引用','quotePanel(selected().length?&quot;checked&quot;:&quot;all&quot;)')+btn('标签与批量管理','manage()')+btn('后台任务','jobs()')+btn('备份与校验','safety()')+btn('退出应用','leave()')+nav('回收站','回收站',stats.trash)+'<small>● 本地文献库　'+(stats.queued?'待索引 '+stats.queued:'已连接')+'</small>'
+ $('aside').innerHTML=nav('全部文献','',stats.counts[0])+nav('已有原文','原文',stats.counts[2])+nav('缺少原文','缺少原文',stats.counts[0]-stats.counts[2])+nav('有附件','有附件',stats.extras[0])+nav('有笔记','有笔记',stats.extras[1])+nav('入库中心','入库中心')+nav('检索足迹','足迹',stats.extras[2])+btn('入库统计','calendarPanel()')+btn('设置','settings251()','themeEntry')+'<small>收藏夹</small>'+favTree()+btn('＋ 新建收藏夹',"editFav('create')")+'<div class="pkHeading"><small>科研项目</small></div>'+tree()+btn('＋ 新建主项目','newProject()')+(Object.keys(stats.projects).length?btn('＋ 新建附属项目','projectManager(undefined,undefined,&quot;createGroup&quot;)'):'')+'<small>整理工具</small>'+btn('重复题录审核','review240()')+btn('更新年度期刊表','annualForm()')+btn('批量导入 Word 笔记','wordBatch()')+btn('导入 BibTeX',"document.getElementById('bib').click()")+btn('导出引用','quotePanel(selected().length?&quot;checked&quot;:&quot;all&quot;)')+btn('标签与批量管理','manage()')+btn('后台任务','jobs()')+btn('备份与校验','safety()')+btn('退出应用','leave()')+nav('回收站','回收站',stats.trash)+'<small>● 本地文献库　'+(stats.queued?'待索引 '+stats.queued:'已连接')+'</small>'
 
 
 
@@ -553,7 +559,7 @@ function newProject(){projectManager('','','createMain')}
 
 
 
-function openScope(s){historyOnly=false;if(['题名或摘要优先','命中次数降序'].includes(ordering))ordering='最近入库';advanced=null;historyFilter='';scope=s;offset=0;q.value=query='';filter=field.value='全部';listing()}
+function openScope(s){reset251();historyOnly=false;if(['题名或摘要优先','命中次数降序'].includes(ordering))ordering='最近入库';advanced=null;historyFilter='';scope=s;offset=0;q.value=query='';filter=field.value='全部';listing()}
 
 
 
@@ -643,11 +649,11 @@ async function listing(id){
 
 
 
- area.innerHTML=head+'<select aria-label="排序" id=ordering onchange="changeSort(this.value)">'+options([...searchOrders(),'最近入库','最早入库','年份降序','年份升序','题名排序'])+'</select>'+btn('批量管理','manage()')+(offset?btn('上页','offset-=40;listing()'):'')+(rows.length>40?btn('下页','offset+=40;listing()'):'')+'<div class=range>第 '+(offset/40+1)+' 页　·　当前显示 '+Math.min(rows.length,40)+' 篇　'+(rows.length?'<label class="pkAll"><input type=checkbox onchange="document.querySelectorAll(&quot;.sel&quot;).forEach(el=>el.checked=this.checked)">全选本页</label>':'')+'</div></nav>'+(rows.length?rows.slice(0,40).map(r=>'<div class=paper data-paper="'+r.id+'" draggable=true ondragstart="drag(event,'+r.id+')" id=r'+r.id+' onclick="selectPaper('+r.id+')"><input class=sel type=checkbox onclick="event.stopPropagation()" value="'+r.id+'"><span class="badge '+(r.pages?'pdf':'')+'">'+(r.pages?'PDF':'题录')+'</span><div class=grow><strong>'+esc(r.title)+'</strong><small>'+esc(r.authors||r.doi||r.status)+'</small><small class=pub>'+esc([r.year,r.journal,r.pages?r.pages+' 页':'缺少原文',scoreLine(r.rating)].filter(Boolean).join(' · '))+'</small>'+previewHtml(r.preview,r.hits,r.id)+'</div></div>').join(''):'<div class=empty><h2>这里还没有文献</h2>可导入 PDF、添加题录或更换检索条件。</div>')
+ area.innerHTML=head+'<select aria-label="排序" id=ordering onchange="changeSort(this.value)">'+options([...searchOrders(),'最近入库','最早入库','年份降序','年份升序','题名排序'])+'</select>'+btn('更多操作','manage()')+(offset?btn('上页','offset-=40;listing()'):'')+(rows.length>40?btn('下页','offset+=40;listing()'):'')+basketUI251()+'</nav>'+(rows.length?rows.slice(0,40).map(r=>'<div class=paper data-paper="'+r.id+'" draggable=true ondragstart="drag(event,'+r.id+')" id=r'+r.id+' onclick="selectPaper('+r.id+')"><input class=sel type=checkbox onclick="event.stopPropagation()" value="'+r.id+'"><span class="badge '+(r.pages?'pdf':'')+'">'+(r.pages?'PDF':'题录')+'</span><div class=grow><strong>'+esc(r.title)+'</strong><small>'+esc(r.authors||r.doi||r.status)+'</small><small class=pub>'+esc([r.year,r.journal,r.pages?r.pages+' 页':'缺少原文',scoreLine(r.rating)].filter(Boolean).join(' · '))+'</small>'+previewHtml(r.preview,r.hits,r.id)+'</div></div>').join(''):'<div class=empty><h2>这里还没有文献</h2>可导入 PDF、添加题录或更换检索条件。</div>')
 
 
 
- drawTabs();rememberDirectory(name,rows);$('aside').scrollTop=0;$('#ordering').value=ordering;area.scrollTop=0;if(id)$('#r'+id)?.scrollIntoView({block:'center'});side.innerHTML='';if(rows.length)selectPaper(rows.some(x=>x.id===id)?id:rows[0].id)
+ bind251();drawTabs();rememberDirectory(name,rows);$('aside').scrollTop=0;$('#ordering').value=ordering;area.scrollTop=0;if(id)$('#r'+id)?.scrollIntoView({block:'center'});side.innerHTML='';if(rows.length)selectPaper(rows.some(x=>x.id===id)?id:rows[0].id)
 
 
 
@@ -672,11 +678,15 @@ async function selectPaper(id){
 
 
 
- let hit=rows.find(v=>v.id===id)?.hit
+ renderDetails251(d,side)
+ side.scrollTop=0;bindNote()
+}
+function renderDetails251(d,pane){
+ const id=d.id,inReader=pane!==side,hit=rows.find(v=>v.id===id)?.hit
 
 
 
- side.innerHTML='<div class=row><b class=grow>文献详情</b>'+btn('收藏夹','pickFav(current.id)')+btn('编辑','addForm(true)')+'</div><h2 style="margin-top:12px">'+esc(d.title)+'</h2>'+chineseTitle(d)+'<small id=indexState>'+esc(d.status)+'</small><div class=btns>'+(d.pages?btn(hit?'第 '+hit[0]+' 页':'阅读原文','read('+(hit?.[0]||1)+')','primary')+btn('原文件','api(\'open\',{id:current.id})'):btn('补充 PDF','upload(current.id)','primary'))+btn('导出引用','quotePanel()')+'</div><p>'+esc(d.authors)+'</p><p>'+esc([d.journal,d.year,d.doi].filter(Boolean).join(' · '))+journalDetails(d.rating)+'</p>'+'<div class=pkChips>'+d.projects.map(s=>'<span class=badge>'+esc(s)+'</span>').join('')+(d.trash?'':btn('调整项目','assignProjects([current.id])','pkModify'))+btn('＋ 自定义标签','customTags()')+'</div>'+(d.chats||[]).map(([p,s])=>'<div class="projectChat"><small>附属项目</small>　'+esc(p)+' / '+esc(s)+'</div>').join('')+'<p>原始关键词　'+esc(d.extra.keywords||'—')+'<br>自动标签　'+esc(d.extra['自动关键词']||'—')+'<br>自定义标签　'+esc(d.extra['个人标签']||'—')+'</p>'+(d.versions?.every(v=>/^[a-f0-9]{64}$/.test(v))&&d.versions.length?'<details><summary>其他原文版本 · '+d.versions.length+'</summary>'+d.versions.map((sha,j)=>btn('打开版本 '+(j+1),"api('versionPDF',{id:"+d.id+",sha:'"+sha+"'})")).join('')+'</details>':'')+'<details id=files><summary>已用附件 · '+(d.attachments||[]).length+'</summary>'+btn('添加补充文件','supplement(current.id)')+(d.attachments||[]).map(f=>'<div class=event>'+btn(esc(f.name),"api('attachment',{id:"+d.id+",aid:"+f.id+"})")+'<br>'+esc(f.version)+'<p>'+esc(f.usage.map(u=>u.reason).join('；'))+'</p></div>').join('')+(d.attachments.length?'':'<p class=muted>暂无附件</p>')+'</details><details id=ocrRecords><summary>OCR 记录 · '+(d.ocr||[]).length+'</summary><p>'+esc((d.ocr||[]).map(v=>'第 '+v.page+' 页 '+v.status).join(' · ')||'暂无识别记录')+'</p></details><details id=abstractInfo><summary>摘要与其他字段</summary><p>'+esc(d.abstract)+'</p>'+Object.entries(d.extra).filter(([k])=>!k.startsWith('附件 ')).map(([k,v])=>esc(k==='creators'?'贡献者':k)+'　'+esc(k==='creators'&&Array.isArray(v)?v.map(a=>(schema?.labels?.creatorTypes?.[a.creatorType]||a.creatorType)+' '+(a.name||[a.firstName,a.lastName].filter(Boolean).join(' '))).join('；'):v)+'<br>').join('')+'</details><details id=trails><summary>检索足迹 · '+d.trail.length+'</summary>'+(d.trail.map(eventBox).join('')||'<p class=muted>暂无检索足迹</p>')+'</details><details id=noteFold><summary>阅读笔记 <span class=noteMeasure></span></summary>'+noteBox()+'</details><hr>'+btn(d.trash?'恢复文献':'移入回收站','update({trash:'+(1-d.trash)+'})')
+ pane.innerHTML='<div class="row meta251">'+(inReader?'':'<b class=grow>文献详情</b>')+(d.trash?'':btn('加入收藏夹','favorite251([current.id])'))+btn('编辑','addForm(true)')+'</div><h2 style="margin-top:12px">'+esc(d.title)+'</h2>'+chineseTitle(d)+'<small id=indexState>'+esc(d.status)+'</small><div class=btns>'+(d.pages?(inReader?'':btn(hit?'第 '+hit[0]+' 页':'阅读原文','read('+(hit?.[0]||1)+')','primary'))+btn('原文件','api(\'open\',{id:current.id})'):btn('补充 PDF','upload(current.id)','primary'))+btn('导出引用','quotePanel()')+'</div><p>'+esc(d.authors)+'</p><p>'+esc([d.journal,d.year,d.doi].filter(Boolean).join(' · '))+journalDetails(d.rating)+'</p>'+'<div class=pkChips>'+d.projects.map(s=>'<span class=badge>'+esc(s)+'</span>').join('')+(d.trash?'':btn('更改附属项目','move251([current.id])','pkModify')+btn('调整主项目','assignProjects([current.id])','pkModify'))+btn('＋ 自定义标签','customTags()')+'</div>'+(d.chats||[]).map(([p,s])=>'<div class="projectChat"><small>附属项目</small>　'+esc(p)+' / '+esc(s)+'</div>').join('')+'<p>原始关键词　'+esc(d.extra.keywords||'—')+'<br>自动标签　'+esc(d.extra['自动关键词']||'—')+'<br>自定义标签　'+esc(d.extra['个人标签']||'—')+'</p>'+(d.versions?.every(v=>/^[a-f0-9]{64}$/.test(v))&&d.versions.length?'<details><summary>其他原文版本 · '+d.versions.length+'</summary>'+d.versions.map((sha,j)=>btn('打开版本 '+(j+1),"api('versionPDF',{id:"+d.id+",sha:'"+sha+"'})")).join('')+'</details>':'')+'<details id=files><summary>已用附件 · '+(d.attachments||[]).length+'</summary>'+btn('添加补充文件','supplement(current.id)')+(d.attachments||[]).map(f=>'<div class=event>'+btn(esc(f.name),"api('attachment',{id:"+d.id+",aid:"+f.id+"})")+'<br>'+esc(f.version)+'<p>'+esc(f.usage.map(u=>u.reason).join('；'))+'</p></div>').join('')+(d.attachments.length?'':'<p class=muted>暂无附件</p>')+'</details><details id=ocrRecords><summary>OCR 记录 · '+(d.ocr||[]).length+'</summary><p>'+esc((d.ocr||[]).map(v=>'第 '+v.page+' 页 '+v.status).join(' · ')||'暂无识别记录')+'</p></details><details id=abstractInfo><summary>摘要与其他字段</summary><p>'+esc(d.abstract)+'</p>'+Object.entries(d.extra).filter(([k])=>!k.startsWith('附件 ')).map(([k,v])=>esc(k==='creators'?'贡献者':k)+'　'+esc(k==='creators'&&Array.isArray(v)?v.map(a=>(schema?.labels?.creatorTypes?.[a.creatorType]||a.creatorType)+' '+(a.name||[a.firstName,a.lastName].filter(Boolean).join(' '))).join('；'):v)+'<br>').join('')+'</details><details id=trails><summary>检索足迹 · '+d.trail.length+'</summary>'+(d.trail.map(eventBox).join('')||'<p class=muted>暂无检索足迹</p>')+'</details>'+(inReader?'':'<details id=noteFold><summary>阅读笔记 <span class=noteMeasure></span></summary>'+noteBox()+'</details>')+'<hr>'+btn(d.trash?'恢复文献':'移入回收站','update({trash:'+(1-d.trash)+'})')
 
 
 
@@ -684,15 +694,11 @@ async function selectPaper(id){
 
 
 
- for(let [label,sel] of [['摘要','#abstractInfo'],['附件 '+d.attachments.length,'#files'],['足迹 '+d.trail.length,'#trails'],['笔记','#note']]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>jumpTo(sel);jumps.append(b)}
+ for(let [label,sel] of [['摘要','#abstractInfo'],['附件 '+d.attachments.length,'#files'],['足迹 '+d.trail.length,'#trails'],['笔记','#note']]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(inReader&&sel==='#note')rightTab251('notes');jumpTo(sel)};jumps.append(b)}
 
 
 
- side.querySelector('h2').after(jumps)
-
-
-
- side.scrollTop=0;bindNote()
+ pane.querySelector('h2').after(jumps)
  if(['待索引','待 OCR','待版面解析'].includes(d.status))watchIndex(d,side.querySelector('#indexState'))
 
 
@@ -720,7 +726,7 @@ async function watchIndex(d,node){
   return
  }
 }
-async function update(values){let id=current.id;await api('update',{id,values});listing(id)}
+async function update(values){let id=current.id;await pending;await api('update',{id,values});if('trash' in values){reset251();openDocs.delete(id);return listing()}return after251(false)}
 
 
 
@@ -958,22 +964,6 @@ async function editFav(op,fid=null){
  }
  const n=await api('fav',{op,fid,name})
  collapsedFav.delete(fid);openScope(op==='delete'?'':'@'+(n||fid))
-}
-async function pickFav(id){
- const ids=await api('fav',{op:'get',id})
- favs=await api('fav')
- modal('<h3>设置收藏夹</h3><div id=favList>'+favs.map(f=>'<label style="display:block;padding:6px"><input type=checkbox style="width:auto" value="'+f.id+'" '+(ids.includes(f.id)?'checked':'')+'> '+esc(favPath(f.id))+'</label>').join('')+'</div>'+btn('新建收藏夹','newForPaper('+id+')')+'<button class=primary id=favSave>保存</button>')
- $('#favSave').onclick=async()=>{
-  const chosen=[...dlg.querySelectorAll('input:checked')].map(e=>+e.value)
-  await api('fav',{op:'set',id,add:chosen.filter(n=>!ids.includes(n)),remove:ids.filter(n=>!chosen.includes(n))})
-  dlg.close();say('已更新收藏夹');listing(id)
- }
-}
-async function newForPaper(id){
- const name=prompt('新收藏夹名称')?.trim();if(!name)return
- const fid=await api('fav',{op:'create',name})
- $('#favList').insertAdjacentHTML('beforeend','<label style="display:block"><input type=checkbox style="width:auto" checked value="'+fid+'"> '+esc(name)+'</label>')
- await sidebar()
 }
 const originalTheme='#2657bf'
 let chosenTheme=document.documentElement.dataset.accent||originalTheme
@@ -1662,6 +1652,7 @@ area.addEventListener('copy',e=>{
 function excerpt(){
  let parts=selectParts()
  if(!parts.length)return say('请先选中原文')
+ rightTab251('notes')
  let box=$('#note')
  box.append(document.createTextNode((box.innerText?'\n\n':'')+parts.map(p=>'〔第 '+p.page+' 页〕 '+p.text).join('\n')))
  box.dispatchEvent(new Event('input'));box.scrollTop=box.scrollHeight;box.focus()
@@ -1998,7 +1989,10 @@ async function read(n){
 
 
 
- side.innerHTML=noteBox()+'<hr><h3>批注与高亮</h3><div id=markList></div>';bindNote()
+ side.innerHTML='<div class="pkTabs right251"><button id=notesTab aria-pressed=true>阅读笔记</button><button id=detailsTab aria-pressed=false>文献详情</button></div><div id=notesPane>'+noteBox()+'<hr><h3>批注与高亮</h3><div id=markList></div></div><div id=detailPane hidden></div>'
+ $('#notesTab').onclick=()=>rightTab251('notes')
+ $('#detailsTab').onclick=()=>rightTab251('details')
+ renderDetails251(d,$('#detailPane'));bindNote();side.scrollTop=0
  area.querySelectorAll('nav button').forEach(b=>b.onmousedown=e=>{if(['高亮','批注','摘录'].includes(b.textContent))e.preventDefault()})
  startFlow(id,seq,d)
  loadHits(flow,rules242())
@@ -2071,7 +2065,7 @@ function jumpTo(s){let el=side.querySelector(s);if(!el)return;let block=el.close
 
 
 
-async function homeView(){side.classList.remove('largeNote');advanced=null;++request;selectedId=null;await pending;scope=query=q.value='';offset=0;reading=false;endFlow();freeDoc();main.className='';current=null;start()}
+async function homeView(){reset251();side.classList.remove('largeNote');advanced=null;++request;selectedId=null;await pending;scope=query=q.value='';offset=0;reading=false;endFlow();freeDoc();main.className='';current=null;start()}
 
 
 
@@ -2095,7 +2089,7 @@ async function start(){
 
 
 
- area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.0</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
+ area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.1</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
 
 
 
@@ -2215,7 +2209,7 @@ function bindTree(){
 
 
 
-function selected(){return [...document.querySelectorAll('.sel:checked')].map(x=>+x.value)}
+function selected(){return chosen251()}
 
 
 
@@ -2235,7 +2229,7 @@ async function manage(){
 
 
 
- modal('<h3>已选择 '+ids.length+' 篇</h3><div class=btns>'+btn('调整项目','assignProjects(selected().length?selected():current?[current.id]:[])','primary')+btn('导出引用','quotePanel(selected().length?&quot;checked&quot;:&quot;single&quot;)')+['添加标签','移除标签'].map((s,i)=>btn(s,'batchOp('+i+')')).join('')+'</div>'+(rows.length>40||offset?btn('调整全部结果的项目','allProjectResults()'):'')+btn('管理科研项目','projectManager()')+'<hr><h3>按标签查找</h3>'+tags.map(t=>'<button class=badge data-tag="'+esc(t)+'">'+esc(t)+'</button>').join(''))
+ modal('<h3>'+(ids.length?'已选择 '+ids.length+' 篇':'文献操作')+'</h3><div class=btns>'+(ids.length?btn('更改附属项目','move251(selected().length?selected():[current.id],!!selected().length)','primary')+btn('加入收藏夹','favorite251(selected().length?selected():[current.id],!!selected().length)')+btn('调整主项目','assignProjects(selected().length?selected():[current.id],!!selected().length)')+btn('导出引用','quotePanel(selected().length?&quot;checked&quot;:&quot;single&quot;)')+['添加标签','移除标签'].map((s,i)=>btn(s,'batchOp('+i+')')).join(''):'请先在列表勾选文献')+'</div>'+'<hr><h3>按标签查找</h3>'+tags.map(t=>'<button class=badge data-tag="'+esc(t)+'">'+esc(t)+'</button>').join(''))
 
 
 
@@ -2316,7 +2310,8 @@ function customTags(){
   dlg.close();await pending
 
 
-  if(current?.id===id&&!reading)await selectPaper(id)
+  if(current?.id===id)await after251(false,false)
+  if(!reading&&current?.id===id)await selectPaper(id)
 
 
   say('自定义标签已保存')
@@ -2816,10 +2811,9 @@ async function safetyAction(a){let t=$('#sresult');t.textContent='处理中，�
 
 
 
+
 start()
-
-
-
+if(!macOS)watchUpdates251()
 function chatNodes(pr){
  return (stats.chats||[]).filter(([p])=>p===pr).map(([p,s,n])=>{
   let k='~'+JSON.stringify([p,s])
@@ -2834,7 +2828,7 @@ async function editZh(){
  const value=prompt(macOS?'中文题名':'中文题名，清空可重新机译',d.zh_title)
  if(value===null)return
  await api('zh240',{id:d.id,title:d.title,before:d.zh_title,value})
- await listing(d.id)
+ await after251(false)
 }
 async function review240(){
  const groups=await api('duplicates240')
@@ -2948,6 +2942,7 @@ function showSource242(h){
  p.scrollTop+=p.querySelector('mark').getBoundingClientRect().top-p.getBoundingClientRect().top-p.clientHeight/2
 }
 function jumpNote242(h){
+ rightTab251('notes')
  const el=$('#note')
  if(!el)return false
  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)

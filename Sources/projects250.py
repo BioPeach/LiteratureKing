@@ -98,6 +98,12 @@ def assign(c,x):
     sub={(require(c,p),group_name(n)):v for p,n,v in x.get('sub',[])}
     if not (main or sub) or any(type(v)!=bool for v in [*main.values(),*sub.values()]):
         raise ValueError('请选择需要调整的项目')
+    if 'create' in x:
+        p,n=x['create']
+        p,n=require(c,p),group_name(n)
+        if sub.get((p,n)) is not True:
+            raise ValueError('请选择新建的附属项目')
+        regroup(c,dict(op='createGroup',project=p,name=n))
     for p,n in sub:
         if not exists(c,p,n):raise ValueError('附属项目已变化，请刷新')
         if sub[p,n]:

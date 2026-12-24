@@ -73,11 +73,20 @@ def theme_color():
  except (OSError,UnicodeError):pass
  return '#2657bf'
 import appearance243
+import update251
 
 def api(a,x):
  if a=='undo':return undo250.action(x)
  with undo250.desktop(a,x):return dispatch(a,x)
 def dispatch(a,x):
+ if a=='updates251':
+  if sys.platform!='win32':raise ValueError('自动更新仅限 Windows')
+  if x.get('op')=='install':
+   if stats()['queued']:raise ValueError('文献仍在处理，请稍后再更新')
+   update251.schedule(ROOT,True)
+   threading.Thread(target=server.shutdown,daemon=True).start()
+   return
+  return update251.api(ROOT,x)
  if a=='appearanceRead':return appearance243.values()
  if a=='projects':
   import projects250
@@ -142,6 +151,11 @@ def dispatch(a,x):
    row=c.execute('select status from papers where id=?',(i,)).fetchone()
    return dict(status=row[0] if row else '',ocr=[list(z) for z in c.execute('select page,status from ocr_pages where pid=? order by page',(i,))])
  if a=='quit':
+  if sys.platform=='win32' and '--test' not in sys.argv:
+   state=update251.status(ROOT)
+   if state['autoInstall'] and state['ready'] and not state['busy'] and not stats()['queued']:
+    try:update251.schedule(ROOT,False)
+    except Exception:update251.write(ROOT/'Updates/result.json',dict(result='自动安装失败，请重新检查更新。'))
   threading.Thread(target=server.shutdown,daemon=True).start()
   return
  if a in ('move','batch','verify','snapshot','restore','snapshots','jobs','pause','tags'):
@@ -353,10 +367,12 @@ elif __name__=='__main__':
   import pythoncom,win32com.client
   if '--diagnose' in sys.argv:
    from rapidocr_onnxruntime import RapidOCR
-   import pymupdf, httpx,bibtexparser
+   import pymupdf, httpx,bibtexparser,ssl
+   ssl.create_default_context()
    engine=RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1)
    (ROOT/'diagnostics.txt').write_text('OCR, COM, PDF, HTTP, BibTeX OK; '+str(len(api('schema',{})['types']))+' types')
    sys.exit()
+  if update251.active(ROOT):sys.exit()
   init();server=ThreadingHTTPServer(('127.0.0.1',0),Handler);origin='http://127.0.0.1:'+str(server.server_port)
   url=origin+'/'+KEY+'/'
   if '--test' in sys.argv:(ROOT/'Database'/'test.url').write_text(url)
@@ -368,6 +384,7 @@ elif __name__=='__main__':
     url=state.read_text()
     if re.fullmatch(r'http://127\.0\.0\.1:\d+/[\w-]+/',url):launch(url)
     sys.exit()
+   update251.background(ROOT)
    state.write_text(url);launch(url)
   threading.Thread(target=worker,daemon=True).start();server.serve_forever()
  except Exception:(ROOT/'startup-error.txt').write_text(traceback.format_exc(),encoding='utf8');raise

@@ -2,6 +2,10 @@
 
 **请用原始 Release 压缩包分享软件。运行后的安装目录包含个人数据。**
 
+## Windows 更新检查
+
+2.5.1 由桌面程序默认每天至多一次向 GitHub 查询本仓库的公开正式版。请求不附带账号凭据、文献、项目或对话。GitHub 和下载服务可见常规网络信息，例如 IP 地址。可在「设置 → 软件与钩子更新」中关闭。软件自动安装和钩子跟随更新默认关闭。安装目录中的 Updates、PinnedHook 和 Backups 仅供本机使用。
+
 ## 数据保存在哪里
 
 Mac 版默认库位于 `~/Library/Application Support/LiteratureKing`，与应用分开存放。窗口使用非持久 WebKit 数据存储，扫描页通过本机 Apple Vision 识别。系统 Quick Look 和外部编辑器可能保留独立缓存。

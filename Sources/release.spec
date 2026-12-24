@@ -1,10 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_dynamic_libs
+from pathlib import Path
+import ssl
 
 datas = [('assets243','assets243'),('king.ico','.'),('./schema.json', '.'), ('./pdfjs', 'pdfjs'), ('./ui.html', '.')]
 binaries = []
 datas += collect_data_files('rapidocr_onnxruntime')
+# Some Python runtimes ship a mandatory public CA distrust list alongside ssl.py.
+# Preserve that policy in both frozen executables.
+policy = Path(ssl.__file__).with_name('codex-rejected-cas.pem')
+if policy.is_file():
+    datas.append((str(policy), '.'))
 
 binaries += collect_dynamic_libs('onnxruntime')
 binaries += collect_dynamic_libs('pymupdf')

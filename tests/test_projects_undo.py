@@ -45,6 +45,31 @@ class ProjectsUndo(unittest.TestCase):
         self.j=L.put(dict(title='临时文章乙',doi='10.9999/beta'),'Alpha',event=self.ev)['id']
         self.k=L.put(dict(title='临时文章丙'),'Beta')['id']
 
+    def test_batch_create_and_move_and_collect(self):
+        before=self.rows()
+        old=L.detail(self.i)['chats'][0][1]
+        ids=[self.i,self.j]
+        project('assign',ids=ids,create=['Alpha','合并阅读'],
+                sub=[['Alpha',old,False],['Alpha','合并阅读',True]])
+        self.assertEqual(set(L.search(scope='~["Alpha","合并阅读"]',ids_only=True)),set(ids))
+        self.assertEqual(L.search(scope='~'+L.enc(['Alpha',old]),ids_only=True),[])
+        undo()
+        self.assertEqual(before,self.rows())
+        fav=api('fav',dict(op='create',name='保留'))
+        api('fav',dict(op='add',ids=[self.i],fid=fav))
+        before=self.rows(),self.files()
+        api('fav',dict(op='collect',ids=ids,name='精读',add=[fav]))
+        self.assertEqual([v['n'] for v in api('fav',{})],[2,2])
+        self.assertEqual(self.files(),before[1])
+        undo()
+        self.assertEqual((self.rows(),self.files()),before)
+        with self.assertRaises(ValueError):
+            api('fav',dict(op='collect',ids=ids,remove=[fav]))
+        with self.assertRaises(ValueError):
+            project('assign',ids=ids,create=['Alpha','不应创建'],
+                    sub=[['Alpha','不存在',False],['Alpha','不应创建',True]])
+        self.assertEqual((self.rows(),self.files()),before)
+
     def rows(self):
         with L.db() as c:
             return {t:sorted(map(str,[tuple(r) for r in c.execute('select * from '+t)])) for t in undo250.TABLES}

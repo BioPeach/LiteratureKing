@@ -62,7 +62,7 @@ def install():
    print('正在备份和验证旧库，请勿修改文件。')
    snapshot=version_backup.import_install(old,stage)
   if (root/'examples').is_dir():shutil.copytree(root/'examples',stage/'examples')
-  for doc in ['upgrade.md','2.5.0.md','history-import.md','projects-and-undo.md','plugins.md','LICENSE']:
+  for doc in ['upgrade.md','2.5.0.md','2.5.1.md','history-import.md','projects-and-undo.md','plugins.md','LICENSE']:
    if (root/doc).is_file():shutil.copy2(root/doc,stage/doc)
   subprocess.run([str(stage/'KingTools.exe'),'--finish-upgrade' if old else '--seed'],check=True)
   if dest.exists():raise FileExistsError(dest)

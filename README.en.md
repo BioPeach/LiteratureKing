@@ -14,7 +14,7 @@
 
 Find an earlier answer in your citation history, open a paper it referenced and search within its Discussion or Methods section. Review the surrounding text, jump to the page and save a note next to the evidence.
 
-| What you can do in 2.5.0 | How it works |
+| What you can do in 2.5.1 | How it works |
 | --- | --- |
 | Trace citations | Connect Codex, local ChatGPT Work sessions with command hooks, and DeepSeek Harness with its companion. One final answer creates one history entry. Local reading and searches do not add entries. |
 | Find a passage | Search original and translated titles, abstracts, individual sections, notes and indexed attachments. Review matches in context and jump to the PDF page. |
@@ -78,7 +78,7 @@ See the [Mac guide](docs/macos.md) for the native app, building, and transferrin
 
 ## Optional Codex integration
 
-Choose **AI 助手与用量** in the app and apply the desired scope. The Windows command-line alternative is Codex.cmd. Options 1 and 3 generate a per-workspace project configuration, 2 revokes it, 4 installs the full-library server and global hooks and 5 removes that global setup. Review the commands and restart Codex. [Setup and validation](docs/codex.md).
+Choose **设置 → AI 助手与用量** in the app and apply the desired scope. The Windows command-line alternative is Codex.cmd. Options 1 and 3 generate a per-workspace project configuration, 2 revokes it, 4 installs the full-library server and global hooks and 5 removes that global setup. Review the commands and restart Codex. [Setup and validation](docs/codex.md).
 
 Full access includes notes, attachments, online retrieval and question history. Project mode defaults to bibliographic fields. Review tool calls and receipts. Never publish private configuration, backups or user data.
 
