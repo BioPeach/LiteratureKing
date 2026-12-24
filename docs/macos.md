@@ -31,9 +31,12 @@
 
 需安装 Xcode Command Line Tools 和具备 SQLite FTS5 的 Python 3.12。构建会使用当前处理器架构。输出在 build/macos。不要把实际文献库放在 Git 仓库内。
 
+[macOS 锁文件](../macos/requirements.lock) 固定了[依赖清单](../macos/requirements.txt)中的包及其间接依赖的版本。安装时 pip 会核对下载文件的 SHA-256。已确认 Apple Silicon 和 Intel 的依赖解析结果一致，应用构建和窗口测试仍需在 Mac 上完成。
+
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install -r macos/requirements.txt
+.venv/bin/python -m pip install --require-hashes -r macos/requirements.lock
+.venv/bin/python -m pip check
 PYTHON="$PWD/.venv/bin/python" bash macos/build.sh
 LK_TEST_APP="$PWD/build/macos/LiteratureKing.app" .venv/bin/python tests/test_macos.py
 LK_TEST=1 PYTHON="$PWD/.venv/bin/python" bash macos/build.sh

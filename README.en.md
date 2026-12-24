@@ -113,6 +113,8 @@ LiteratureKing started with a question. Months after saving a paper, could we st
 
 [Build notes](docs/build.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Third-party notices](NOTICE.txt)
 
+Python 3.12 dependency locks for source builds · [Windows x64](Sources/requirements.lock) · [macOS](macos/requirements.lock)
+
 ## License and acknowledgments
 
 Thanks to [YenningC](https://github.com/YenningC) for project controls, verified migration and the native macOS implementation, and to [zdWang04](https://github.com/zdWang04) for suggesting Markdown, WebDAV and the [plugin system](https://github.com/BioPeach/LiteratureKing/issues/7).

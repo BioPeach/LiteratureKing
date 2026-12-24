@@ -8,21 +8,36 @@
 
 在单独工作区检出代码。不要在已安装的文献库目录中执行 Git 初始化。运行 `Sources/king.py` 会在上级目录创建数据库和运行数据，日常开发建议从临时副本运行。
 
+### 安装锁定的依赖
+
+在 Windows x64 上使用 Python 3.12，打开仓库根目录，在 PowerShell 中运行以下命令。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r Sources\requirements.lock
+.\.venv\Scripts\python.exe -m pip check
+```
+
+[Windows 锁文件](../Sources/requirements.lock) 固定了[运行依赖](../Sources/requirements.txt)、打包工具、测试依赖及其间接依赖。安装时 pip 会核对下载文件的 SHA-256。
+
+更新依赖时请同步更新锁文件，并在新环境重新安装和测试。独立解析环境和翻译模型仍由构建脚本从校验过的发布包提取。
+
 ### 使用临时库的测试
 
-安装运行依赖并准备 openpyxl。WebDAV 测试仅连接临时回环服务，文件系统测试需支持硬链接。分别运行脚本，避免在同一解释器里复用临时路径。
+WebDAV 测试仅连接临时回环服务，文件系统测试需支持硬链接。分别运行脚本，避免在同一解释器里复用临时路径。
 
 使用带 SQLite FTS5 的 Python 3.12，在仓库根目录运行以下命令。测试将模块复制到临时目录，使用合成题录与临时配置，覆盖跨项目去重、收藏夹关系、中文题名检索、对话名归并、一次回答的多篇引用以及项目路径校验。
 
 ```powershell
-python -B tests/test_library.py -v
-python -B tests/test_history.py -v
-python -B tests/test_projects_undo.py -v
-python -B tests/test_update251.py -v
-python -B tests/test_privacy.py -v
-python -B tests/test_backup.py -v
-python -B tests/test_access.py -v
-python -B tests/test_webdav.py
+.\.venv\Scripts\python.exe -B tests/test_library.py -v
+.\.venv\Scripts\python.exe -B tests/test_history.py -v
+.\.venv\Scripts\python.exe -B tests/test_projects_undo.py -v
+.\.venv\Scripts\python.exe -B tests/test_update251.py -v
+.\.venv\Scripts\python.exe -B tests/test_privacy.py -v
+.\.venv\Scripts\python.exe -B tests/test_backup.py -v
+.\.venv\Scripts\python.exe -B tests/test_access.py -v
+.\.venv\Scripts\python.exe -B tests/test_250.py -v
+.\.venv\Scripts\python.exe -B tests/test_webdav.py
 ```
 
 ### 题录编辑器
@@ -31,11 +46,9 @@ python -B tests/test_webdav.py
 
 ### 本地构建
 
-准备 64 位 Windows、Python 3.12 和官方 v2.4.2 发布附件。以下命令在同一个 PowerShell 窗口执行，将示例路径替换为原始 ZIP 的实际位置。
+安装上述锁定依赖后，下载官方 v2.4.2 Windows 发布附件，将示例路径替换为原始 ZIP 的实际位置。
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r Sources\requirements.txt PyInstaller==6.22.3 zstandard==0.26.0
 .\.venv\Scripts\python.exe build_release.py "D:\Downloads\我是文献大王-2.4.2-Windows-x64.zip"
 ```
 

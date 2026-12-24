@@ -246,6 +246,8 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 [构建与项目结构](docs/build.md) · [版本记录](CHANGELOG.md) · [2.5.1 核验范围](docs/verification-2.5.1.md) · [隐私边界](PRIVACY.md) · [第三方组件和示例署名](NOTICE.txt)
 
+从源码构建时，请按平台使用 Python 3.12 依赖锁文件。[Windows x64](Sources/requirements.lock) · [macOS](macos/requirements.lock)
+
 本仓库提供 Windows 分享版的源码、安装入口、测试与公开示例。模型和运行环境随 Release 分发。请在独立副本中开发，避免将实际文献库放进 Git 工作区。反馈问题时请使用示例库复现，并删去私人路径、原始提问与密钥。
 
 ## 许可与致谢
