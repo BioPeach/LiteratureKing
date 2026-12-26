@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Sources/assets243/cat.png" width="180" alt="The crowned LiteratureKing cat reading papers through a magnifying glass">
+<img src="https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/Sources/assets243/cat.png" width="180" alt="The crowned LiteratureKing cat reading papers through a magnifying glass">
 
 # LiteratureKing · 我是文献大王
 
@@ -25,7 +25,7 @@ Find an earlier answer in your citation history, open a paper it referenced and 
 
 Basic search and reading work offline. Citation capture depends on the client and the available identifiers. Shared hosts may need a source setting. Check your receipts. [What was tested](docs/verification-2.5.1.md)
 
-![Three example citation batches with the originating client and the reason a paper was cited](docs/screens/251-trail.png)
+![Three example citation batches with the originating client and the reason a paper was cited](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-trail.png)
 
 [Windows setup](#try-it-with-one-paper) · [Assistant setup](docs/codex.md) · [Upgrade instructions](docs/upgrade.md) · [Plugin examples](docs/plugins.md)
 
@@ -33,7 +33,7 @@ Basic search and reading work offline. Citation capture depends on the client an
 
 Select individual papers across pages, the current page, or an entire conversation group. The last option includes papers hidden by the current search. Use the selection bar to move papers, add a second group, or save them to one or more favorites folders. Check the count before confirming. **Ctrl + Z** outside the editor undoes the most recent eligible library change.
 
-![The selection bar shows three selected papers in a group of nine](docs/screens/251-bar.png)
+![The selection bar shows three selected papers in a group of nine](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-bar.png)
 
 The PDF reader opens with notes on the right. Switch to **文献详情** to check the citation trail or save the current paper to a favorites folder without losing your place.
 
@@ -44,7 +44,7 @@ The PDF reader opens with notes on the right. Switch to **文献详情** to chec
 - **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Journal metrics require a separately supplied annual table.
 - **Back up** before upgrading. Use the complete snapshot option to include PDFs and attachments. Restore to a separate copy before switching libraries.
 
-![Markdown with a live KaTeX preview in the demo library](docs/screens/251-md.png)
+![Markdown with a live KaTeX preview in the demo library](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-md.png)
 
 ### Settings and updates
 
@@ -52,7 +52,7 @@ The PDF reader opens with notes on the right. Switch to **文献详情** to chec
 
 | Settings | Software and hooks |
 | --- | --- |
-| ![Five settings panels](docs/screens/251-settings.png) | ![Windows update controls](docs/screens/251-updates.png) |
+| ![Five settings panels](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-settings.png) | ![Windows update controls](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-updates.png) |
 
 ## Theme and reading layout
 
@@ -60,7 +60,7 @@ Open **设置 → 外观与主题色** in the sidebar to preview changes. Choose
 
 | Light · Ocean blue | Dark · Bamboo teal |
 | :---: | :---: |
-| ![Light interface with a blue accent](docs/screens/251-home.png) | ![Dark interface with a teal accent](docs/screens/251-dark.png) |
+| ![Light interface with a blue accent](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-home.png) | ![Dark interface with a teal accent](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-dark.png) |
 
 - **Color** — Choose light, dark or system mode. Pick one of eight presets, use the color picker or enter a hex value such as #7350B1. Buttons, selections and the in-app icon follow the accent.
 - **Type and spacing** — Set interface text to 12–19 px. Choose compact, standard or relaxed spacing.
@@ -69,7 +69,7 @@ Open **设置 → 外观与主题色** in the sidebar to preview changes. Choose
 <details>
 <summary>View the appearance settings</summary>
 
-<img src="docs/screens/251-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
+<img src="https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-theme.png" width="440" alt="Accent color, font size, spacing, illustration contrast and PDF quality settings">
 
 </details>
 
@@ -82,7 +82,7 @@ Open **设置 → 外观与主题色** in the sidebar to preview changes. Choose
 
 The interface and guide are in Chinese. Basic reading and search work locally without Codex. Desktop presentation software is needed to edit slides.
 
-![Per-paper matches, page navigation and reading notes in the sample library](docs/screens/251-hits.png)
+![Per-paper matches, page navigation and reading notes in the sample library](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-hits.png)
 
 ## macOS
 
