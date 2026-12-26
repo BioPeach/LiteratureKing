@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Sources/assets243/cat.png" width="180" alt="戴着皇冠、用放大镜读论文的猫">
+<img src="https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/Sources/assets243/cat.png" width="180" alt="戴着皇冠、用放大镜读论文的猫">
 
 # 我是文献大王 · LiteratureKing
 
@@ -26,7 +26,7 @@
 
 > 基础阅读和检索可离线使用。助手接入、模型 API、插件和同步均可选。自动入库需要客户端提供相应工具或事件，建议核对入库回执。[查看核验范围与限制](docs/verification-2.5.1.md)
 
-![演示库中三次回答的检索足迹，展开可查看原问题、软件来源、引用论文和理由](docs/screens/251-trail.png)
+![演示库中三次回答的检索足迹，展开可查看原问题、软件来源、引用论文和理由](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-trail.png)
 
 [收录](#收录与归类) · [智能检索与插件](#智能检索与插件) · [检索](#从关键词回到具体段落) · [阅读](#让笔记和证据放在一起) · [助手与足迹](#记录为什么引用) · [备份](#统计与备份) · [外观](#自定义主题色与阅读布局) · [安装](#安装与试用) · [来时路](#我们的来时路) · [开发](#开发与复现) · [致谢](#许可与致谢)
 
@@ -46,7 +46,7 @@
 
 勾选论文后，列表上方就会出现操作条。图中分组共有 9 篇，当前勾选了 3 篇。点击 **更改附属项目**，选“待整理”作为原分组，目标选“重点精读”。确认后，其余 6 篇仍在原处。
 
-![选中 3 篇论文后，列表上方出现更改附属项目、加入收藏夹和调整主项目](docs/screens/251-bar.png)
+![选中 3 篇论文后，列表上方出现更改附属项目、加入收藏夹和调整主项目](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-bar.png)
 
 - **只想再加一个归属**　选“不移出，只加入新项目”。批量加入收藏夹也会保留原有收藏。
 - **想处理整个分组**　点“全选该附属项目”。它包括其他页和被搜索暂时隐藏的论文。只处理当前页就点“全选本页”，也可跨页逐篇勾选。
@@ -57,7 +57,7 @@
 
 | 移到另一个附属项目 | 加入收藏夹，保留原项目 |
 | --- | --- |
-| ![确认原分组、目标和篇数](docs/screens/251-move.png) | ![勾选收藏夹或直接新建](docs/screens/251-fav.png) |
+| ![确认原分组、目标和篇数](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-move.png) | ![勾选收藏夹或直接新建](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-fav.png) |
 
 </details>
 
@@ -71,7 +71,7 @@
 
 | 确认检索词后再查本地库 | 审核单个项目的插件权限 |
 | --- | --- |
-| ![模拟模型返回的检索词](docs/screens/251-terms.png) | ![示例插件权限](docs/screens/251-plugins.png) |
+| ![模拟模型返回的检索词](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-terms.png) | ![示例插件权限](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-plugins.png) |
 
 感谢 [@zdWang04](https://github.com/zdWang04) 在 [#7](https://github.com/BioPeach/LiteratureKing/issues/7) 提出统一路由和插件契约的建议。v1 仅提供只读入口，外部程序通过标准输入输出调用，用户可随时撤销。
 
@@ -85,7 +85,7 @@
 <details>
 <summary>查看高级搜索的实际界面</summary>
 
-![选择检索字段、匹配方式与作者条件](docs/screens/251-advanced.png)
+![选择检索字段、匹配方式与作者条件](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-advanced.png)
 
 </details>
 
@@ -95,7 +95,7 @@
 
 打开 PDF，右栏默认是 **阅读笔记**。想看摘要、附件或当初为什么引用这篇论文，切到 **文献详情**。这里也能收藏当前论文、修改项目归属。再点“阅读笔记”就能接着写，原文仍停在刚才的位置。
 
-![同一篇 PDF 保持打开，右侧切换到文献详情，可直接收藏或改归属](docs/screens/251-details.png)
+![同一篇 PDF 保持打开，右侧切换到文献详情，可直接收藏或改归属](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-details.png)
 
 | 操作 | 保存内容 |
 | --- | --- |
@@ -107,12 +107,12 @@
 
 打开 **阅读笔记 → Markdown**，左边输入文字、列表和公式，右边同步预览。双击已有 Markdown 段即可再编辑，同一篇笔记里的 Word 段落和幻灯片会保留。
 
-![演示库里的 Markdown 编辑和 KaTeX 数学公式预览](docs/screens/251-md.png)
+![演示库里的 Markdown 编辑和 KaTeX 数学公式预览](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-md.png)
 
 <details>
 <summary>查看原文、富文本笔记与单页 PPT 并排阅读</summary>
 
-![示例论文、富文本笔记与独立的演示文稿单页](docs/screens/251-slide.png)
+![示例论文、富文本笔记与独立的演示文稿单页](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-slide.png)
 
 </details>
 
@@ -133,8 +133,8 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 <details>
 <summary>查看来源开关与单项目授权界面</summary>
 
-![分别设置三种助手的入库来源](docs/screens/251-sources.png)
-![按项目授权并控制是否联网及保存上下文](docs/screens/251-access.png)
+![分别设置三种助手的入库来源](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-sources.png)
+![按项目授权并控制是否联网及保存上下文](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-access.png)
 
 </details>
 
@@ -145,7 +145,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 <details>
 <summary>查看导入前的核对界面</summary>
 
-<img src="docs/screens/251-history.png" width="600" alt="按过去的最终回答预览新增题录、已有文献和足迹数量">
+<img src="https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-history.png" width="600" alt="按过去的最终回答预览新增题录、已有文献和足迹数量">
 
 </details>
 
@@ -159,8 +159,8 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 <details>
 <summary>查看入库统计与任务中心</summary>
 
-![示例库首次入库统计](docs/screens/251-calendar.png)
-![入库中心与历史核对](docs/screens/251-center.png)
+![示例库首次入库统计](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-calendar.png)
+![入库中心与历史核对](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-center.png)
 
 </details>
 
@@ -170,7 +170,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 | 设置首页 | 软件与钩子更新 |
 | --- | --- |
-| ![五个可直接进入的设置面板](docs/screens/251-settings.png) | ![自动检查、自动安装、钩子跟随三个开关的初始状态](docs/screens/251-updates.png) |
+| ![五个可直接进入的设置面板](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-settings.png) | ![自动检查、自动安装、钩子跟随三个开关的初始状态](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-updates.png) |
 
 2.5.1 默认检查 GitHub 正式版，自动检查间隔至少 24 小时。**自动安装和钩子跟随更新默认都关闭**，可以分别开启。自动安装会等到下载完成、任务结束并从左栏点击“退出应用”后才执行。检查更新由桌面程序处理，不占用每轮对话提示。[更新和回退](docs/upgrade.md)
 
@@ -180,7 +180,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 | 浅色 · 海蓝 | 深色 · 青竹 |
 | :---: | :---: |
-| ![浅色界面与海蓝强调色](docs/screens/251-home.png) | ![深色界面与青竹强调色](docs/screens/251-dark.png) |
+| ![浅色界面与海蓝强调色](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-home.png) | ![深色界面与青竹强调色](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-dark.png) |
 
 - **配色**　选择浅色、深色或跟随系统。可用 8 款预设色，也能用取色器或输入十六进制色值，例如 #7350B1。按钮、选中项和应用内图标底色随之变化。
 - **字号与间距**　界面字号可在 12–19 px 之间调整。文献列表想多看几行可选“紧凑”，长时间阅读可试“宽松”。
@@ -189,7 +189,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 <details>
 <summary>查看外观与主题色设置</summary>
 
-<img src="docs/screens/251-theme.png" width="440" alt="主题色、字号、间距、插图对比色与 PDF 清晰度的设置面板">
+<img src="https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-theme.png" width="440" alt="主题色、字号、间距、插图对比色与 PDF 清晰度的设置面板">
 
 </details>
 
@@ -206,7 +206,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 本次只提供 Windows x64 安装包。macOS 用户可参考[源码构建说明](docs/macos.md)，本版尚未在 Mac 上实机核验。
 
-![在示例文献中查找 review，左侧查看逐条命中，右侧定位原文](docs/screens/251-hits.png)
+![在示例文献中查找 review，左侧查看逐条命中，右侧定位原文](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-hits.png)
 
 ## 我们的来时路
 
