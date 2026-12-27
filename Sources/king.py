@@ -349,13 +349,13 @@ class Handler(BaseHTTPRequestHandler):
     else:v=api(a,x)
    self.send(enc({'v':v}).encode())
   except Exception as e:self.send(enc({'error':str(e) or '请求失败'}).encode())
-def launch(url):
+def launch(url, *, primary=True):
  import ctypes
  ctypes.windll.kernel32.SetDllDirectoryW(None)
  edge=Path(os.environ.get('ProgramFiles(x86)',''))/'Microsoft/Edge/Application/msedge.exe'
  if edge.exists():
-  child=subprocess.Popen([str(edge),'--app='+url,'--user-data-dir='+str(ROOT/'WindowProfile'),'--no-first-run'])
-  appearance243.watch(child.pid)
+  subprocess.Popen([str(edge),'--app='+url,'--user-data-dir='+str(ROOT/'WindowProfile'),'--no-first-run'])
+  if primary:appearance243.watch()
  else:webbrowser.open(url)
 if __name__=='__main__' and Path(sys.executable).stem.lower()=='kingtools':
  import bundle
@@ -373,6 +373,10 @@ elif __name__=='__main__':
    (ROOT/'diagnostics.txt').write_text('OCR, COM, PDF, HTTP, BibTeX OK; '+str(len(api('schema',{})['types']))+' types')
    sys.exit()
   if update251.active(ROOT):sys.exit()
+  if '--test' not in sys.argv:
+   import taskbar
+   try:taskbar.set_process_id()
+   except Exception:pass  # A shell integration failure must not prevent startup.
   init();server=ThreadingHTTPServer(('127.0.0.1',0),Handler);origin='http://127.0.0.1:'+str(server.server_port)
   url=origin+'/'+KEY+'/'
   if '--test' in sys.argv:(ROOT/'Database'/'test.url').write_text(url)
@@ -382,7 +386,7 @@ elif __name__=='__main__':
    state=ROOT/'Database'/'window.url'
    if win32api.GetLastError()==183:
     url=state.read_text()
-    if re.fullmatch(r'http://127\.0\.0\.1:\d+/[\w-]+/',url):launch(url)
+    if re.fullmatch(r'http://127\.0\.0\.1:\d+/[\w-]+/',url):launch(url,primary=False)
     sys.exit()
    update251.background(ROOT)
    state.write_text(url);launch(url)

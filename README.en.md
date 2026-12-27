@@ -6,15 +6,17 @@
 
 **Keep the papers an assistant cited, the question you asked and the reasons each paper mattered.**
 
-[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
+[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [2.5.2 upgrade notes in Chinese](docs/2.5.2.md) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
 
 </div>
+
+> **Windows 2.5.2** fixes a duplicate taskbar icon that appeared when you launched LiteratureKing from a pinned shortcut. The app leaves existing pins alone. If you still see two icons, unpin the old shortcut and pin the updated desktop shortcut or the running LiteratureKing window.
 
 ## From a question back to the paper
 
 Find an earlier answer in your citation history, open a paper it referenced and search within its Discussion or Methods section. Review the surrounding text, jump to the page and save a note next to the evidence.
 
-| What you can do in 2.5.1 | How it works |
+| What you can do in 2.5.2 | How it works |
 | --- | --- |
 | Trace citations | Connect Codex, local ChatGPT Work sessions with command hooks, and DeepSeek Harness with its companion. One final answer creates one history entry. Local reading and searches do not add entries. |
 | Find a passage | Search original and translated titles, abstracts, individual sections, notes and indexed attachments. Review matches in context and jump to the PDF page. |
@@ -23,7 +25,7 @@ Find an earlier answer in your citation history, open a paper it referenced and 
 | Extend the library | [Plugin API v1](docs/plugins.md) offers revocable, read-only access to counts, titles and metadata in one approved project. |
 | Export and sync | Export references in nine styles and ten file formats. Check differences before manually syncing with a private WebDAV server. |
 
-Basic search and reading work offline. Citation capture depends on the client and the available identifiers. Shared hosts may need a source setting. Check your receipts. [What was tested](docs/verification-2.5.1.md)
+Basic search and reading work offline. Citation capture depends on the client and the available identifiers. Shared hosts may need a source setting. Check your receipts. [What was tested in 2.5.1](docs/verification-2.5.1.md)
 
 ![Three example citation batches with the originating client and the reason a paper was cited](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-trail.png)
 
@@ -49,6 +51,8 @@ The PDF reader opens with notes on the right. Switch to **文献详情** to chec
 ### Settings and updates
 
 **设置** brings appearance, assistant access, updates, plugins and WebDAV together. Windows checks for stable GitHub releases at most once per day by default. Automatic installation and updating hooks are separate opt-ins. To apply an automatic update, allow downloads and pending work to finish, then use **退出应用**. Checks run locally without adding a prompt to each conversation.
+
+To upgrade manually from 2.5.1, open **设置 → 软件与钩子更新** and choose **立即检查** (check now), **下载新版** (download), then **安装并重启** (install and restart). For earlier versions, use option **2** in `Install.cmd` to [migrate to a separate folder](docs/upgrade.md).
 
 | Settings | Software and hooks |
 | --- | --- |
@@ -86,7 +90,7 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## macOS
 
-This release provides macOS source and build instructions. Only the Windows package was built and tested here.
+The 2.5.2 package is for Windows x64. The repository also includes macOS source and build instructions.
 
 See the [Mac guide](docs/macos.md) for the native app, building, and transferring data.
 
@@ -116,6 +120,8 @@ LiteratureKing started with a question. Months after saving a paper, could we st
 Python 3.12 dependency locks for source builds · [Windows x64](Sources/requirements.lock) · [macOS](macos/requirements.lock)
 
 ## License and acknowledgments
+
+Thanks to the reporter of [#8](https://github.com/BioPeach/LiteratureKing/issues/8) for flagging the duplicate Windows taskbar icons and providing technical details.
 
 Thanks to [YenningC](https://github.com/YenningC) for project controls, verified migration and the native macOS implementation, and to [zdWang04](https://github.com/zdWang04) for suggesting Markdown, WebDAV and the [plugin system](https://github.com/BioPeach/LiteratureKing/issues/7).
 

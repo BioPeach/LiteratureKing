@@ -62,7 +62,7 @@ def install():
    print('正在备份和验证旧库，请勿修改文件。')
    snapshot=version_backup.import_install(old,stage)
   if (root/'examples').is_dir():shutil.copytree(root/'examples',stage/'examples')
-  for doc in ['upgrade.md','2.5.0.md','2.5.1.md','history-import.md','projects-and-undo.md','plugins.md','LICENSE']:
+  for doc in ['upgrade.md','2.5.0.md','2.5.1.md','2.5.2.md','history-import.md','projects-and-undo.md','plugins.md','LICENSE']:
    if (root/doc).is_file():shutil.copy2(root/doc,stage/doc)
   subprocess.run([str(stage/'KingTools.exe'),'--finish-upgrade' if old else '--seed'],check=True)
   if dest.exists():raise FileExistsError(dest)
@@ -70,11 +70,12 @@ def install():
  print('安装完成。打开 '+str(dest/'我是文献大王.exe'))
  if old:print('升级前完整快照：',dest/'Backups'/snapshot,'。旧安装保留在',old)
  if '--no-shortcut' not in sys.argv:
-  import win32com.client
-  sh=win32com.client.Dispatch('WScript.Shell')
-  shortcut=Path(sh.SpecialFolders('Desktop'))/('我是文献大王'+(' '+version_backup.VERSION if old else '')+'.lnk')
-  if not shortcut.exists():
-   l=sh.CreateShortcut(str(shortcut));l.TargetPath=str(dest/'我是文献大王.exe');l.WorkingDirectory=str(dest);l.Save()
+  import taskbar
+  try:
+   path=taskbar.desktop()/(taskbar.NAME+(' '+version_backup.VERSION if old else '')+'.lnk')
+   taskbar.shortcut(path,dest/'我是文献大王.exe',create=True)
+  except Exception:
+   print('无法设置桌面快捷方式。请从安装目录打开软件，再将运行中的窗口固定到任务栏。')
 def configure():
  import private_mcp
  access=root/'Database/mcp-access.json'

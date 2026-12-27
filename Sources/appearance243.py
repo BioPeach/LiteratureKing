@@ -59,15 +59,33 @@ def icons(color):
         offset+=len(data);parts.append(data)
     return header+b''.join(parts)
 
-def watch(pid):
-    # Edge owns the visible window. Only set icons for our own app-mode process.
+def watch(_legacy_pid=None):
+    # The server outlives closed windows. Edge can reuse its browser process
+    # on a later launch, even when the short-lived launcher has already exited.
     def monitor():
-        import win32gui as gui,win32process as proc,ctypes
+        import pythoncom
+        pythoncom.CoInitialize()
+        try:
+            track()
+        finally:
+            pythoncom.CoUninitialize()
+    def track():
+        import win32gui as gui,win32process as proc,ctypes,taskbar
         u=ctypes.windll.user32
+        exe=ROOT/(taskbar.NAME+'.exe')
+        profile=ROOT/'WindowProfile'
+        try:taskbar.repair_desktop(exe)
+        except Exception:pass
         handles={}
         def refresh(hwnd,unused):
-            if not gui.IsWindowVisible(hwnd) or proc.GetWindowThreadProcessId(hwnd)[1]!=pid:return
-            if '我是文献大王' not in gui.GetWindowText(hwnd):return
+            if not gui.IsWindowVisible(hwnd) or gui.GetClassName(hwnd)!='Chrome_WidgetWin_1':return
+            if taskbar.NAME not in gui.GetWindowText(hwnd):return
+            owner=proc.GetWindowThreadProcessId(hwnd)[1]
+            if not taskbar.app_process(owner,profile):return
+            # Edge can replace the ID after title/icon initialization. Check
+            # independently from the theme cache and retry on the next pass.
+            try:taskbar.identify_window(hwnd,exe)
+            except Exception:pass
             dpi=u.GetDpiForWindow(hwnd) or 96
             color=values()['color']
             if handles.get(hwnd,())[:2]==(dpi,color):return
@@ -83,11 +101,17 @@ def watch(pid):
                 fresh.append(h)
             handles[hwnd]=(dpi,color,*fresh)
             for old in prev:gui.DestroyIcon(old)
-        for tick in range(120000):
+        def visit(hwnd,unused):
+            try:refresh(hwnd,unused)
+            except Exception:pass  # A window or process may disappear during enumeration.
+        tick=0
+        while True:
             try:
-                gui.EnumWindows(refresh,None)
-                if handles and not any(gui.IsWindow(h) for h in handles):break
+                gui.EnumWindows(visit,None)
+                for hwnd in list(handles):
+                    if not gui.IsWindow(hwnd):
+                        for icon in handles.pop(hwnd)[2:]:gui.DestroyIcon(icon)
             except Exception:pass
-            if tick>70 and not handles:break
             time.sleep(.25 if tick<12 else 1.25)
+            tick+=1
     if os.name=='nt':threading.Thread(target=monitor,daemon=True).start()

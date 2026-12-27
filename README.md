@@ -6,15 +6,17 @@
 
 **把助手引用的论文收进本地文献库，保留当时的问题和引用理由。**
 
-[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.1 安装与新功能](docs/2.5.1.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
+[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.2 升级说明](docs/2.5.2.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
 
 </div>
+
+> **Windows 2.5.2** 修复了从任务栏启动后多出一个图标的问题。升级后如果仍有两个图标，请取消固定旧图标，再将新版桌面快捷方式固定到任务栏。[查看升级和重新固定步骤](docs/2.5.2.md)
 
 ## 从一次提问找回原文
 
 写综述时，有时只记得当初问过什么。打开**检索足迹**，找到那次回答，就能看到引用了哪些论文、各自用来说明什么。点击题名回到文献详情，打开 PDF 后还可以在“讨论”或“方法”里查找关键词，回到原文核对。
 
-| 核心功能 | 在 2.5.1 里可以做什么 |
+| 核心功能 | 在 2.5.2 里可以做什么 |
 | --- | --- |
 | [自动入库与检索足迹](#记录为什么引用) | 按需接入 Codex、ChatGPT Work 本地会话和 DeepSeek Harness。收录最终回答实际引用的论文，尝试补齐可获取的 PDF。一次回答记一条足迹，本地查阅不计 |
 | [全文与章节检索](#从关键词回到具体段落) | 搜中英文题名、摘要、正文、笔记、附件和 PPT。限定章节，查看命中次数与上下文，点击正文命中跳转到所在页 |
@@ -24,7 +26,7 @@
 | 引用与导出 | 单篇或批量导出，提供 9 种引文样式、10 种文件格式，含 GB/T 7714、AMA、NLM、NBIB 和 RIS |
 | [备份与多设备同步](#统计与备份) | 在本机做完整快照，也可连接自己的 WebDAV 目录，检查差异后手动同步 |
 
-> 基础阅读和检索可离线使用。助手接入、模型 API、插件和同步均可选。自动入库需要客户端提供相应工具或事件，建议核对入库回执。[查看核验范围与限制](docs/verification-2.5.1.md)
+> 基础阅读和检索可离线使用。助手接入、模型 API、插件和同步均可选。自动入库需要客户端提供相应工具或事件，建议核对入库回执。[查看 2.5.1 核验范围与限制](docs/verification-2.5.1.md)
 
 ![演示库中三次回答的检索足迹，展开可查看原问题、软件来源、引用论文和理由](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-trail.png)
 
@@ -172,7 +174,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 | --- | --- |
 | ![五个可直接进入的设置面板](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-settings.png) | ![自动检查、自动安装、钩子跟随三个开关的初始状态](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-updates.png) |
 
-2.5.1 默认检查 GitHub 正式版，自动检查间隔至少 24 小时。**自动安装和钩子跟随更新默认都关闭**，可以分别开启。自动安装会等到下载完成、任务结束并从左栏点击“退出应用”后才执行。检查更新由桌面程序处理，不占用每轮对话提示。[更新和回退](docs/upgrade.md)
+从 2.5.1 起，Windows 版默认检查 GitHub 正式版，自动检查间隔至少 24 小时。**自动安装和钩子跟随更新默认都关闭**，可以分别开启。自动安装会等到下载完成、任务结束并从左栏点击“退出应用”后才执行。检查更新由桌面程序处理，不占用每轮对话提示。[更新和回退](docs/upgrade.md)
 
 ## 自定义主题色与阅读布局
 
@@ -195,7 +197,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 
 ## 安装与试用
 
-[助手设置](docs/codex.md) · [插件开发示例](docs/plugins.md) · [升级和迁移](docs/upgrade.md)
+[2.5.1 快速上手](docs/2.5.1.md) · [助手设置](docs/codex.md) · [插件开发示例](docs/plugins.md) · [升级和迁移](docs/upgrade.md)
 
 1. 在 **[Releases](https://github.com/BioPeach/LiteratureKing/releases)** 的 **Assets** 下载文件名含 `Windows-x64.zip` 的安装包。GitHub 自动生成的 *Source code* 只适合看代码。
 2. 完整解压，双击 `Install.cmd`，选择 1 新建或 2 升级。按回车接受默认目录，或输入一个尚不存在的本地 NTFS 目录，例如 `D:\Papers\King`。
@@ -251,6 +253,8 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 本仓库提供 Windows 分享版的源码、安装入口、测试与公开示例。模型和运行环境随 Release 分发。请在独立副本中开发，避免将实际文献库放进 Git 工作区。反馈问题时请使用示例库复现，并删去私人路径、原始提问与密钥。
 
 ## 许可与致谢
+
+感谢在 [#8](https://github.com/BioPeach/LiteratureKing/issues/8) 中反馈 Windows 任务栏图标重复问题并提供技术说明的用户。
 
 感谢 [@YenningC](https://github.com/YenningC) 提交代码，带来了[单项目授权与可选自动归档](https://github.com/BioPeach/LiteratureKing/pull/2)、[升级前完整备份与迁移校验](https://github.com/BioPeach/LiteratureKing/pull/3)以及 [macOS 原生窗口、Vision OCR 和构建脚本](https://github.com/BioPeach/LiteratureKing/pull/4)。感谢 [@zdWang04](https://github.com/zdWang04) 提出 [Markdown 与公式](https://github.com/BioPeach/LiteratureKing/issues/5)和 [WebDAV 同步](https://github.com/BioPeach/LiteratureKing/issues/6)需求。
 
