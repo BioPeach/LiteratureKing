@@ -113,7 +113,7 @@ def file_path(raw, pdf=False):
     if not isinstance(raw,str) or not raw or raw.replace("\\","/").startswith("//"):
         raise ValueError("请提供本机文件的绝对路径")
     path = Path(raw)
-    if not path.is_absolute() or (pdf and path.suffix.lower()!=".pdf"):
+    if not path.is_absolute() or (pdf and path.suffix.lower() not in (".pdf",".html",".htm",".xml",".nxml")):
         raise ValueError("请核对本地文件类型和位置")
     return raw
 
@@ -328,29 +328,12 @@ def complete_files(work,fetch_pdf,authorize):
                 m=dict(title=r["title"],doi=r["doi"])
                 m.update({k:str(v) for k,v in json.loads(r["extra"]).items() if k in IDENTIFIERS and v and k!="doi"})
                 try:
-                    if local:
-                        p=Path(local)
-                        if not p.is_file() or p.stat().st_size>100*1024**2:
-                            raise ValueError("本地 PDF 不存在或超过 100 MiB")
-                        data=p.read_bytes()
-                    elif any(m.get(k) for k in IDENTIFIERS):
-                        import bridge
-                        if m["title"] in [m.get(k) for k in IDENTIFIERS]:m["title"]=""
-                        data=bridge.resolve(m)
-                    else:
-                        data=None
-                    if not data:
-                        raise ValueError("未取得可核对的 PDF")
-                    import pymupdf
-                    with pymupdf.open(stream=data,filetype="pdf") as doc:
-                        first=doc[0].get_text()
-                    title=key(m.get("title",""))
-                    if not ((r["doi"] and r["doi"] in upgrade.candidates(first)) or
-                            (len(title)>=8 and title in key(first))):
-                        raise ValueError("PDF 身份待核验")
+                    import fulltext253
+                    obj=fulltext253.Search(m).run(local=local,online=fetch_pdf)
                     authorize()
-                    L.put(m,n,data,target=pid,keep_projects=True)
-                    downloaded.add(pid)
+                    result,why=fulltext253.save(obj,n,target=pid)
+                    if result['pdf']:downloaded.add(pid)
+                    else:warnings.append(dict(id=pid,warning=why))
                 except Exception:
                     warnings.append(dict(id=pid,warning="原文未获取或未通过核验，保留题录"))
         for path,reason,version in item["attachments"]:

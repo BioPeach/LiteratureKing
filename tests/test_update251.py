@@ -43,6 +43,8 @@ class Updates(unittest.TestCase):
         with self.assertRaises(ValueError):u.release(self.meta)
 
     def test_check_only_auto_and_corrupt_download(self):
+        self.assertEqual(u.prefs(self.home),dict(check=True,autoInstall=True,autoHook=False))
+        u.api(self.home,dict(op='save',check=True,autoInstall=False,autoHook=False))
         def remote(url,limit,sink=None):
             if url==u.LATEST:return json.dumps(self.meta).encode()
             if url==self.base+'SHA256SUMS.txt':return self.sums

@@ -82,11 +82,12 @@ def pdfmeta(data,expected='',title=''):
  with fitz.open(stream=data,filetype='pdf') as doc:
   if not doc.page_count or doc.needs_pass:raise ValueError('无法读取加密或空 PDF')
   m=doc.metadata or {};t=doc[0].get_text()
-  import upgrade
+  import upgrade,fulltext253
   doi=upgrade.choose(doc,expected,title)
+  detected=fulltext253.classify(t,str(m.get('subject','')))
   fields=documents250.pdf_fields(doc)
   if m.get('keywords'):fields['keywords']=m['keywords']
-  return dict(**fields,title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
+  return dict(**fields,_detected253=detected,title=(m.get('title') or '').strip(),authors=m.get('author') or '',tags=m.get('keywords') or '',doi=doi,pages=len(doc))
 progress={};paused=False
 def save_event(c,i,n,event):
  eid=event['token'];token=eid+':'+str(i)
@@ -110,7 +111,7 @@ def save_event(c,i,n,event):
  c.execute('insert into citation_links(eid,pid,reason,token,at) values(?,?,?,?,?)',(eid,i,reason,token,when))
  return added,1
 
-def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None,connection=None,preview=False,keep_projects=False):
+def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,archive_scope=None,connection=None,preview=False,keep_projects=False,version253=None):
  from phase import auto_tags,similar
  if preview and (connection is None or data):raise ValueError('预览需要独立事务且不接受文件')
  n=project(n);m={k:str(v or '').strip() for k,v in meta.items() if k!='extra'}
@@ -122,6 +123,7 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
     if not m.get(k):m[k]=ref[k]
  if data:
   sha=hashlib.sha256(data).hexdigest();pm=pdfmeta(data,m.get('doi',''),m.get('title',''));pages=pm.pop('pages')
+  detected=pm.pop('_detected253','pdf')
   for k,v in pm.items():
    if not m.get(k):m[k]=v
   if m.get('doi') and pm.get('doi') and norm(m['doi'])!=pm['doi']:raise ValueError('PDF 首面 DOI 与题录不一致')
@@ -153,7 +155,11 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
   if target and (not r or r['id']!=target):raise ValueError('目标条目不存在或原文已归入其他条目')
   if r and r['doi'] and doi and r['doi']!=doi:raise ValueError('DOI 冲突，请核对原文')
   if r and r['trash']:raise ValueError('文献在回收站，请先恢复')
-  if r and sha and r['sha'] and sha!=r['sha']:raise ValueError('同一 DOI 存在不同版本，未覆盖已有 PDF')
+  changing=bool(r and sha and r['sha'] and sha!=r['sha'])
+  if changing:
+   if not version253 or version253.get('sha')!=sha or archive_scope:raise ValueError('同一 DOI 存在不同版本，未覆盖已有 PDF')
+   import fulltext253
+   fulltext253.retire(c,r,version253)
   i=r['id'] if r else c.execute('insert into papers(title,created) values(?,?)',(title,now())).lastrowid
   if r and r['title']==doi and title!=doi:c.execute('update papers set title=? where id=?',(title,i))
   for k in ('authors','journal','year','abstract','tags','doi'):
@@ -163,16 +169,17 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
    c.execute("update papers set zh_title=?,zh_source='随题录提供' where id=? and title=? and zh_title=''",(m['zh_title'],i,title))
   extra=json.loads(r['extra']) if r else {}
   for k,v in (meta.get('extra') or {}).items():
-   if v and not extra.get(k):extra[k]=v
+   if k!='_full253' and v and not extra.get(k):extra[k]=v
   if m['tags'] and not extra.get('自动关键词') and not extra.get('个人标签'):extra['自动关键词']=m['tags']
   c.execute('update papers set extra=? where id=?',(enc(extra),i))
-  if data and (not r or not r['file'] or not (ROOT/r['file']).exists()):
+  if data and (changing or not r or not r['file'] or not (ROOT/r['file']).exists()):
    f='Library/'+sha+'.pdf'
    dest=ROOT/f
    if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest()!=sha:raise ValueError('已有原件校验异常')
    if not dest.exists():
     part=dest.with_suffix('.part');part.write_bytes(data);part.replace(dest)
     undo250.created_file(c,dest,sha)
+    if changing:undo250.local.rollback.callback(dest.unlink,missing_ok=True)
    c.execute("update papers set file=?,sha=?,pages=?,status='待索引' where id=?",(f,sha,pages,i))
    for a in c.execute('select name from memberships where pid=?',(i,)).fetchall():link(c,i,a[0])
   if not (keep_projects and target) and not (event and r and c.execute(
@@ -185,6 +192,9 @@ def put(meta,n,data=None,event=None,target=None,new_only=False,on_save=None,*,ar
   upgrade.tidy(c,i);upgrade.identity(c,i)
   ratings233.flush(c,i)
   added,association=save_event(c,i,n,event) if event else (0,0)
+  if data and not version253:
+   import fulltext253
+   fulltext253.stamp(c,i,dict(sha=sha,kind=detected,source='本地导入',at=now(),reason=''))
   if on_save:on_save(c,i)
   has=bool(c.execute('select file from papers where id=?',(i,)).fetchone()[0])
  return dict(id=i,new=not r,pdf=has,trail=added,linked=association)
@@ -199,6 +209,10 @@ def stats():
    (select count(distinct t.eid) from trail t join search_events e on t.eid=e.eid join papers p on p.id=t.pid where p.trash=0 and t.purpose!='手动收录')""").fetchone()),counts=list(c.execute("select count(*),coalesce(sum(star>0),0),coalesce(sum(file!=''),0) from papers where trash=0").fetchone()),trash=c.execute('select count(*) from papers where trash').fetchone()[0],projects=dict(c.execute('select p.name,coalesce(m.n,0) from projects p left join (select name,count(*) n from memberships where pid not in (select id from papers where trash=1) group by name) m on m.name=p.name')),queued=c.execute("select count(*) from papers where trash=0 and status in ('待索引','待 OCR','待版面解析')").fetchone()[0])
 def search(q='',scope='',field='全部',offset=0,limit=40,sort='题名或摘要优先',advanced=None,ids_only=False):
  order={'年份降序':'year desc,id desc','年份升序':'year asc,id desc','题名排序':'title collate nocase,id desc','最早入库':'id asc'}.get(sort,'id desc')
+ if sort in ('影响因子降序','影响因子升序'):
+  # Sort before pagination, including filtered queries and whole-result selections.
+  score="(select case when json_extract(data,'$.impact')='<0.1' then 0.05 else cast(json_extract(data,'$.impact') as real) end from journal_snapshots where pid=papers.id and json_extract(data,'$.impact') not in ('','N/A'))"
+  order=score+(' desc' if sort=='影响因子降序' else ' asc')+' nulls last,id desc'
  if not 1<=limit<=100:raise ValueError('分页大小异常')
  q=q.strip();conds=['trash=?'];args=[int(scope=='回收站')]
  if scope.startswith('~'):
@@ -215,7 +229,7 @@ def search(q='',scope='',field='全部',offset=0,limit=40,sort='题名或摘要�
  rules=advanced['rules'] if advanced else ([(field,q)] if q else [])
  if advanced and not 1<=len(rules)<=8:raise ValueError('需要 1 到 8 个条件')
  if any(not t.strip() or (advanced and len(t)>256) for k,t in rules):raise ValueError('关键词为空或过长')
- select='select id,title,zh_title,authors,year,journal,doi,star,tags,status,pages'
+ select="select id,title,zh_title,authors,year,journal,doi,star,tags,status,pages,case when file='' then json_extract(extra,'$._full253.reason') end as missing253"
  with db() as c:
   if rules:
    # Evaluate each distinct term once per field, even when advanced scopes overlap.
@@ -351,7 +365,10 @@ def detail(i):
  with db() as c:
   r=dict(c.execute('select * from papers where id=?',(i,)).fetchone())
   ratings233.add_to_rows(c,[r])
+  import fulltext253
+  r['full253']=fulltext253.summary(r)
   r['extra']=json.loads(r['extra'])
+  r['extra'].pop(fulltext253.FIELD,None)
   r['extra'].update({'历史收录原因':a[0] for a in c.execute("select reason from trail where pid=? and purpose='手动收录'",(i,))})
   r['chats']=[list(t) for t in c.execute('select project,name from chats240 where pid=? order by project,name',(i,))]
   r['projects']=[x[0] for x in c.execute('select name from memberships where pid=?',(i,))]
@@ -402,7 +419,7 @@ def page_text(raw,md):
  if t!=raw:
   original={section_name(line) for line in raw.splitlines()}-{None}
   if original and not original.issubset(section_name(line) for line in t.splitlines()):t=raw
- return re.sub(r'(?<=[一-龥])[ \t]+(?=[一-龥])','',t)
+ return re.sub(r'(?<=[一-龥])[ \t]+(?=[一-龥])','',t.translate(str.maketrans({'ﬀ':'ff','ﬁ':'fi','ﬂ':'fl','ﬃ':'ffi','ﬄ':'ffl'})))
 
 def extract_pages(i,path,layout_rows,saved,scans=None):
  import pymupdf as fitz
@@ -413,7 +430,7 @@ def extract_pages(i,path,layout_rows,saved,scans=None):
   for page in doc:
    while paused:time.sleep(.4)
    n=page.number+1
-   raw=page.get_text()
+   raw=page.get_text(flags=fitz.TEXTFLAGS_TEXT & ~fitz.TEXT_PRESERVE_LIGATURES)
    t=page_text(raw,layout_rows[n-1] if layout_rows else '')
    scan=needs_ocr(page,raw)
    progress.update(id=i,page=n,total=len(doc),task='自动 OCR' if scan else '建立索引')

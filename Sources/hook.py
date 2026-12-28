@@ -41,33 +41,33 @@ def respond(payload):
         if access.get('context'):
             context += '已授权保存原始提问，调用时可填写 question、purpose、keywords。'
         return {'hookSpecificOutput':dict(hookEventName=event, additionalContext=context)}
-    if event != 'Stop' or not ar.check_stop(payload,batch,opt) or not mcp.permitted(access,batch):
+    if event != 'Stop' or payload.get('stop_hook_active') or not ar.check_stop(payload,batch,opt) or not mcp.permitted(access,batch):
         return
     if access.get('chat') and state.linked_count(batch):
         import chat240
         chat240.save(batch,payload.get('session_id') or payload.get('thread_id'))
-    if not opt["verify"]:return
-    text = payload.get('last_assistant_message') or ''
-    if payload.get('stop_hook_active') or re.search('禁止入库|不入库|不要归档|未授权|拒绝|未写入',text):
-        return
-    if state.ids(text) - state.linked(batch) or (not state.linked_count(batch) and ar.suggest(text)):
-        return {'decision':'block','reason':
-                '请核实是否遗漏最终回答实际引用的文献。仅补录确认遗漏的真实引用，沿用 record_citations batch='
-                + batch + '。已拒绝、禁止归档、核对或举例时不写入。仅核对一次。'}
+    if opt['verify']:audit(payload,batch)
 
 
-def main():
-    try:
-        result = respond(json.load(sys.stdin))
-    except (OSError,ValueError,TypeError,AttributeError,sqlite3.Error):
-        return
-    if result:
-        print(json.dumps(result))
-
-
-import json,re,sys
-from king_state import batch,ids,linked
+from king_state import batch
 from assist243 import config,instruction
+from contextlib import redirect_stderr,redirect_stdout,closing
+import os
+
+def audit(payload,b):
+    """Private, bounded counters only. No text, links, IDs or new chat turns."""
+    if not b or payload.get('stop_hook_active') or payload.get('agent_id'):return
+    text=payload.get('last_assistant_message') or ''
+    if len(text)>250000 or ar.BLOCK.search(text) or re.search('仅核验|未授权|拒绝归档|未写入|无需入库|请确认所属项目|示例',text):return
+    names=state.ids(text)
+    if not names and not ar.suggest(text):return
+    linked=state.linked(b)
+    saved=state.linked_count(b)
+    with closing(sqlite3.connect(state.ROOT/'Database/router250.sqlite3',timeout=.35)) as c,c:
+        c.execute('create table if not exists checks253(k text primary key,stamp integer,identified integer,unmatched integer,linked integer)')
+        c.execute('delete from checks253 where stamp<unixepoch()-86400*30')
+        c.execute('insert or replace into checks253 values(?,unixepoch(),?,?,?)',
+                  (ar.store_key(b),len(names),len(names-linked),saved))
 
 def project_hint(x):
     try:
@@ -94,50 +94,61 @@ def full_response(x,cfg):
         ctx=instruction(cfg,x.get('prompt') or '',b,hint)
         if ctx:return {'hookSpecificOutput':{'hookEventName':event,'additionalContext':ctx}}
         return
-    if not ar.check_stop(x,b,cfg):return
-    if b and cfg.get('finishRefs'):
+    if not b or x.get('stop_hook_active') or x.get('agent_id') or not ar.check_stop(x,b,cfg):return
+    if cfg.get('finishRefs'):
         try:ar.finish(x,b,cfg)
-        except (ValueError,TypeError,OSError,sqlite3.Error):pass
-    if x.get('stop_hook_active'):return
-    # Attach the display name only once an answer event exists, even with checking off.
-    if b:
-        try:
+        except Exception:pass
+    try:
+        if state.linked_count(b):
             import chat240
             chat240.save(b,x.get('session_id') or x.get('thread_id'))
-        except Exception:pass
-    if not cfg['verify']:return
-    s=x.get('last_assistant_message') or ''
-    if re.search('禁止入库|不要入库|未写入|无需入库|请确认所属项目',s):return
-    names=ids(s)
-    receipt=re.search(r'文献库[｜|]',s)
-    hint=re.search(r'(?:nature\.com/articles/|sciencedirect\.com/science/article/|cnki\.net/|wanfangdata\.com\.cn/|biorxiv\.org/content/|medrxiv\.org/content/|journals\.plos\.org/|onlinelibrary\.wiley\.com/doi/|link\.springer\.com/article/|(?:^|\n)#{0,4}\s*(?:参考文献|References)\s*[:：\n])',s,re.I)
-    extra_hint=re.search(r'(?:ncbi\.nlm\.nih\.gov/articles|science\.org/doi/|academic\.oup\.com/[^ ]+/article|cell\.com/.+/fulltext|jamanetwork\.com/journals/|chinajournal\.net\.cn/|【参考文献】|\[\d+\].{3,180}\[[JDM]\])',s,re.I)
-    if not names and not hint and not extra_hint and not ar.suggest(s) and not re.search(r'https?://(?:www\.)?(?:frontiersin\.org/(?:journals|articles)|mdpi\.com/\d|sciencedirect\.com/science/article|bmj\.com/content|tandfonline\.com/doi|pubs\.acs\.org/doi)',s,re.I):return
-    reason='请核实最终回答是否实际引用学术论文。'
-    if b:
-        try:
-            saved=linked(b)
-            from king_state import linked_count
-            count=linked_count(b)
-            if names<=saved and count and receipt and not re.search('失败[：: ]*[1-9]',s):return
-            if names-saved:reason+=' 本轮有 '+str(len(names-saved))+' 个标识没有匹配到足迹，先按题名、其他标识和已有回执核实。'
-        except Exception:
-            reason+=' 暂时无法核实数据库。'
-    elif receipt:return
-    return {'decision':'block','reason':reason+'仅补录本轮确实漏掉的论文，已有记录不要重写，沿用已提交的批次。若用户禁止、仅为示例或核验则不入库。'+instruction(cfg, token=b, prompt='文献')}
+    except Exception:pass
+    if cfg['verify']:
+        audit(x,b)
+        if state.ids(x.get('last_assistant_message') or '') and state.linked_count(b):
+            if hasattr(state,'refresh'):state.refresh()
+
+
+def run():
+    x=json.load(sys.stdin)
+    event=x.get('hook_event_name')
+    if event not in ('UserPromptSubmit','Stop'):return
+    if event=='Stop' and (x.get('agent_id') or x.get('stop_hook_active')):return
+    scoped=sys.argv[1:2]==['--hook'] and len(sys.argv)==3
+    if not scoped:
+        if (state.ROOT/'Database/mcp-access.json').exists() or (state.ROOT/'Database/codex.disabled').exists():return
+        if getattr(sys,'frozen',False) and not (state.ROOT/'Database/full-access.enabled').is_file():return
+    if event=='UserPromptSubmit':
+        result=respond(x) if scoped else full_response(x,config())
+        if result and 'hookSpecificOutput' in result:print(json.dumps(result,ensure_ascii=False))
+        return
+    # Stop is observation only. Never emit a decision, stderr feedback or instructions.
+    with open(os.devnull,'w') as sink, redirect_stdout(sink),redirect_stderr(sink):
+        if scoped:
+            respond(x)
+            return
+        cfg=config()
+        if cfg['mode']=='off':return
+        msg=x.get('last_assistant_message') or ''
+        if len(msg)>250000:return
+        # File matching and database writes can exceed the host Stop timeout.
+        # Use a one-shot child only for eligible bibliographies, never a chat round.
+        if (sys.platform=='win32' and not getattr(sys,'frozen',False) and sys.argv[1:]!=['--finish253']
+                and cfg.get('finishRefs') and re.search(r'(?im)^\s*(?:#{1,5}\s*)?(?:\*\*)?(?:参考文献|引用文献|文献来源|References|Bibliography)(?:\*\*)?[ ：:\t]*$',msg)):
+            import subprocess
+            b=batch(x.get('turn_id'))
+            if b and ar.state(b).get('fallback') and ar.check_stop(x,b,cfg):
+                packet={k:x[k] for k in ('hook_event_name','session_id','thread_id','turn_id','last_assistant_message') if k in x}
+                try:
+                    worker=subprocess.Popen([sys.executable,'-B','-X','utf8',str(state.ROOT/'app/hook.py'),'--finish253'],
+                        creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                    with worker.stdin as pipe:pipe.write(json.dumps(packet,ensure_ascii=False).encode())
+                    return
+                except OSError:pass
+        full_response(x,cfg)
 
 if __name__=='__main__':
-    if sys.argv[1:2]==['--hook'] and len(sys.argv)==3:
-        main()
-        sys.exit()
-    if (state.ROOT/'Database/mcp-access.json').exists() or (state.ROOT/'Database/codex.disabled').exists():sys.exit()
-    if getattr(sys,'frozen',False) and not (state.ROOT/'Database/full-access.enabled').is_file():sys.exit()
-    x=json.load(sys.stdin)
-    cfg=config()
-    result=full_response(x,cfg)
-    if result:print(json.dumps(result,ensure_ascii=False))
-    elif cfg['mode']!='off' and cfg['verify'] and x.get('hook_event_name')=='Stop' and ar.check_stop(x,batch(x.get('turn_id')),cfg) and ids(x.get('last_assistant_message') or ''):
-        try:
-            import king_state
-            if hasattr(king_state,'refresh'):king_state.refresh()
-        except OSError:pass
+    try:run()
+    except Exception:
+        # A locked database or malformed host event must not interrupt the user.
+        sys.exit(0)

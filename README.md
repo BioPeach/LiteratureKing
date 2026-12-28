@@ -6,17 +6,17 @@
 
 **把助手引用的论文收进本地文献库，保留当时的问题和引用理由。**
 
-[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.2 升级说明](docs/2.5.2.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
+[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.3 升级说明](docs/2.5.3.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
 
 </div>
 
-> **Windows 2.5.2** 修复了从任务栏启动后多出一个图标的问题。升级后如果仍有两个图标，请取消固定旧图标，再将新版桌面快捷方式固定到任务栏。[查看升级和重新固定步骤](docs/2.5.2.md)
+> **Windows 2.5.3 · 相比 2.5.2**　修复部分期刊分区与 IF 不显示、钩子反馈打断回答的问题。新增影响因子排序，找不到 PDF 时可归档网页全文。[查看更新说明](docs/2.5.3.md)
 
 ## 从一次提问找回原文
 
 写综述时，有时只记得当初问过什么。打开**检索足迹**，找到那次回答，就能看到引用了哪些论文、各自用来说明什么。点击题名回到文献详情，打开 PDF 后还可以在“讨论”或“方法”里查找关键词，回到原文核对。
 
-| 核心功能 | 在 2.5.2 里可以做什么 |
+| 核心功能 | 在 2.5.3 里可以做什么 |
 | --- | --- |
 | [自动入库与检索足迹](#记录为什么引用) | 按需接入 Codex、ChatGPT Work 本地会话和 DeepSeek Harness。收录最终回答实际引用的论文，尝试补齐可获取的 PDF。一次回答记一条足迹，本地查阅不计 |
 | [全文与章节检索](#从关键词回到具体段落) | 搜中英文题名、摘要、正文、笔记、附件和 PPT。限定章节，查看命中次数与上下文，点击正文命中跳转到所在页 |
@@ -154,7 +154,9 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 ## 统计与备份
 
 - 日历、周月年折线与柱状图按**首次入库的在库文献**计数。添加笔记、附件或多项目关联不重复加篇数。
-- 期刊分区和 IF 按入库日期匹配本地年度表，分享包未附评分数据库。导入列名见手册的期刊评分章节。
+- **按影响因子排序**。在文献列表或搜索结果里选择「影响因子降序」或「影响因子升序」。跨页排序，缺失值排在最后。点击详情中的评分可看各学科分区和数据年份。
+- **设置 → 期刊分区与影响因子**。缺少年度表时默认联网下载 SciencePub 整理的 JCR 2026 预设，保留已有评分。每月核对一次 Clarivate 公告，也能立即检查、导入 CSV 或 Excel，或用授权的 Journals API 更新。详情见 [数据来源与设置](docs/2.5.3.md)。
+- **补原文**。优先复用本轮可核实的本地文件。缺 PDF 时可用开放 XML 或 HTML，带 PMCID 的条目支持打开 PMC 并粘贴完整正文。重排版支持检索，图表、公式和分页请对照出版版。
 - **设置 → WebDAV 同步** 支持自定义地址和账号。先检查差异，再选择上传或拉取。有共同快照、文件集相同且两端修改了不同的已有文献时，可尝试合并。服务端能读取上传内容，请使用可信的私人目录。
 - 安装器选 2 可[并排升级及回退](docs/upgrade.md)，保留旧库并自动制作完整快照。每日数据库备份不含全部原件。迁移前用“备份与校验 → 完整快照”，另存到安全磁盘。恢复生成独立副本，先核验再切换。
 
@@ -174,7 +176,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 | --- | --- |
 | ![五个可直接进入的设置面板](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-settings.png) | ![自动检查、自动安装、钩子跟随三个开关的初始状态](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-updates.png) |
 
-从 2.5.1 起，Windows 版默认检查 GitHub 正式版，自动检查间隔至少 24 小时。**自动安装和钩子跟随更新默认都关闭**，可以分别开启。自动安装会等到下载完成、任务结束并从左栏点击“退出应用”后才执行。检查更新由桌面程序处理，不占用每轮对话提示。[更新和回退](docs/upgrade.md)
+新安装的 Windows 版默认每天检查一次 GitHub 正式版，自动下载并校验更新。任务完成后，点击左侧「退出应用」，程序会先备份再安装。可在「设置 → 软件与钩子更新」关闭。**钩子跟随更新默认关闭**，已有的更新偏好会保留。[更新和回退](docs/upgrade.md)
 
 ## 自定义主题色与阅读布局
 
@@ -222,6 +224,8 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 | 12 月 23 日 | [2.4.3](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.4.3) | 可选单项目或全库授权。加入跨页预览、Markdown 公式、引用导出、WebDAV 同步和升级前校验。 |
 | 12 月 24 日 | [2.5.0](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.5.0) | 区分 Codex、ChatGPT Work 本地会话和 DeepSeek Harness。新增智能检索与插件接口，随后补上历史足迹导入、项目调整和一步撤销。 |
 | 12 月 24 日 | [2.5.1](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.5.1) | 跨页多选、整组移动和收藏。阅读器可切换笔记与详情，设置集中管理，软件与钩子可分别选择更新方式。 |
+| 12 月 27 日 | [2.5.2](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.5.2) | 统一 Windows 启动程序、阅读窗口和快捷方式的任务栏标识，修复重复图标。感谢 [#8](https://github.com/BioPeach/LiteratureKing/issues/8) 的反馈。 |
+| 12 月 28 日 | [2.5.3](docs/2.5.3.md) | 修复空期刊表、旧题录评分缺失和结束钩子打断对话。加入 JCR 预设、月度检查、年度表导入和跨页 IF 排序。原文归档支持本地复用、PMC 网页重排、机构入口、版本升级与缺失原因。新安装默认开启软件自动更新。 |
 
 <details>
 <summary>展开 12 月 21 日的本地迭代记录，逐版查看</summary>

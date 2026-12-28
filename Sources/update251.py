@@ -24,7 +24,7 @@ REPO='BioPeach/LiteratureKing'
 LATEST=f'https://api.github.com/repos/{REPO}/releases/latest'
 HOSTS={'api.github.com','github.com','release-assets.githubusercontent.com','objects.githubusercontent.com'}
 EXE='我是文献大王.exe'
-DEFAULT=dict(check=True,autoInstall=False,autoHook=False)
+DEFAULT=dict(check=True,autoInstall=True,autoHook=False)
 MAX=1024**3
 LOCK=threading.RLock()
 busy=False

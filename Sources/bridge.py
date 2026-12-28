@@ -1,22 +1,40 @@
 from library import *
 import archive250 as ar
 from urllib.parse import quote,urlparse
+import fulltext253 as ft
 def fetch(url,pdf=False):
+ try:return _fetch(url,pdf)
+ except Exception as exc:
+  ft.diagnose(exc)
+  raise
+def _fetch(url,pdf=False):
  import httpx
  allowed=('www.nature.com','www.science.org','academic.oup.com','www.cell.com','www.sciencedirect.com','www.annualreviews.org','onlinelibrary.wiley.com','link.springer.com','journals.plos.org','www.mdpi.com','www.frontiersin.org','bioinformatics.oxfordjournals.org','europepmc.org','biorxiv.org','medrxiv.org','www.biorxiv.org','www.medrxiv.org','api.openalex.org','pmc-oa-opendata.s3.amazonaws.com','api.crossref.org','www.ebi.ac.uk','arxiv.org','pmc.ncbi.nlm.nih.gov','europepmc.org','www.ebi.ac.uk','www.ncbi.nlm.nih.gov')
  for _ in range(4):
-  if urlparse(url).scheme!='https' or urlparse(url).hostname not in allowed:return
+  parsed=urlparse(url)
+  if parsed.hostname=='pmc.ncbi.nlm.nih.gov' and not parsed.path.startswith('/api/oai/'):return
+  if parsed.hostname=='www.ncbi.nlm.nih.gov' and parsed.path.lower().startswith('/pmc/'):return
+  if urlparse(url).scheme!='https' or urlparse(url).hostname not in (*allowed,*ft.HOSTS) or urlparse(url).username is not None or urlparse(url).port not in (None,443):return
+  ctx=ft.TURN.get()
+  if ctx and pdf:
+   if (url,pdf) in ctx.visited:return
+   ctx.visited.add((url,pdf))
   with httpx.stream('GET',url,timeout=12) as r:
    if r.is_redirect:
     from urllib.parse import urljoin
     url=urljoin(url,r.headers['location']);continue
    r.raise_for_status()
-   if not pdf:return json.loads(r.read())
+
    b=bytearray()
    for chunk in r.iter_bytes():
     b.extend(chunk)
-    if len(b)>100*1024**2:raise ValueError('PDF 超过 100 MB，请手动导入')
-   if b'%PDF-' in b[:1024]:return bytes(b)
+    if len(b)>(100 if pdf is True else 16)*1024**2:
+     if ctx:ctx.note('PDF 超过 100 MiB' if pdf is True else '来源响应超过 16 MiB')
+     raise ValueError('文件太大')
+   if not pdf:return json.loads(b)
+   if pdf=='text':return bytes(b)
+   if b'%PDF-' in b[:1024]:return ft.incoming(bytes(b),url)
+   if ft.TURN.get():ft.TURN.get().note('来源返回网页或登录页，未取得 PDF')
 def pmc_pdf(doi,pmc):
  if not re.fullmatch('PMC[0-9]+',pmc):return
  import httpx
@@ -35,12 +53,17 @@ def resolve(m):
  if doi and not m.pop('_pdf_only',False):enrich(m)
  if doi.startswith('10.48550/arxiv.'):aid=doi.split('arxiv.')[-1]
  if not any((doi,pmid,aid,pmc)):return None
- if aid and re.fullmatch(r'[\w./-]+',aid) and '..' not in aid:return fetch('https://arxiv.org/pdf/'+aid,True)
+ if aid and (not doi or doi.startswith('10.48550/arxiv.')) and re.fullmatch(r'[\w./-]+',aid) and '..' not in aid:return fetch('https://arxiv.org/pdf/'+aid,True)
  query='DOI:"'+doi+'"' if doi else ('EXT_ID:'+pmid+' AND SRC:MED' if pmid else 'PMC_ID:'+pmc)
  try:
   data=fetch('https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=1&query='+quote(query))
   r=data['resultList']['result'][0]
   if doi and norm(r.get('doi',''))!=doi:raise ValueError('DOI mismatch')
+  if not doi and ((pmid and str(r.get('pmid') or r.get('id'))!=pmid) or (pmc and r.get('pmcid')!=pmc)):raise ValueError('identifier mismatch')
+  if r.get('doi'):doi=norm(r['doi'])
+  if ft.TURN.get() and r.get('isOpenAccess')=='Y':
+   for link in r.get('fullTextUrlList',{}).get('fullTextUrl',[]):
+    if link.get('documentStyle')=='html' and urlparse(link.get('url','')).hostname in ft.PUBLISHERS:ft.TURN.get().urls.append(link['url'])
   for k,v in [('title','title'),('authors','authorString'),('year','pubYear'),('abstract','abstractText'),('journal','journalTitle'),('doi','doi')]:
    if not m.get(k):m[k]=r.get(v,'')
   al=r.get('authorList',{}).get('author',[])
@@ -51,12 +74,12 @@ def resolve(m):
    if inst:m.setdefault('extra',{}).setdefault('affiliation','; '.join(inst))
   if r.get('keywordList',{}).get('keyword'):m.setdefault('extra',{}).setdefault('keywords',r['keywordList']['keyword'])
   for k in ('pmid','pmcid'):
-   if r.get(k):m.setdefault(k,r[k])
+   if r.get(k) and not m.get(k):m[k]=r[k]
   if r.get('isOpenAccess')=='Y' and re.fullmatch('PMC[0-9]+',r.get('pmcid','')):
    pmc=r['pmcid']
    raw=pmc_pdf(doi,pmc)
    if raw:return raw
-   for url in (f'https://pmc-oa-opendata.s3.amazonaws.com/{pmc}.1/{pmc}.1.pdf','https://europepmc.org/articles/'+r['pmcid']+'?pdf=render','https://pmc.ncbi.nlm.nih.gov/articles/'+r['pmcid']+'/pdf/'):
+   for url in (f'https://pmc-oa-opendata.s3.amazonaws.com/{pmc}.1/{pmc}.1.pdf','https://europepmc.org/articles/'+r['pmcid']+'?pdf=render'):
     try:
      raw=fetch(url,True)
      if raw:return raw
@@ -74,6 +97,7 @@ def resolve(m):
    if norm(o.get('doi',''))==doi:
     if not m.get('title'):m['title']=o.get('title','')
     for pmc in sorted(set(re.findall(r'PMC\d+',str(o.get('locations',[]))))):
+     if not m.get('pmcid'):m['pmcid']=pmc
      raw=pmc_pdf(doi,pmc)
      if raw:
       import pymupdf,upgrade
@@ -81,7 +105,8 @@ def resolve(m):
       with pymupdf.open(stream=raw,filetype='pdf') as doc:
        text=doc[0].get_text()
        if doi in upgrade.candidates(text) and key(o.get('title','')) in key(text):return raw
-    for loc in o.get('locations',[]):
+    for loc in sorted(o.get('locations',[]),key=lambda x:x.get('version')!='publishedVersion'):
+     if ft.TURN.get() and loc.get('is_oa') and urlparse(loc.get('landing_page_url') or '').hostname in ft.PUBLISHERS:ft.TURN.get().urls.append(loc['landing_page_url'])
      if loc.get('pdf_url') and loc.get('is_oa'):
       try:raw=fetch(loc['pdf_url'],True)
       except Exception:continue
@@ -132,29 +157,13 @@ def _scoped(project_name,question,purpose,keywords,papers,batch,*,online=False,a
     if value and not re.fullmatch(pattern,value,re.I):raise ValueError('请核对论文标识')
    if not any(m.get(k) for k in ['doi','title','arxiv','pmid','pmcid']):raise ValueError('缺少题名或标识')
    if not reasons or not isinstance(reasons,list) or not all(isinstance(a,str) and a.strip() for a in reasons):raise ValueError('请提供每次引用的理由')
-   data=None;warning=''
    with db() as c:
     known=c.execute("select file from papers p join memberships m on p.id=m.pid where m.name=? and p.doi=? and p.doi!='' and p.trash=0",(n,norm(m.get('doi','')))).fetchone()
-   if online and not (known and known[0]):
-    try:
-     if authorize:authorize()
-     data=resolve(m)
-     if data and m.get('doi'):
-      import pymupdf,upgrade
-      from phase import key
-      with pymupdf.open(stream=data,filetype='pdf') as doc:
-       text=doc[0].get_text()
-       if norm(m['doi']) not in upgrade.candidates(text) or (len(key(m.get('title','')))>10 and key(m['title']) not in key(text)):
-        data=None;warning='开放原文与题录未完全核实，保留题录'
-    except Exception as e:data=None;warning='原文待核验：'+type(e).__name__
-   for k in ['pmid','pmcid','arxiv']:
-    if m.get(k):m.setdefault('extra',{})[k]=m[k]
+   if online and authorize:authorize()
+   obj=ft.Search(m).run(online=online,known=bool(known and known[0]))
    if not m.get('title') and not m.get('doi'):m['title']=m.get('arxiv') or m.get('pmid') or m.get('pmcid')
    ev=dict(client=src,question=ar.clean(question,1400),purpose=ar.clean(purpose),keywords=ar.clean(keywords),reasons=[ar.clean(a,300) for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
-   try:first=put(m,n,data,ev,archive_scope=authorize)
-   except ValueError as e:
-    if not data:raise
-    warning=str(e);first=put(m,n,None,ev,archive_scope=authorize)
+   first,warning=ft.save(obj,n,ev,authorize=authorize)
    out.append({**first,'warning':warning})
   except Exception:out.append({'error':'归档失败，请核对题录、项目归属和授权','position':j+1})
  valid={a['id']:a for a in out if 'id' in a}
@@ -186,34 +195,13 @@ def _cited(project_name,question,purpose,keywords,papers,batch,src):
    m=dict(x);reasons=m.pop('reasons',[]);supp=m.pop('used_attachments',[])
    if not any(m.get(k) for k in ['doi','title','arxiv','pmid','pmcid']):raise ValueError('缺少题名或标识')
    if not reasons or not isinstance(reasons,list) or not all(isinstance(a,str) and a.strip() for a in reasons):raise ValueError('请提供每次引用的理由')
-   data=None;warning='';local=m.pop('local_pdf','')
-   if local:
-    p=Path(local)
-    if p.is_absolute() and not str(p).startswith('\\\\') and p.suffix.lower()=='.pdf' and p.is_file():data=p.read_bytes()
-    else:warning='本地文件不可用'
+   local=m.pop('local_pdf','')
    with db() as c:known=c.execute("select id,file,title from papers where doi=? and doi!=''",(norm(m.get('doi','')),)).fetchone()
-   if not data and not (known and known[1]):
-    try:
-     data=resolve(m)
-     if data and m.get('doi'):
-      import pymupdf,upgrade
-      from phase import key
-      with pymupdf.open(stream=data,filetype='pdf') as doc:
-       text=doc[0].get_text()
-       if norm(m['doi']) not in upgrade.candidates(text) or (len(key(m.get('title','')))>10 and key(m['title']) not in key(text)):
-        data=None;warning='开放原文与题录未完全核实，保留题录'
-    except Exception as e:data=None;warning='原文待核验：'+type(e).__name__
-   if local and data and m.get('doi') and not known and not m.get('title'):
-    from phase import enrich
-    enrich(m)
-   for k in ['pmid','pmcid','arxiv']:
-    if m.get(k):m.setdefault('extra',{})[k]=m[k]
+   if known and not m.get('title'):m['title']=known[2]
+   obj=ft.Search(m).run(local,batch,known=bool(known and known[1]))
    if not m.get('title') and not m.get('doi'):m['title']=m.get('arxiv') or m.get('pmid') or m.get('pmcid')
    ev=dict(client=src,question=ar.clean(question,1400),purpose=ar.clean(purpose),keywords=ar.clean(keywords),reasons=[ar.clean(a,300) for a in reasons],token='final'+hashlib.sha256(batch.strip().encode()).hexdigest())
-   try:first=put(m,n,data,ev)
-   except ValueError as e:
-    if not data:raise
-    warning=str(e);first=put(m,n,None,ev)
+   first,warning=ft.save(obj,n,ev)
    attachments=[]
    import upgrade
    for item in supp if isinstance(supp,list) else []:
@@ -268,7 +256,7 @@ if __name__=='__main__':
   return r
  @mcp.tool()
  def record_citations(project_name:str,question:str,purpose:str,keywords:str,papers:list[dict],batch:str)->dict:
-  """仅合并收录最终实际引用的论文。原问题、目的、关键词及项目必填，项目不明先问。每次回答一条足迹，优先用钩子批次，否则新建随机 batch，分批和重试复用。每项含 title 或标识及 reasons:[每次引用理由]，保留原题名，外文补准确 zh_title。可填 doi,authors,year,journal,abstract,local_pdf(已下载绝对路径),pmid,pmcid,arxiv，均字符串。仅已查阅并使用的附件用 used_attachments:[{used:true,local_file,reason,version}] 或另调 add_attachment。禁传会话ID、回答段落、下载网址，对话名勿作自定义标签。核对 failed、warning、附件和缺失原文，重试失败项。按 events 报足迹，links 为关联数。"""
+  """仅合并收录最终实际引用的论文。原问题、目的、关键词及项目必填，项目不明先问。每次回答一条足迹，优先钩子批次，否则随机 batch，分批重试复用。每项含 title 或标识及 reasons:[每次引用理由]，保留原题名，外文补准确 zh_title。可填 doi,authors,year,journal,abstract,local_pdf(PDF/HTML/XML绝对路径),pmid,pmcid,arxiv，均字符串。仅已查阅并使用的附件用 used_attachments:[{used:true,local_file,reason,version}] 或另调 add_attachment。禁传会话ID、回答段落、下载网址，对话名勿作自定义标签。核对 failed、warning、附件和缺失原文，重试失败项。按 events 报足迹，links 为关联数。"""
   check_access()
   if dsh and not batch.strip():raise ValueError('缺少本轮批次')
   return cited(project_name,question,purpose,keywords,papers,ar.dsh_batch(batch) if dsh else batch,source='deepseek' if dsh else None)

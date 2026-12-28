@@ -95,6 +95,8 @@ def identity(c,i):
  r=c.execute('select title,authors,year from papers where id=?',(i,)).fetchone()
  c.execute('insert or replace into identities values(?,?)',(i,L.enc([key(r[0]),key(r[1]),r[2]])))
 def candidates(t):
+ import unicodedata
+ t=unicodedata.normalize("NFKC",t)
  return list(dict.fromkeys(L.norm(s.rstrip('.,;:。]')) for s in re.findall(r'(?<!\d)10\.\d{4,9}/[-._;()/:a-z0-9]+',t,re.I)))
 def choose(doc,expected='',title=''):
  from phase import key

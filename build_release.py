@@ -51,6 +51,7 @@ def main():
     shutil.copyfile(ROOT / "docs/2.5.0.md", out / "2.5.0.md")
     shutil.copyfile(ROOT / "docs/2.5.1.md", out / "2.5.1.md")
     shutil.copyfile(ROOT / "docs/2.5.2.md", out / "2.5.2.md")
+    shutil.copyfile(ROOT / "docs/2.5.3.md", out / "2.5.3.md")
     shutil.copyfile(ROOT / "docs/projects-and-undo.md", out / "projects-and-undo.md")
     shutil.copyfile(ROOT / "docs/history-import.md", out / "history-import.md")
     shutil.copytree(SRC / "Licenses", out / "Sources/Licenses")

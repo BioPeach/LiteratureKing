@@ -6,17 +6,17 @@
 
 **Keep the papers an assistant cited, the question you asked and the reasons each paper mattered.**
 
-[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [2.5.2 upgrade notes in Chinese](docs/2.5.2.md) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
+[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [2.5.3 upgrade notes in Chinese](docs/2.5.3.md) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
 
 </div>
 
-> **Windows 2.5.2** fixes a duplicate taskbar icon that appeared when you launched LiteratureKing from a pinned shortcut. The app leaves existing pins alone. If you still see two icons, unpin the old shortcut and pin the updated desktop shortcut or the running LiteratureKing window.
+> **Windows 2.5.3 · Changes since 2.5.2**　Fixes missing journal metrics and disruptive hook messages. Sort by impact factor and save full text from supported web pages when a PDF is unavailable. [Release notes in Chinese](docs/2.5.3.md)
 
 ## From a question back to the paper
 
 Find an earlier answer in your citation history, open a paper it referenced and search within its Discussion or Methods section. Review the surrounding text, jump to the page and save a note next to the evidence.
 
-| What you can do in 2.5.2 | How it works |
+| What you can do in 2.5.3 | How it works |
 | --- | --- |
 | Trace citations | Connect Codex, local ChatGPT Work sessions with command hooks, and DeepSeek Harness with its companion. One final answer creates one history entry. Local reading and searches do not add entries. |
 | Find a passage | Search original and translated titles, abstracts, individual sections, notes and indexed attachments. Review matches in context and jump to the PDF page. |
@@ -43,14 +43,14 @@ The PDF reader opens with notes on the right. Switch to **文献详情** to chec
 - **Search** original and translated titles, abstracts, authors, sections, notes, indexed supplements and slides. Combine up to eight rules. Choose title/abstract priority or order by occurrence count.
 - **Read** continuously with tabs, a resizable results list, a match panel, page thumbnails, four highlight colors and anchored comments. OCR and section recognition are approximate.
 - **Write** rich notes, append supported DOCX content after review, and keep editable single-slide PPTX copies. Complex Word layouts and embedded objects may not transfer. Refresh and copy operations rely on WPS.
-- **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Journal metrics require a separately supplied annual table.
+- **Review** intake counts by day, week, month and year. Counts use the first import date of each retained paper. Sort all matches by impact factor. The optional SciencePub 2026 preset downloads by default when needed. Monthly checks use Clarivate announcements. Import CSV or XLSX, or use a licensed Journals API key to update the data.
 - **Back up** before upgrading. Use the complete snapshot option to include PDFs and attachments. Restore to a separate copy before switching libraries.
 
 ![Markdown with a live KaTeX preview in the demo library](https://gcore.jsdelivr.net/gh/BioPeach/LiteratureKing@4577c4a62b608074e09a402ba2d3a19bdd3bd4a9/docs/screens/251-md.png)
 
 ### Settings and updates
 
-**设置** brings appearance, assistant access, updates, plugins and WebDAV together. Windows checks for stable GitHub releases at most once per day by default. Automatic installation and updating hooks are separate opt-ins. To apply an automatic update, allow downloads and pending work to finish, then use **退出应用**. Checks run locally without adding a prompt to each conversation.
+**设置** brings appearance, assistant access, journal metrics, updates, plugins and WebDAV together. Fresh Windows installs check GitHub daily and download verified stable updates by default. Use **退出应用** after pending work finishes to back up and install. Hook upgrades remain opt-in. Existing choices are preserved.
 
 To upgrade manually from 2.5.1, open **设置 → 软件与钩子更新** and choose **立即检查** (check now), **下载新版** (download), then **安装并重启** (install and restart). For earlier versions, use option **2** in `Install.cmd` to [migrate to a separate folder](docs/upgrade.md).
 
@@ -90,7 +90,7 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## macOS
 
-The 2.5.2 package is for Windows x64. The repository also includes macOS source and build instructions.
+The 2.5.3 package is for Windows x64. The repository also includes macOS source and build instructions.
 
 See the [Mac guide](docs/macos.md) for the native app, building, and transferring data.
 
@@ -112,6 +112,8 @@ LiteratureKing started with a question. Months after saving a paper, could we st
 | 23 | 2.4.3 | Project access, cross-page previews, Markdown math, citation styles, WebDAV and verified migration. |
 | 24 | 2.5.0 | Three assistant sources, query expansion and plugins. Follow-up builds added history import, project editing and one-step undo. |
 | 24 | 2.5.1 | Cross-page selection, batch moves and favorites, reader details, unified settings and optional updates. |
+| 27 | 2.5.2 | Unified Windows taskbar identity and fixed duplicate icons. |
+| 28 | 2.5.3 | Added journal table presets, monthly release checks and IF sorting. Added full-text reflow, source tracking, institutional access and silent end-of-turn checks. |
 
 ## Development
 

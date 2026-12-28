@@ -444,7 +444,7 @@ THE SOFTWARE.
 <script>window.CSL=window.module.exports;delete window.module</script>
 <script src="assets243/markdown-it.min.js"></script><script src="assets243/katex.min.js"></script>
 <script src="assets243/export.js"></script><script src="assets243/notes.js"></script>
-<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><script src="assets243/history.js"></script><script src="assets243/projects.js"></script><script src="assets243/updates.js"></script><link rel="stylesheet" href="assets243/v250.css">
+<script src="assets243/reader.js"></script><script src="assets243/settings.js"></script><script src="assets243/v250.js"></script><script src="assets243/history.js"></script><script src="assets243/projects.js"></script><script src="assets243/full253.js"></script><script src="assets243/updates.js"></script><link rel="stylesheet" href="assets243/v250.css">
 <header><b title="返回概览" style="cursor:pointer" onclick="homeView()"><img src="/favicon.ico" alt="" width="36" height="36" style="vertical-align:middle;margin-right:9px">我是文献大王</b><button type=button id=undoLast title="撤销上一步 (Ctrl+Z)" aria-label="撤销上一步" onclick="undoLast()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg><span>撤销</span></button><select id="field"></select><input id=q class=grow placeholder="搜索本地文献、作者、笔记或正文  Ctrl F"><button onclick="searchNow()">搜索</button><button onclick="advancedForm()">高级搜索</button><button onclick="smart250()" id="smart250" title="模型扩展关键词，在本机检索">智能检索</button><button onclick="addForm()">添加题录</button><button class=primary onclick="upload()">＋ 导入 PDF</button></header>
 
 
@@ -501,7 +501,7 @@ async function api(a,x={},file){let h={'X-King':'1'};if(file)h['X-Info']=encodeU
 
 function modal(s){
  dlg.innerHTML='<div class=row><h2 class=grow>我是文献大王</h2>'+btn('关闭','dlg.close()')+'</div>'+s
- if(dlg.querySelector('#themeSettings,#ai243,#updateForm251,#installed250,#dav243')){
+ if(dlg.querySelector('#themeSettings,#ai243,#updateForm251,#installed250,#dav243,#access253,#jcrPanel')){
   dlg.querySelector('h2').innerHTML=btn('‹ 返回设置','backSettings251()','back251')
  }
  dlg.showModal();dlg.scrollTop=0
@@ -581,18 +581,19 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||(macOS&&e.metaKey))&&e.ke
 
 
 function scoreLine(v){
- if(!v)return 'Q — · IF —'
+ if(!v)return '期刊评分待补齐'
+ if(v.status?.startsWith('尚未安装')||v.status==='入库日期无对应版本')return '期刊表待更新'
  if(v.status==='预印本')return '预印本 · 不适用'
  return (v.quartile||'Q —')+' · IF '+(v.impact||'—')
 }
 function journalDetails(v){
  const edition=v?.edition?' · JCR '+v.edition+' 版（'+v.year+' 年指标）':''
- const label=v?.status==='已匹配'?scoreLine(v)+edition:v?.status==='预印本'?'预印本 · 期刊分区和 IF 不适用':scoreLine(v)+' · '+(v?.status||'暂无记录')
+ const label=v?.status==='已匹配'?scoreLine(v)+edition+(v.later?' · 后续版本补录':''):v?.status==='预印本'?'预印本 · 期刊分区和 IF 不适用':scoreLine(v)+' · '+(v?.status||'暂无记录')
  return '<br><button class="ratingLine" onclick="ratingInfo()" title="查看期刊分区、指标来源与记录日期">'+esc(label)+'<span aria-hidden="true"> ›</span></button>'
 }
 function ratingInfo(){
  const r=current.rating
- if(!r)return modal('<h2>期刊评分</h2><p>暂无可用的入库评分，请检查期刊名、ISSN 或本地期刊表。</p>')
+ if(!r)return modal(btn('期刊评分设置','annualForm()')+'<h2>期刊评分</h2><p>暂无可用的入库评分，请检查期刊名、ISSN 或本地期刊表。</p>')
  const rows=r.subjects?.map(([name,idx,q])=>'<tr><td>'+esc(name)+'</td><td>'+esc(idx)+'</td><td>'+esc(q||'—')+'</td></tr>').join('')
  modal('<div class=ratingPanel><h2>期刊评分依据</h2><p><b>'+esc(r.journal||current.journal||'期刊待补充')+'</b>'+(r.serial?'<br>ISSN　'+esc(r.serial):'')+'</p>'+
  '<p>'+esc(scoreLine(r))+(r.match?' · 按'+esc(r.match)+'匹配':' · '+esc(r.status))+'</p>'+
@@ -600,7 +601,8 @@ function ratingInfo(){
  (r.edition?'<p>'+esc(r.edition)+' 版 JCR · '+esc(r.year)+' 年期刊影响因子和分区<br>发布于 '+esc(r.published)+'<br>'+esc(r.source)+'</p>':'')+
  '<p>入库日期　'+esc(r.created||'未知')+'<br>'+(r.historical?'历史补录':'入库记录')+'　'+esc(r.recorded)+'</p>'+
  (r.status==='预印本'?'<p>预印本平台不使用期刊分区和影响因子。</p>':'')+
- '<small>按入库日期匹配本地已有版本。期刊评分不会随新年度数据自动改写。</small></div>')
+ (r.later?'<p>入库时没有对应的年度表，使用本机最早可用的后续版本补录。</p>':'')+
+ '<small>优先匹配入库时已发布的年度表。已记录的评分不会随新年度数据改写。</small><div class=btns>'+btn('期刊评分设置','annualForm()')+'</div></div>')
 }
 
 function previewHtml(v,hits,id){
@@ -649,7 +651,7 @@ async function listing(id){
 
 
 
- area.innerHTML=head+'<select aria-label="排序" id=ordering onchange="changeSort(this.value)">'+options([...searchOrders(),'最近入库','最早入库','年份降序','年份升序','题名排序'])+'</select>'+btn('更多操作','manage()')+(offset?btn('上页','offset-=40;listing()'):'')+(rows.length>40?btn('下页','offset+=40;listing()'):'')+basketUI251()+'</nav>'+(rows.length?rows.slice(0,40).map(r=>'<div class=paper data-paper="'+r.id+'" draggable=true ondragstart="drag(event,'+r.id+')" id=r'+r.id+' onclick="selectPaper('+r.id+')"><input class=sel type=checkbox onclick="event.stopPropagation()" value="'+r.id+'"><span class="badge '+(r.pages?'pdf':'')+'">'+(r.pages?'PDF':'题录')+'</span><div class=grow><strong>'+esc(r.title)+'</strong><small>'+esc(r.authors||r.doi||r.status)+'</small><small class=pub>'+esc([r.year,r.journal,r.pages?r.pages+' 页':'缺少原文',scoreLine(r.rating)].filter(Boolean).join(' · '))+'</small>'+previewHtml(r.preview,r.hits,r.id)+'</div></div>').join(''):'<div class=empty><h2>这里还没有文献</h2>可导入 PDF、添加题录或更换检索条件。</div>')
+ area.innerHTML=head+'<select aria-label="排序" id=ordering onchange="changeSort(this.value)">'+options([...searchOrders(),'最近入库','最早入库','年份降序','年份升序','影响因子降序','影响因子升序','题名排序'])+'</select>'+btn('更多操作','manage()')+(offset?btn('上页','offset-=40;listing()'):'')+(rows.length>40?btn('下页','offset+=40;listing()'):'')+basketUI251()+'</nav>'+(rows.length?rows.slice(0,40).map(r=>'<div class=paper data-paper="'+r.id+'" draggable=true ondragstart="drag(event,'+r.id+')" id=r'+r.id+' onclick="selectPaper('+r.id+')"><input class=sel type=checkbox onclick="event.stopPropagation()" value="'+r.id+'"><span class="badge '+(r.pages?'pdf':'')+'">'+(r.pages?'PDF':'题录')+'</span><div class=grow><strong>'+esc(r.title)+'</strong><small>'+esc(r.authors||r.doi||r.status)+'</small><small class=pub>'+esc([r.year,r.journal,r.pages?r.pages+' 页':'缺少原文',scoreLine(r.rating)].filter(Boolean).join(' · '))+'</small>'+(scope==='缺少原文'?'<small>'+esc(r.missing253||'暂未核查原因')+'</small>':'')+previewHtml(r.preview,r.hits,r.id)+'</div></div>').join(''):'<div class=empty><h2>这里还没有文献</h2>可导入 PDF、添加题录或更换检索条件。</div>')
 
 
 
@@ -686,7 +688,7 @@ function renderDetails251(d,pane){
 
 
 
- pane.innerHTML='<div class="row meta251">'+(inReader?'':'<b class=grow>文献详情</b>')+(d.trash?'':btn('加入收藏夹','favorite251([current.id])'))+btn('编辑','addForm(true)')+'</div><h2 style="margin-top:12px">'+esc(d.title)+'</h2>'+chineseTitle(d)+'<small id=indexState>'+esc(d.status)+'</small><div class=btns>'+(d.pages?(inReader?'':btn(hit?'第 '+hit[0]+' 页':'阅读原文','read('+(hit?.[0]||1)+')','primary'))+btn('原文件','api(\'open\',{id:current.id})'):btn('补充 PDF','upload(current.id)','primary'))+btn('导出引用','quotePanel()')+'</div><p>'+esc(d.authors)+'</p><p>'+esc([d.journal,d.year,d.doi].filter(Boolean).join(' · '))+journalDetails(d.rating)+'</p>'+'<div class=pkChips>'+d.projects.map(s=>'<span class=badge>'+esc(s)+'</span>').join('')+(d.trash?'':btn('更改附属项目','move251([current.id])','pkModify')+btn('调整主项目','assignProjects([current.id])','pkModify'))+btn('＋ 自定义标签','customTags()')+'</div>'+(d.chats||[]).map(([p,s])=>'<div class="projectChat"><small>附属项目</small>　'+esc(p)+' / '+esc(s)+'</div>').join('')+'<p>原始关键词　'+esc(d.extra.keywords||'—')+'<br>自动标签　'+esc(d.extra['自动关键词']||'—')+'<br>自定义标签　'+esc(d.extra['个人标签']||'—')+'</p>'+(d.versions?.every(v=>/^[a-f0-9]{64}$/.test(v))&&d.versions.length?'<details><summary>其他原文版本 · '+d.versions.length+'</summary>'+d.versions.map((sha,j)=>btn('打开版本 '+(j+1),"api('versionPDF',{id:"+d.id+",sha:'"+sha+"'})")).join('')+'</details>':'')+'<details id=files><summary>已用附件 · '+(d.attachments||[]).length+'</summary>'+btn('添加补充文件','supplement(current.id)')+(d.attachments||[]).map(f=>'<div class=event>'+btn(esc(f.name),"api('attachment',{id:"+d.id+",aid:"+f.id+"})")+'<br>'+esc(f.version)+'<p>'+esc(f.usage.map(u=>u.reason).join('；'))+'</p></div>').join('')+(d.attachments.length?'':'<p class=muted>暂无附件</p>')+'</details><details id=ocrRecords><summary>OCR 记录 · '+(d.ocr||[]).length+'</summary><p>'+esc((d.ocr||[]).map(v=>'第 '+v.page+' 页 '+v.status).join(' · ')||'暂无识别记录')+'</p></details><details id=abstractInfo><summary>摘要与其他字段</summary><p>'+esc(d.abstract)+'</p>'+Object.entries(d.extra).filter(([k])=>!k.startsWith('附件 ')).map(([k,v])=>esc(k==='creators'?'贡献者':k)+'　'+esc(k==='creators'&&Array.isArray(v)?v.map(a=>(schema?.labels?.creatorTypes?.[a.creatorType]||a.creatorType)+' '+(a.name||[a.firstName,a.lastName].filter(Boolean).join(' '))).join('；'):v)+'<br>').join('')+'</details><details id=trails><summary>检索足迹 · '+d.trail.length+'</summary>'+(d.trail.map(eventBox).join('')||'<p class=muted>暂无检索足迹</p>')+'</details>'+(inReader?'':'<details id=noteFold><summary>阅读笔记 <span class=noteMeasure></span></summary>'+noteBox()+'</details>')+'<hr>'+btn(d.trash?'恢复文献':'移入回收站','update({trash:'+(1-d.trash)+'})')
+ pane.innerHTML='<div class="row meta251">'+(inReader?'':'<b class=grow>文献详情</b>')+(d.trash?'':btn('加入收藏夹','favorite251([current.id])'))+btn('编辑','addForm(true)')+'</div><h2 style="margin-top:12px">'+esc(d.title)+'</h2>'+chineseTitle(d)+'<small id=indexState>'+esc(d.status)+'</small><div class=btns>'+(d.pages?(inReader?'':btn(hit?'第 '+hit[0]+' 页':'阅读原文','read('+(hit?.[0]||1)+')','primary'))+btn('原文件','api(\'open\',{id:current.id})'):btn('补充 PDF','upload(current.id)','primary'))+btn('导出引用','quotePanel()')+'</div>'+panel253(d,inReader)+'<p>'+esc(d.authors)+'</p><p>'+esc([d.journal,d.year,d.doi].filter(Boolean).join(' · '))+journalDetails(d.rating)+'</p>'+'<div class=pkChips>'+d.projects.map(s=>'<span class=badge>'+esc(s)+'</span>').join('')+(d.trash?'':btn('更改附属项目','move251([current.id])','pkModify')+btn('调整主项目','assignProjects([current.id])','pkModify'))+btn('＋ 自定义标签','customTags()')+'</div>'+(d.chats||[]).map(([p,s])=>'<div class="projectChat"><small>附属项目</small>　'+esc(p)+' / '+esc(s)+'</div>').join('')+'<p>原始关键词　'+esc(d.extra.keywords||'—')+'<br>自动标签　'+esc(d.extra['自动关键词']||'—')+'<br>自定义标签　'+esc(d.extra['个人标签']||'—')+'</p>'+(d.versions?.every(v=>/^[a-f0-9]{64}$/.test(v))&&d.versions.length?'<details><summary>其他原文版本 · '+d.versions.length+'</summary>'+d.versions.map((sha,j)=>btn('打开版本 '+(j+1),"api('versionPDF',{id:"+d.id+",sha:'"+sha+"'})")).join('')+'</details>':'')+'<details id=files><summary>已用附件 · '+(d.attachments||[]).length+'</summary>'+btn('添加补充文件','supplement(current.id)')+(d.attachments||[]).map(f=>'<div class=event>'+btn(esc(f.name),"api('attachment',{id:"+d.id+",aid:"+f.id+"})")+'<br>'+esc(f.version)+'<p>'+esc(f.usage.map(u=>u.reason).join('；'))+'</p></div>').join('')+(d.attachments.length?'':'<p class=muted>暂无附件</p>')+'</details><details id=ocrRecords><summary>OCR 记录 · '+(d.ocr||[]).length+'</summary><p>'+esc((d.ocr||[]).map(v=>'第 '+v.page+' 页 '+v.status).join(' · ')||'暂无识别记录')+'</p></details><details id=abstractInfo><summary>摘要与其他字段</summary><p>'+esc(d.abstract)+'</p>'+Object.entries(d.extra).filter(([k])=>!k.startsWith('附件 ')).map(([k,v])=>esc(k==='creators'?'贡献者':k)+'　'+esc(k==='creators'&&Array.isArray(v)?v.map(a=>(schema?.labels?.creatorTypes?.[a.creatorType]||a.creatorType)+' '+(a.name||[a.firstName,a.lastName].filter(Boolean).join(' '))).join('；'):v)+'<br>').join('')+'</details><details id=trails><summary>检索足迹 · '+d.trail.length+'</summary>'+(d.trail.map(eventBox).join('')||'<p class=muted>暂无检索足迹</p>')+'</details>'+(inReader?'':'<details id=noteFold><summary>阅读笔记 <span class=noteMeasure></span></summary>'+noteBox()+'</details>')+'<hr>'+btn(d.trash?'恢复文献':'移入回收站','update({trash:'+(1-d.trash)+'})')
 
 
 
@@ -2089,7 +2091,7 @@ async function start(){
 
 
 
- area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.2</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
+ area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.3</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
 
 
 
@@ -2839,15 +2841,65 @@ async function mergePair(main,other){
  if(!confirm('将 #'+other+' 的项目、引用和笔记合入 #'+main+'？'))return
  await pending;await api('merge240',{main,other});dlg.close();listing(main)
 }
-function annualForm(){
- modal('<h3>导入新年度期刊表</h3><p>使用完整 UTF-8 CSV，同刊多学科分行。不会改动已入库评分。指标年按发布年份减一。</p><p>首行列名</p><code style="overflow-wrap:anywhere">title,issn,eissn,impact,category,index,quartile</code><p>正式发布日期 <input type=date id=pub240></p><p>数据来源 <input id=src240></p><input id=csv240 type=file accept=".csv">'+btn('确认导入','annualUpload()'))
+async function annualForm(){
+ try{
+  const s=await api('jcr253')
+  const opt=(k,title,tip)=>'<label class=option243><input type=checkbox id="'+k+'Jcr" '+(s[k]?'checked':'')+'><span>'+title+'<small>'+tip+'</small></span></label>'
+  modal('<div id=jcrPanel class=tools243><h2>期刊分区与影响因子</h2>'+
+   '<section class=plugin250 id=jcrStatus aria-live=polite></section>'+
+   '<div class=btns>'+btn('立即检查更新',"jcrAction('check')",'primary')+btn('下载 2026 预设',"jcrAction('preset')")+btn('补齐缺失评分',"jcrAction('refill')")+'</div><hr>'+
+   opt('preset','自动安装 2026 预设','本机缺少 2026 或更新版本时，从 SciencePub 下载整理版并核验文件指纹。')+
+   opt('monthly','每月检查 JCR 更新','每月首次运行时查询 Clarivate 公告。配置授权密钥后，可自动下载新年度分区和影响因子。')+
+   '<details><summary>官方数据授权'+(s.hasKey?' · 已保存':' · 可选')+'</summary><p>需要单独订阅 Web of Science Journals API。只按年度、分区分页请求，可能消耗数百次接口额度。不会上传本地刊名或文献。密钥由 Windows 当前账户加密，留在本机。</p>'+
+   '<input type=password id=jcrKey autocomplete=off placeholder="'+(s.hasKey?'留空保留已保存的密钥':'X-ApiKey')+'">'+(s.hasKey?'<label><input id=jcrClear type=checkbox> 清除密钥</label>':'')+'</details>'+
+   '<div class=btns>'+btn('保存设置',"jcrAction('save')")+'</div><hr>'+
+   '<h3>导入年度表</h3><small>CSV 或 XLSX 首张工作表。支持 SciencePub、常见 JCR 导出列及下方模板。同刊多学科分行。</small>'+
+   '<input id=jcrFile type=file accept=".csv,.xlsx">'+
+   '<div class=btns><label>发布日期 <input type=date id=jcrPub value="2026-06-17"></label><input id=jcrSource placeholder="来源，如学校图书馆"></div>'+
+   '<small>按发布日期确定版本。2026 版使用 2025 年指标。导入后只补空缺，保留已记录的评分。入库时间早于所有本地表时，详情会标明使用了后续版本。</small>'+
+   '<div class=btns>'+btn('导入并补齐','annualUpload(this)','primary')+'<a download="JCR-template.csv" href="data:text/csv;charset=utf-8,%EF%BB%BFtitle,issn,eissn,impact,category,index,quartile%0D%0A">下载 CSV 模板</a></div><p id=jcrInfo role=alert></p></div>')
+  const panel=$('#jcrPanel')
+  async function show(v){
+   if(!panel.isConnected||!dlg.open)return
+   const cat=v.catalog
+   $('#jcrStatus').innerHTML='<b>'+esc(cat.edition?'JCR '+cat.edition+' 版 · '+cat.year+' 年指标':'本机尚未安装年度表')+'</b><br>'+esc(cat.source||'请启用预设或导入年度表')+
+    '<br>已匹配 '+v.matched+' / '+v.total+' 篇 <small>含预印本等不适用条目在内</small>'+
+    '<p>上次检查　'+esc(v.checked?.replace('T',' ')||'尚未检查')+(v.latest?'　官方发布 '+esc(v.latest):'')+'</p>'+esc(v.result||(v.busy?'正在检查…':''))
+   for(const b of panel.querySelectorAll('button'))b.disabled=v.busy
+   if(v.busy)setTimeout(async()=>{
+    if(!panel.isConnected||!dlg.open)return
+    try{const next=await api('jcr253');show(next);if(!next.busy&&!reading&&!historyOnly)await listing(current?.id)}catch(e){say(e.message)}
+   },1700)
+  }
+  panel.update=show
+  show(s)
+ }catch(e){say(e.message)}
 }
-async function annualUpload(){
- let f=$('#csv240').files[0]
- if(!f||!confirm('已确认这是完整的年度期刊表？新收录论文将使用该版。'))return
- let n=await api('annual240',{published:$('#pub240').value,source:$('#src240').value,csv:await f.text()})
- dlg.close();say('已导入 '+n+' 种期刊')
+async function jcrAction(op){
+ const panel=$('#jcrPanel')
+ const data=op==='save'?{monthly:$('#monthlyJcr').checked,preset:$('#presetJcr').checked,key:$('#jcrKey').value,clear:!!$('#jcrClear')?.checked}:{}
+ try{
+  const s=await api('jcr253',{op,...data})
+  if(!panel.isConnected)return
+  if(op==='save'){$('#jcrKey').value='';say('设置已保存');return annualForm()}
+  panel.update(s)
+  if(op==='refill'){say('已核对缺失评分');if(!reading&&!historyOnly)await listing(current?.id)}
+ }catch(e){if(panel.isConnected)$('#jcrInfo').textContent=e.message}
 }
+async function annualUpload(b){
+ const f=$('#jcrFile').files[0],published=$('#jcrPub').value,source=$('#jcrSource').value.trim(),info=$('#jcrInfo')
+ if(!f||!published||!source){info.textContent='请选择文件并填写发布日期和来源';return}
+ if(f.size>20*1024*1024){info.textContent='文件最大 20 MiB';return}
+ if(!confirm('请确认文件属于 '+published.slice(0,4)+' 版且内容完整。若本地已有同年度表，将替换该年度目录，保留已记录的评分。'))return
+ b.disabled=true;info.textContent='正在校验年度表…'
+ try{
+  const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('文件读取失败'));reader.readAsDataURL(f)})
+  const n=await api('annual240',{source,published,replace:true,[/\.xlsx$/i.test(f.name)?'xlsx':'encoded']:raw})
+  if(info.isConnected){info.textContent='已导入 '+n+' 种期刊';$('#jcrPanel').update(await api('jcr253'))}
+  if(!reading&&!historyOnly)await listing(current?.id)
+ }catch(e){info.textContent=e.message}finally{b.disabled=false}
+}
+
 function locate240(box,term){
  if(!box||!term)return
  let w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),text='',nodes=[],n

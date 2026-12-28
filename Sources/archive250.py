@@ -67,7 +67,11 @@ def begin(x,b,cfg):
     m=re.search(r'(?:所属(?:科研)?项目|归入项目|项目名|project)\s*[：:=]\s*[「“"]?([^」”"\s，。；,;]+)',note,re.I)
     skip=bool(re.search(r'示例|举例|核验|仅查库|本地查阅|仅本地|example|verify only',note,re.I))
     from assist243 import history_request
-    state(b,dict(client=src,history=history_request(note),blocked=no or not enabled(src,cfg),project=store_key(m[1].casefold()) if m else '',
+    work=None
+    if not no and enabled(src,cfg) and not history_request(note) and not x.get('agent_id'):
+        import fulltext253
+        work=fulltext253.capture(x,cfg)
+    state(b,dict(client=src,work253=work,history=history_request(note),blocked=no or not enabled(src,cfg),project=store_key(m[1].casefold()) if m else '',
                  fallback=bool(cfg.get('finishRefs') and not skip and not x.get('agent_id') and note.strip())))
     return enabled(src,cfg) and not no
 
@@ -197,7 +201,13 @@ def _finish(payload,b,cfg):
         doi=item.get('doi','')
         if not re.fullmatch(r'10\.\d{4,9}/[-.a-z0-9_/:();+]{1,200}',doi):continue
         try:
-            record=L.put({'doi':doi},project,event=event)
+            import fulltext253
+            obj=fulltext253.Search({'doi':doi})
+            for path in fulltext253.recent(b):
+                obj.local(path,True)
+                if obj.data:break
+            if not obj.data:obj.note('等待后台核验开放原文')
+            record,_=fulltext253.save(obj,project,event)
             if not record['pdf']:pending.append((eid,record['id'],src,store_key(doi)))
         except (ValueError,OSError,sqlite3.IntegrityError):continue
     if pending:
@@ -223,13 +233,9 @@ def fill_one():
             where p.id=? and l.eid=? and s.client=? and p.file='' and p.trash=0""",(pid,eid,client)).fetchone()
     if not row or store_key(row[0])!=digest:return
     meta={'doi':row[0]}
-    try:data=bridge.resolve(meta)
-    except Exception:data=None
+    import fulltext253
+    obj=fulltext253.Search(meta).run()
     if not full_enabled(assist243.config(),client):return
-    if data:
-        import pymupdf,upgrade
-        try:
-            with pymupdf.open(stream=data,filetype='pdf') as doc:
-                if row[0] not in upgrade.candidates(doc[0].get_text()):data=None
-        except Exception:data=None
-    L.put(meta,row[1],data,target=pid)
+    with L.db() as c:
+        if not c.execute("select 1 from papers where id=? and doi=? and file='' and trash=0",(pid,row[0])).fetchone():return
+    fulltext253.save(obj,row[1],target=pid)

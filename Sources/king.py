@@ -79,6 +79,9 @@ def api(a,x):
  if a=='undo':return undo250.action(x)
  with undo250.desktop(a,x):return dispatch(a,x)
 def dispatch(a,x):
+ if a=='full253':
+  import fulltext253
+  return fulltext253.action(x)
  if a=='updates251':
   if sys.platform!='win32':raise ValueError('自动更新仅限 Windows')
   if x.get('op')=='install':
@@ -119,6 +122,9 @@ def dispatch(a,x):
    return values
   if f.is_file():return json.loads(f.read_text('utf8'))
   return {}
+ if a=='jcr253':
+  import jcr253
+  return jcr253.action(x)
  if a=='annual240':
   import annual240
   return annual240.apply(x)
@@ -238,6 +244,10 @@ def dispatch(a,x):
   elif a=='update':
    for k,v in x['values'].items():
     if k not in ('title','year','journal','authors','abstract','tags','note','extra','star','trash','doi'):raise ValueError('未知字段')
+    if k=='extra':
+     v.pop('_full253',None)
+     old=json.loads(c.execute('select extra from papers where id=?',(i,)).fetchone()[0])
+     if '_full253' in old:v['_full253']=old['_full253']
     c.execute('update papers set '+k+'=? where id=?',(enc(v) if k=='extra' else norm(v) if k=='doi' else v,i))
    if set(x['values']) & {'extra','tags','title','year','authors'}:
     import upgrade
@@ -317,7 +327,13 @@ class Handler(BaseHTTPRequestHandler):
    n=int(self.headers['Content-Length'])
    if n>512*1024**2:raise ValueError('单文件超过 512 MB')
    raw=self.rfile.read(n);a=self.path.split('/')[-1]
-   if a=='wordCheck':
+   if a=='fullFile253':
+    from urllib.parse import unquote
+    import fulltext253
+    meta=json.loads(unquote(self.headers['X-Info']))
+    if meta.get('op')!='local':raise ValueError('原文操作无效')
+    v=fulltext253.action(meta,raw)
+   elif a=='wordCheck':
     import similar23
     v=similar23.duplicate(**json.loads(raw))
    elif a=='wordRead':
@@ -389,6 +405,8 @@ elif __name__=='__main__':
     if re.fullmatch(r'http://127\.0\.0\.1:\d+/[\w-]+/',url):launch(url,primary=False)
     sys.exit()
    update251.background(ROOT)
+   import jcr253
+   jcr253.background()
    state.write_text(url);launch(url)
   threading.Thread(target=worker,daemon=True).start();server.serve_forever()
  except Exception:(ROOT/'startup-error.txt').write_text(traceback.format_exc(),encoding='utf8');raise

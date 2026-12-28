@@ -26,6 +26,9 @@ def setup(c):
       when new.journal is not old.journal or json_extract(new.extra,'$.ISSN','$.eISSN','$.issn','$.eissn') is not json_extract(old.extra,'$.ISSN','$.eISSN','$.issn','$.eissn')
       begin insert into journal_pending values(new.id,0) on conflict do nothing;end""")
     if fresh:c.execute('insert or ignore into journal_pending select id,1 from papers')
+    else:
+        c.execute("""insert or ignore into journal_pending select p.id,1 from papers p left join journal_snapshots s on p.id=s.pid
+            where s.pid is null or json_extract(s.data,'$.status') in ('入库日期无对应版本','缺少本地期刊表','尚未安装期刊表，请在设置中检查或导入','本版未匹配')""")
     flush(c)
 
 def identify(db,r):
@@ -33,7 +36,10 @@ def identify(db,r):
     result=dict(recorded=datetime.date.today().isoformat(),historical=bool(historical),created=(created or '')[:10],input=journal)
     if not db:return dict(result,status='缺少本地期刊表')
     release=db.execute("select published,edition,year,source from editions where published<=? order by published desc limit 1",(result['created'],)).fetchone()
-    if not release:return dict(result,status='入库日期无对应版本')
+    if not release:
+        release=db.execute('select published,edition,year,source from editions order by published limit 1').fetchone()
+        if not release:return dict(result,status='尚未安装期刊表，请在设置中检查或导入')
+        result.update(historical=True,later=True)
     published,edition,year,source=release
     result.update(published=published,edition=edition,year=year,source=source)
     k=title_key(journal)
@@ -44,6 +50,9 @@ def identify(db,r):
         return {n for token in keys for n, in db.execute('select jid from lookup where published=? and token=?',(published,token))}
     by_id=lookup(['i'+n for n in issns])
     by_title=lookup(['n'+k]) if k else set()
+    if not by_title and journal:
+        base=re.split(r'\s+:\s+|\s+\([^()]+\)\s*$',journal,1)[0]
+        if base!=journal and len(title_key(base))>=5:by_title=lookup(['n'+title_key(base)])
     if by_id and by_title and not by_id.intersection(by_title):
         return dict(result,status='刊名与 ISSN 冲突')
     found=by_id.intersection(by_title) if by_id and by_title else by_id or by_title
@@ -68,8 +77,9 @@ def flush(c,pid=None):
             old=c.execute('select data from journal_snapshots where pid=?',(r[0],)).fetchone()
             if old:
                 before=json.loads(old[0])
-                if before.get('journal') and before.get('journal')==res.get('journal'):
+                if (before.get('impact') or before.get('quartile')) and before.get('journal')==res.get('journal'):
                     res=before
+                elif all(res.get(k)==before.get(k) for k in ('input','journal','status','impact','quartile','published')):res=before
                 else:res['historical']=True
             c.execute("insert or replace into journal_snapshots(pid,data) values(?,?)",(r[0],json.dumps(res,ensure_ascii=False)))
             c.execute("delete from journal_pending where pid=?",(r[0],))

@@ -137,7 +137,7 @@ class Tests(unittest.TestCase):
         batch=self.enable()
         paper=dict(doi='10.1234/synthetic',title='Synthetic',reasons=['reason'])
         stop=dict(hook_event_name='Stop',last_assistant_message='DOI: '+paper['doi'])
-        self.assertEqual(self.hook(**stop)['decision'],'block')
+        self.assertIsNone(self.hook(**stop))
         self.assertIsNone(self.hook(**stop,stop_hook_active=True))
         with mock.patch.object(bridge,'resolve') as network, mock.patch.object(chat240,'save') as chat:
             for n in (1,0):

@@ -161,7 +161,15 @@ def project_path(name):
 
 
 def reverse_file(c,kind,info,rb,clean,stash):
-    if kind=='dir':
+    if kind=='restore253':
+        sha,name=info
+        if not re.fullmatch('[0-9a-f]{64}',sha) or not re.fullmatch(r'原文撤销-[a-f0-9]{32}\.pdf',name):raise ValueError(CONFLICT)
+        old=L.ROOT/'Backups'/name
+        dest=L.ROOT/'Library'/(sha+'.pdf')
+        if dest.exists() or old.resolve()!=old or not old.is_file() or digest(old)!=sha:raise ValueError(CONFLICT)
+        old.rename(dest)
+        rb.callback(dest.rename,old)
+    elif kind=='dir':
         clean.append(project_path(info[0]))
     elif kind=='rmdir':
         path=project_path(info[0])
@@ -349,6 +357,8 @@ PROJECTS=dict(createMain='新建主项目',removeMain='移除空主项目',renam
 def label(a,x):
     op=x.get('op')
     if a=='projects':return PROJECTS.get(op)
+    if a=='jcr253' and op=='refill':return '补齐期刊评分'
+    if a=='jcr253' and op=='save':return '修改期刊设置'
     if a=='updates251' and op=='save':return '更改软件与钩子更新设置'
     if a=='fav' and op not in (None,'list','get'):return '更改收藏夹'
     if a=='bib' and 'content' in x:return '导入 BibTeX'
@@ -378,6 +388,9 @@ def desktop(a,x):
         paths[a]=['plugins250.json','mcp-access.json']
     if a=='v250':paths[a]=['model250.json' if x['op']=='saveModel' else 'plugins250.json']
     items=[L.ROOT/'Database'/n for n in paths.get(a,[])]
+    if a=='jcr253' and x.get('op')=='save':
+        import jcr253
+        items=[jcr253.config(),jcr253.local()/'api.bin']
     if a=='pause':items=['pause']
     if a=='access243':
         import access243
@@ -394,7 +407,7 @@ def desktop(a,x):
             with closing(sqlite3.connect(L.DB,timeout=25)) as c,c:
                 c.execute('begin immediate')
                 activate(c,current())
-                sensitive=a in ('access243','v250','move','projects','assistant243','webdav243')
+                sensitive=a in ('jcr253','access243','v250','move','projects','assistant243','webdav243')
                 prefs_step.clear()
                 prefs_step[current()[0]]=(before,after,sensitive)
         elif not items:

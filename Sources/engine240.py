@@ -2,9 +2,10 @@ import sys,os,json,io,contextlib,re
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 def columns(page):
+ import pymupdf
  # Group pairs of parallel text columns, using full-width blocks as vertical boundaries.
  w=page.rect.width
- boxes=[b for b in page.get_text('blocks') if b[6]==0 and b[4].strip()]
+ boxes=[b for b in page.get_text('blocks',flags=pymupdf.TEXTFLAGS_BLOCKS & ~pymupdf.TEXT_PRESERVE_LIGATURES) if b[6]==0 and b[4].strip()]
  boxes.sort(key=lambda b:(round(b[1],1),b[0]))
  out=[];part=[]
  def flush():

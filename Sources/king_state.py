@@ -28,7 +28,9 @@ def ids(s):
 def aliases(row):
     pid,doi,extra,file=row
     data={k.lower():str(v) for k,v in json.loads(extra or '{}').items()}
-    return ids(' '.join([doi or '', 'pmid: '+data.get('pmid',''),data.get('pmcid',''),'arxiv: '+data.get('arxiv','')]))
+    pmc=data.get('pmcid') or data.get('pmc') or ''
+    if pmc.isdigit():pmc='PMC'+pmc
+    return ids(' '.join([doi or '', 'pmid: '+data.get('pmid',''),pmc,'arxiv: '+data.get('arxiv','')]))
 def linked(b):
     with closing(ro(DB)) as c:
         return set().union(*(aliases(r) for r in c.execute('select p.id,p.doi,p.extra,p.file from citation_links l join papers p on p.id=l.pid where l.eid=? and p.trash=0',(event(b),))))
@@ -100,7 +102,6 @@ def scan():
     tmp.write_text(page,encoding='utf-8')
     tmp.replace(report)
     print(summary)
-
 def linked_count(b):
     with closing(ro(DB)) as c:
         return c.execute('select count(*) from citation_links l join papers p on p.id=l.pid where l.eid=? and p.trash=0',(event(b),)).fetchone()[0]
