@@ -168,10 +168,42 @@ section>details{border-top:1px solid var(--l);padding:2px 0}section>details>summ
 .pdfPage canvas,.pdfPage img{position:absolute;inset:0;height:100%}
 #sheet .textRun{position:absolute;left:0;top:0;width:1000px;height:var(--textH);transform-origin:0 0;user-select:text;cursor:text}
 #sheet .textRun span{width:max-content;white-space:pre;position:absolute;color:transparent;cursor:text}
-#sheet span::selection,.textRun::selection,#sheet ::selection{background:transparent;color:transparent}
-.marks,.wash,.picked{position:absolute;inset:0;pointer-events:none;user-select:none}
+
+#sheet .pdfPage>canvas,#sheet .pdfPage>img{pointer-events:none}
+#sheet .textRun span{-webkit-user-select:text!important;user-select:text!important;pointer-events:auto}
+#sheet .textRun span::selection{background:rgba(63,139,238,.30);color:transparent}
+#sheet .textRun::selection{background:transparent}
+#lkWords{position:fixed;right:3vw;top:12vh;width:min(670px,92vw);z-index:1000;background:var(--page243);color:var(--fg243);border:1px solid var(--l);overflow:hidden;border-radius:12px;box-shadow:0 6px 36px #1233;padding:16px}
+#lkWords{display:flex;flex-direction:column;height:min(74vh,760px);box-sizing:border-box;padding:12px;gap:6px}
+#lkWords .lkBar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;cursor:grab;user-select:none;touch-action:none;border-bottom:1px solid var(--l);padding-bottom:8px}
+#lkWords .lkBar b{flex:1;min-width:116px;font-size:14px}
+#lkWords .lkBar b:before{content:"⠿";margin-right:6px;color:#587498}
+#lkWords .lkBar button{cursor:pointer;margin:0;padding:4px 8px;font:13px/1.5 "Segoe UI",sans-serif}
+#lkWords .lkBar button:disabled{opacity:.45}
+#lkWords .lkBar:active{cursor:grabbing}
+#lkWords .lkGrip{position:absolute;right:0;bottom:0;width:23px;height:23px;touch-action:none;cursor:nwse-resize;user-select:none}
+#lkWords .lkGrip:after{content:"";position:absolute;inset:5px 5px 6px 6px;background:linear-gradient(135deg,transparent 40%,#6382aa 41% 50%,transparent 51% 65%,#6382aa 66% 75%,transparent 76%)}
+#lkWords article{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;user-select:text!important;cursor:text;font:18px/1.7 Arial,sans-serif;padding:12px 6px;overflow-wrap:anywhere}
+#lkWords .lkBar select{font:14px/1.4 "Segoe UI",sans-serif;background:var(--panel243);color:inherit;padding:4px 6px;cursor:pointer;width:auto}
+#lkWords article p,#lkWords article h3,#lkWords article small{display:block;margin:0 0 .9em;white-space:normal;user-select:text;color:inherit;line-height:1.68;text-align:left}
+#lkWords article h3{font-size:1.16em;line-height:1.38;color:var(--deep);margin:.6em 0}
+#lkWords article small{font-size:.86em;color:var(--quiet243)}
+#lkWords article :is(p,h3,small)::selection{background:#acd6ff;color:#102349}
+#lkWords .lkPaper{position:relative;overflow:hidden;background:white}
+#lkWords .lkPaper canvas{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+#lkWords .lkOverlay{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0;user-select:text}
+#lkWords .lkOverlay span{position:absolute;width:max-content;white-space:pre;color:transparent;line-height:1;cursor:text;user-select:text}
+#lkWords .lkOverlay span::selection{background:#4488ec55;color:transparent}
+#lkWords article sup,#lkWords article sub{display:inline;position:static;font-size:.72em;line-height:0;font-weight:inherit;color:inherit;user-select:text;vertical-align:super}
+#lkWords article sub{vertical-align:sub}
+#lkWords article::selection{color:#102349;background:#acd6ff}
+#lkWords button{color:var(--deep);background:var(--panel243)}
+#lkWords button:enabled:hover{background:var(--tint)}
+#lkWords article :is(sup,sub)::selection{background:#acd6ff;color:#102349}
+
+.marks,.wash{position:absolute;inset:0;pointer-events:none;user-select:none}
 #sheet i{mix-blend-mode:normal;opacity:1}
-.wash,.picked{mix-blend-mode:multiply;opacity:.5}.picked{opacity:.36}
+.wash{mix-blend-mode:multiply;opacity:.5}
 .pin{position:absolute;z-index:3;pointer-events:auto;background:#154f97;color:white;font-weight:700;font-size:12px;line-height:18px;text-align:center;border:2px solid;padding:0;width:22px;height:22px;border-radius:7px 7px 7px 1px;box-shadow:0 1px 4px #00152e44}
 .pin.plain{background:#405571;font-size:11px}
 .pin:hover,.pin:focus{background:#122f55;color:white;outline:2px solid #fff}
@@ -1469,6 +1501,7 @@ async function paintPDF(id,n,seq){
 }
 let flow=null
 function endFlow(){
+ flow?.closeWords?.()
  closePeek243();clearTimeout(flow?.repaint243)
  resetHits()
  if(!flow)return
@@ -1586,6 +1619,282 @@ function revealMark(){
  requestAnimationFrame(()=>{if(pin.isConnected)openPin(pin,current.marks.find(m=>m.id===+pin.dataset.mid))})
 }
 const glyphMeasure=document.createElement('canvas').getContext('2d')
+
+// Reader layout and typesetting adapted from Yeeast1, LiteratureKing #9.
+function lkTypeset(node,str){
+ let i=0
+ for(const m of str.matchAll(/([\ue170\ue171])([^\ue170-\ue172]+)\ue172/g)){
+  if(m.index>i)node.append(document.createTextNode(str.slice(i,m.index)))
+  const tag=document.createElement(m[1]==='\ue170'?'sup':'sub')
+  tag.textContent=m[2]
+  node.append(tag);i=m.index+m[0].length
+ }
+ if(i<str.length)node.append(document.createTextNode(str.slice(i)))
+}
+function lkLayout(text,v,mode='auto'){
+ const W=v.width
+ const median=a=>a.length?a.sort((a,b)=>a-b)[Math.floor(a.length/2)]:10
+ const parts=[]
+ for(const t of text.items){
+  if(!t.str?.trim())continue
+  const [a,b,c,d,x,y]=pdfModule.Util.transform(v.transform,t.transform)
+  if(Math.abs(b)>Math.abs(a))continue
+  const h=Math.hypot(c,d)||t.height||10
+  parts.push({x,y,h,r:x+t.width,s:t.str.replace(/\s+/g,' ').normalize('NFC').replace(/[ﬀﬁﬂﬃﬄ]/g,m=>m.normalize('NFKC'))})
+ }
+ // Bound work on pathological pages. The caller can still show plain text.
+ if(parts.length>5000)throw Error('dense page')
+ const bodySizes=parts.filter(t=>t.s.length>=7).map(t=>t.h)
+ const em=median(bodySizes.length?bodySizes:parts.map(t=>t.h))
+ // Link small, shifted runs to a physically adjacent baseline before sorting lines.
+ const mark=/^[\p{L}\p{N}\p{M}*∗†‡§¶#⁎※●○◯✉✝✶⁺⁻+\u2212=±<>×/.,:;()[\]–—−‐‑‒\-·\s]+$/u
+ const candidates=parts.filter(t=>t.s.trim().length<=22&&mark.test(t.s.trim())&&t.h<=em*1.22)
+ const ordered=parts.slice().sort((a,b)=>a.x-b.x)
+ const shifted=new Map()
+ for(const t of candidates){
+  let best=Infinity,anchor
+  for(const a of ordered){
+   if(a.x>t.r+em*.67)break
+   if(a===t||a.r<t.x-em*.67||a.h>em*1.95)continue
+   const ratio=t.h/a.h,dy=(a.y-t.y)/a.h
+   if(ratio<.36||ratio>.91||dy<-.52||dy>.75||(dy>-.095&&dy<.14))continue
+   const gap=Math.max(a.x-t.r,t.x-a.r)/a.h
+   if(gap<-.21||gap>.52)continue
+   const score=Math.abs(gap)+Math.abs(ratio-.68)*.3+Math.abs(Math.abs(dy)-.32)*.4
+   if(score<best){best=score;anchor=a}
+  }
+  if(anchor)shifted.set(t,anchor)
+ }
+ // Include punctuation or reference ranges split into several PDF glyph runs.
+ for(let round=0;round<4;round++){
+  let changed=false
+  for(const t of candidates){
+   if(shifted.has(t)||t.s.trim().length>10)continue
+   for(const [u,a] of shifted){
+    if(Math.abs(u.y-t.y)>.09*a.h||Math.abs(t.h-u.h)>.14*a.h)continue
+    const gap=Math.max(t.x-u.r,u.x-t.r)
+    if(gap<-.1*a.h||gap>.26*a.h)continue
+    shifted.set(t,a);changed=true;break
+   }
+  }
+  if(!changed)break
+ }
+ const positions=new Map([...shifted].map(([t,a])=>[t,{y:a.y,h:a.h,tag:t.y<a.y?'sup':'sub'}]))
+ for(const [t,a] of positions){
+  t.y=a.y;t.h=a.h
+  t.s=t.s.replace(/^(\s*)(.*?)(\s*)$/,(_,l,s,r)=>l+(a.tag==='sup'?'\ue170':'\ue171')+s+'\ue172'+r)
+ }
+ const rows=[]
+ for(const t of parts.sort((a,b)=>a.y-b.y||a.x-b.x)){
+  let r=rows.at(-1)
+  if(!r||t.y-r.y>em*.46){r={y:t.y,items:[]};rows.push(r)}
+  r.items.push(t)
+ }
+ const lines=[]
+ for(const row of rows){
+  let l
+  for(const t of row.items.sort((a,b)=>a.x-b.x)){
+   const gap=l?t.x-l.r:Infinity
+   if(!l||gap>Math.max(em*.85,t.h*.75)){
+    l={...t};lines.push(l)
+   }else{
+    if(gap>.13*em&&!/^[\ue170\ue171]/.test(t.s)&&!/\s$/.test(l.s)&&!/^[\s.,;:!?)]/.test(t.s))l.s+=' '
+    l.s+=t.s;l.r=Math.max(l.r,t.r);l.h=Math.max(l.h,t.h)
+   }
+  }
+ }
+ for(const l of lines)l.s=l.s.trim()
+ const main=lines.filter(l=>l.s.length>11&&l.r-l.x>W*.13&&l.h>=em*.78&&l.h<=em*1.21)
+ let split=W/2,best=-Infinity,two=false
+ for(let i=0;i<=90;i++){
+  const x=W*(.39+i*.0025)
+  const L=main.filter(l=>l.r<=x),R=main.filter(l=>l.x>=x),cross=main.length-L.length-R.length
+  const pairs=Math.min(L.length,R.length)
+  const score=pairs-cross*.85-Math.abs(x-W/2)/W
+  if(score>best){best=score;split=x;two=pairs>=4&&pairs>cross*.8&&Math.max(...L.map(l=>l.y))>Math.min(...R.map(l=>l.y))&&Math.max(...R.map(l=>l.y))>Math.min(...L.map(l=>l.y))}
+ }
+ if(mode==='one')two=false
+ if(mode==='two'){two=true;if(best<=0)split=W/2}
+ const blocks=[]
+ function column(ls){
+  if(!ls.length)return
+  const edge=median(ls.filter(l=>l.s.length>15).map(l=>l.x))
+  const width=Math.max(...ls.map(l=>l.r))-edge
+  const gaps=ls.slice(1).map((l,i)=>l.y-ls[i].y).filter(g=>g>em*.8&&g<em*2)
+  const step=gaps.length?median(gaps):em*1.3
+  let prev,block
+  for(const l of ls){
+   const dy=prev?l.y-prev.y:0
+   const heading=l.h>em*1.13||/^(abstract|introduction|results|discussion|methods|conclusions?|references|acknowledg(e)?ments?|(?:\d+\.)*\d+\.?\s+[A-Z][^.!?]{0,65})$/i.test(l.s)
+   const tag=heading?'h3':l.h<em*.86?'small':'p'
+   const start=!prev||tag!==block.tag||dy>step*1.29||dy<step*.45||
+    (tag!=='h3'&&((l.x-edge>em*.65&&prev.x-edge<em*.6)||(prev.r-edge<width*.84&&/[.!?:。]$/.test(prev.s))||/^(?:[•●]|Fig(?:ure)?\.?\s*\d+|Table\s+\d+|\[\d+\]\s)/i.test(l.s)))||
+    (heading&&Math.abs(l.h-prev.h)>1)
+   if(start){block={tag,s:l.s};blocks.push(block)}
+   else if(/[a-z]{3,}[-\u00ad]$/i.test(block.s)&&/^[a-z]/.test(l.s)&&!/(?:single|multi|non|well|high|low|cell|protein|dose|cross|drug|anti|pre|post|time|gene|two|three)-$/i.test(block.s))block.s=block.s.slice(0,-1)+l.s
+   else block.s+=(/[-\u4e00-\u9fff]$/.test(block.s)?'':' ')+l.s
+   prev=l
+  }
+ }
+ if(!two)column(lines)
+ else{
+  let left=[],right=[],wide=[]
+  function flush(){column(left);column(right);left=[];right=[]}
+  for(const l of lines){
+   if(l.x<split&&l.r>split&&l.s.length>2){flush();wide.push(l);continue}
+   if(wide.length){column(wide);wide=[]}
+   ;(l.x>=split?right:left).push(l)
+  }
+  column(wide);flush()
+ }
+ return {blocks,two}
+}
+let lkGeometry=null
+async function lkTextView(){
+ const state=flow
+ if(!state)return
+ state.closeWords?.()
+ const panel=document.createElement('section')
+ panel.id='lkWords'
+ panel.setAttribute('role','dialog')
+ panel.setAttribute('aria-label','划词取词')
+ panel.innerHTML='<div class="lkBar" title="拖动移动，双击还原位置和大小"><b></b><button>上一页</button><button>下一页</button><button class="lkClose">关闭</button></div><article tabindex="0"></article><div class="lkGrip" title="拖动调整大小"></div>'
+ document.body.append(panel)
+ const [prev,next,close]=panel.querySelectorAll('button'), body=panel.querySelector('article')
+ let page=Number(pg)
+ const bar=panel.querySelector('.lkBar'),grip=panel.querySelector('.lkGrip')
+ function fit(rect){
+  const W=document.documentElement.clientWidth,H=document.documentElement.clientHeight
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
+  const width=clamp(rect.width,360,W-16),height=clamp(rect.height,180,H-16)
+  const left=clamp(rect.left,8,W-width-8),top=clamp(rect.top,8,H-height-8)
+  Object.assign(panel.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',right:'auto'})
+  lkGeometry={left,top,width,height}
+ }
+ function refit(){fit(lkGeometry||panel.getBoundingClientRect())}
+ refit()
+ window.addEventListener('resize',refit)
+ bar.ondblclick=e=>{
+  if(e.target.closest('button,select'))return
+  panel.removeAttribute('style');lkGeometry=null;refit()
+ }
+ for(const handle of [bar,grip]){
+  handle.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||e.target.closest('button'))return
+   e.preventDefault()
+   const r=panel.getBoundingClientRect(),x=e.clientX,y=e.clientY
+   handle.setPointerCapture(e.pointerId)
+   handle.onpointermove=m=>{
+    if(m.pointerId!==e.pointerId||!handle.hasPointerCapture(e.pointerId))return
+    const dx=m.clientX-x,dy=m.clientY-y
+    if(handle===bar)fit({left:r.left+dx,top:r.top+dy,width:r.width,height:r.height})
+    else fit({left:r.left,top:r.top,width:Math.min(r.width+dx,document.documentElement.clientWidth-r.left-8),height:Math.min(r.height+dy,document.documentElement.clientHeight-r.top-8)})
+   }
+   handle.onlostpointercapture=()=>{handle.onpointermove=null}
+  }
+ }
+ function hide(){
+  resetView()
+  panel.remove()
+  window.removeEventListener('resize',refit)
+  document.removeEventListener('keydown',escPanel)
+  delete state.closeWords
+ }
+ function escPanel(e){if(e.key==='Escape'&&!dlg.open)hide()}
+ state.closeWords=hide
+ panel.addEventListener('keydown',e=>{
+  if(e.target.closest('select')||e.ctrlKey||e.metaKey||e.altKey)return
+  if(['ArrowLeft','ArrowRight'].includes(e.key)&&getSelection().isCollapsed&&!e.shiftKey){
+   e.preventDefault()
+   show(page+(e.key==='ArrowRight'?1:-1))
+  }
+ })
+ document.addEventListener('keydown',escPanel)
+ close.onclick=hide
+ prev.onclick=()=>show(page-1)
+ next.onclick=()=>show(page+1)
+ const mode=document.createElement('select')
+ mode.setAttribute('aria-label','排版方式')
+ for(const [key,label] of [['auto','智能重排'],['one','单栏'],['two','双栏'],['pdf','原版对照'],['plain','纯文本']])mode.add(new Option(label,key))
+ bar.insertBefore(mode,prev)
+ mode.onpointerdown=e=>e.stopPropagation()
+ mode.ondblclick=e=>e.stopPropagation()
+ mode.onchange=()=>show(Number(page))
+ let version=0,ro,renderJob
+ function resetView(){version++;ro?.disconnect();ro=null;renderJob?.cancel();renderJob=null}
+ async function show(n){
+  if(!Number.isInteger(n)||n<1||n>state.pages.length)return
+  resetView()
+  const current=version,valid=()=>panel.isConnected&&version===current&&flow===state
+  page=n
+  const label=panel.querySelector('b')
+  label.textContent='第 '+n+' / '+state.pages.length+' 页'
+  prev.disabled=n<=1;next.disabled=n>=state.pages.length
+  body.scrollTop=0;body.textContent='正在读取本页…'
+  const selected=mode.value
+  if(selected!=='plain'){
+   try{
+    if(activeDoc?.id!==state.id)throw Error('no PDF')
+    const doc=await activeDoc.task.promise,source=await doc.getPage(n)
+    if(!valid())return
+    const v=source.getViewport({scale:1}),text=await source.getTextContent()
+    if(!valid())return
+    if(selected==='pdf'){
+     const wrap=document.createElement('div'),canvas=document.createElement('canvas'),layer=document.createElement('div')
+     wrap.className='lkPaper';layer.className='lkOverlay'
+     const view=source.getViewport({scale:Math.min(2,Math.sqrt(5000000/(v.width*v.height)))})
+     canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height)
+     const job=source.render({canvasContext:canvas.getContext('2d'),viewport:view})
+     renderJob=job;await job.promise
+     if(!valid())return
+     renderJob=null
+     layer.style.height=1000*v.height/v.width+'px'
+     let data={text,v}
+     if(!text.items.some(t=>t.str?.trim())){
+      try{data=await api('words',{id:state.id,page:n})}catch{}
+      if(!valid())return
+     }
+     wordsLayer(data,layer,v.width/v.height)
+     wrap.append(canvas,layer);body.replaceChildren(wrap)
+     const scale=()=>{layer.style.transform='scale('+wrap.clientWidth/1000+')'}
+     scale();ro=new ResizeObserver(scale);ro.observe(wrap)
+     if(!layer.childElementCount)label.textContent+=' · 无文字层'
+     return
+    }
+    const {blocks,two}=lkLayout(text,v,selected)
+    if(!blocks.length)throw Error('no text')
+    const frag=document.createDocumentFragment()
+    for(const item of blocks){
+     const node=document.createElement(item.tag)
+     lkTypeset(node,item.s);frag.append(node)
+    }
+    body.replaceChildren(frag)
+    label.textContent+=' · '+(two?'双栏':'单栏')
+    return
+   }catch{if(!valid())return;label.textContent+=' · 已回退纯文本'}
+  }
+  if(valid())await plain(n,valid)
+ }
+ async function plain(n,valid){
+  let text=''
+  try{
+   const data=await api('words',{id:state.id,page:n})
+   let last
+   for(const [x,y,w,h,t] of data.words){
+    const newLine=last&&(y-last.y>last.h*1.65||y<last.y-last.h)
+    if(newLine)text+='\n\n'
+    else if(text&&text.endsWith('-')&&last&&x<last.x&&/^[a-z]/.test(t))text=text.slice(0,-1)
+    else if(text)text+=' '
+    text+=t;last={x,y,h}
+   }
+  }catch{}
+  if(!valid())return
+  if(!text.trim())text=Array.from(state.pages[n-1].querySelectorAll('.textRun span'),s=>s.textContent).join(' ')
+  body.textContent=text.trim()||'本页没有可提取文字，请检查原文或 OCR 识别状态。'
+  body.scrollTop=0
+ }
+ show(Number(page))
+}
 function wordsLayer(data,layer,ratio){
  const frag=document.createDocumentFragment()
  glyphMeasure.font='100px Arial'
@@ -1638,15 +1947,6 @@ function selectParts(){
  }
  return out
 }
-let selectFrame=0
-document.addEventListener('selectionchange',()=>{
- if(!flow||selectFrame)return
- selectFrame=requestAnimationFrame(()=>{
-  selectFrame=0;if(!flow)return
-  for(let b of flow.mounted)b.querySelector('.picked')?.replaceChildren()
-  for(let part of selectParts())stripes(getBox(part.page).querySelector('.picked'),part.rect,'#558de4')
- })
-})
 area.addEventListener('copy',e=>{
  const parts=selectParts()
  if(parts.length){e.preventDefault();e.clipboardData.setData('text/plain',parts.map(p=>p.text).join('\n'))}
@@ -1710,9 +2010,13 @@ async function fillPage(state,box){
   state.host.style.setProperty('--ratio',ratio)
  }
  box.style.aspectRatio=String(ratio)
- box.innerHTML='<div class=textRun></div><div class=marks></div><div class=picked></div>'
+ box.innerHTML='<div class=textRun></div><div class=marks></div>'
  box.prepend(view)
  box.style.setProperty('--textH',1000/ratio+'px')
+ if(data.text&&!data.text.items.some(item=>item.str?.trim())){
+  try{const alt=await api('words',{id,page:n});if(alt.words?.length)data={...data,text:null,words:alt.words}}catch{}
+  if(state!==flow||!state.mounted.has(box))return
+ }
  wordsLayer(data,box.querySelector('.textRun'),ratio)
  box.querySelector('.textRun').style.transform='scale('+box.clientWidth/1000+')'
  links243(state,box,data)
@@ -1933,7 +2237,7 @@ document.addEventListener('keydown',e=>{
 
 
 
- if(!reading||dlg.open)return
+ if(!reading||dlg.open||e.target.closest?.('#lkWords'))return
 
 
 
@@ -1979,7 +2283,7 @@ async function read(n){
 
 
 
- area.innerHTML='<nav><div id=docTabs></div>'+btn('← 文献库','listing(current.id)')+(rules242().length?'<button id=openHits onclick="toggleHits()">收起命中</button><button id=notePeek242 onclick="main.classList.toggle(&quot;notesPeek&quot;)">笔记</button>':'')+'<b class=grow id=readerTitle>'+esc(d.title)+'</b>'+btn('‹','read(pg-1)')+'<input id=pageNumber style="width:63px" type=number value='+pg+' onchange="read(this.value)"> / '+d.pages+btn('›','read(pg+1)')+btn('−','resize(-15)')+'<button id=zoom243 title="恢复默认宽度" onclick="resize(94-zoom)">'+zoom+'%</button>'+btn('＋','resize(15)')+btn('跨页预览','peek243()')+'<select id=ink>'+options(['黄色','绿色','蓝色','粉色'])+'</select>'+btn('高亮','highlight()','primary')+btn('批注','highlight(true)')+btn('摘录','excerpt()')+btn('框选截图','crop()')+btn('目录与缩略图','pagePanel()')+btn('文内查找','findInside()')+'<small id=engine></small></nav><div id=sheet></div>'
+ area.innerHTML='<nav><div id=docTabs></div>'+btn('← 文献库','listing(current.id)')+(rules242().length?'<button id=openHits onclick="toggleHits()">收起命中</button><button id=notePeek242 onclick="main.classList.toggle(&quot;notesPeek&quot;)">笔记</button>':'')+'<b class=grow id=readerTitle>'+esc(d.title)+'</b>'+btn('‹','read(pg-1)')+'<input id=pageNumber style="width:63px" type=number value='+pg+' onchange="read(this.value)"> / '+d.pages+btn('›','read(pg+1)')+btn('−','resize(-15)')+'<button id=zoom243 title="恢复默认宽度" onclick="resize(94-zoom)">'+zoom+'%</button>'+btn('＋','resize(15)')+btn('划词取词','lkTextView()')+btn('跨页预览','peek243()')+'<select id=ink>'+options(['黄色','绿色','蓝色','粉色'])+'</select>'+btn('高亮','highlight()','primary')+btn('批注','highlight(true)')+btn('摘录','excerpt()')+btn('框选截图','crop()')+btn('目录与缩略图','pagePanel()')+btn('文内查找','findInside()')+'<small id=engine></small></nav><div id=sheet></div>'
 
 
 
@@ -2091,7 +2395,7 @@ async function start(){
 
 
 
- area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.3</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
+ area.innerHTML='<div class=cover><small>我的工作台　 /　 本地文献库　 V2.5.4</small><h1>文献概览</h1><div class=numbers>'+['全部文献','已有原文','缺少原文'].map((t,i)=>'<button data-index="'+i+'">'+t+'<b>'+[total,pdf,total-pdf][i]+'</b></button>').join('')+'</div><div class=row><span class=grow>原文覆盖率</span><b>'+(total?(100*pdf/total).toFixed(1)+'%':'—')+'</b></div><progress max="'+(total||1)+'" value="'+pdf+'"></progress><p class=muted>'+keys.length+' 个项目　·　'+stats.queued+' 篇等待处理</p><br>'+btn('浏览文献',"openScope('')",'primary')+' '+btn('导入 PDF','upload()')+'</div>'
 
 
 

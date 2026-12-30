@@ -1,5 +1,11 @@
 # 版本记录
 
+## 2.5.4 · Windows
+
+- 修复 PDF 拖选和复制，保留原文批注、高亮及摘录。
+- 新增「划词取词」浮窗、五种阅读模式、上下标识别和可选的 Chrome 启动参数。
+- 采用并调整 [Yeeast1 在 #9 提交的补丁及测试](https://github.com/BioPeach/LiteratureKing/issues/9)。[操作与隐私说明](docs/2.5.4.md)
+
 ## 2.5.3 · Windows
 
 - 修复分区和 IF 缺失，新增升降序、2026 预设、年度表导入和按月检查。

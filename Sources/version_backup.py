@@ -9,7 +9,7 @@ import uuid
 from contextlib import closing, ExitStack
 from pathlib import Path
 
-VERSION = '2.5.3'
+VERSION = '2.5.4'
 DATA = ('Library', 'Attachments', 'Translations', 'Inbox')
 SETTINGS = ('answer.key', 'theme-color.txt', 'column-widths.json', 'appearance.json')
 DATABASES = ('library.sqlite3', 'journal-editions.sqlite3')

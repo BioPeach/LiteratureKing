@@ -368,6 +368,20 @@ class Handler(BaseHTTPRequestHandler):
 def launch(url, *, primary=True):
  import ctypes
  ctypes.windll.kernel32.SetDllDirectoryW(None)
+ import os
+ # Opt in per launch. Keep the stock service, mutex and background jobs.
+ if '--chrome' in sys.argv or '--chrome-tab' in sys.argv:
+  for key in ('ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA'):
+   base=os.environ.get(key)
+   if not base:continue
+   chrome=Path(base)/'Google/Chrome/Application/chrome.exe'
+   if not chrome.is_file():continue
+   try:
+    arg=url if '--chrome-tab' in sys.argv else '--app='+url
+    subprocess.Popen([str(chrome),arg])
+    return
+   except OSError:
+    continue
  edge=Path(os.environ.get('ProgramFiles(x86)',''))/'Microsoft/Edge/Application/msedge.exe'
  if edge.exists():
   subprocess.Popen([str(edge),'--app='+url,'--user-data-dir='+str(ROOT/'WindowProfile'),'--no-first-run'])

@@ -6,17 +6,17 @@
 
 **Keep the papers an assistant cited, the question you asked and the reasons each paper mattered.**
 
-[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [2.5.3 upgrade notes in Chinese](docs/2.5.3.md) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
+[Windows x64 release](https://github.com/BioPeach/LiteratureKing/releases/latest) · [2.5.4 upgrade notes in Chinese](docs/2.5.4.md) · [中文](README.md) · [44-page illustrated guide in Chinese](docs/guide-zh-CN.pdf) · [Privacy](PRIVACY.md) · [AGPL-3.0](LICENSE)
 
 </div>
 
-> **Windows 2.5.3 · Changes since 2.5.2**　Fixes missing journal metrics and disruptive hook messages. Sort by impact factor and save full text from supported web pages when a PDF is unavailable. [Release notes in Chinese](docs/2.5.3.md)
+> **Windows 2.5.4 · Changes since 2.5.3**　Select text directly in PDFs or open a floating reader with five modes, including two-column reflow and superscript recognition. [Reader and Chrome options](docs/2.5.4.md)
 
 ## From a question back to the paper
 
 Find an earlier answer in your citation history, open a paper it referenced and search within its Discussion or Methods section. Review the surrounding text, jump to the page and save a note next to the evidence.
 
-| What you can do in 2.5.3 | How it works |
+| What you can do in 2.5.4 | How it works |
 | --- | --- |
 | Trace citations | Connect Codex, local ChatGPT Work sessions with command hooks, and DeepSeek Harness with its companion. One final answer creates one history entry. Local reading and searches do not add entries. |
 | Find a passage | Search original and translated titles, abstracts, individual sections, notes and indexed attachments. Review matches in context and jump to the PDF page. |
@@ -90,7 +90,7 @@ The interface and guide are in Chinese. Basic reading and search work locally wi
 
 ## macOS
 
-The 2.5.3 package is for Windows x64. The repository also includes macOS source and build instructions.
+The 2.5.4 package is for Windows x64. The repository also includes macOS source and build instructions.
 
 See the [Mac guide](docs/macos.md) for the native app, building, and transferring data.
 
@@ -114,6 +114,7 @@ LiteratureKing started with a question. Months after saving a paper, could we st
 | 24 | 2.5.1 | Cross-page selection, batch moves and favorites, reader details, unified settings and optional updates. |
 | 27 | 2.5.2 | Unified Windows taskbar identity and fixed duplicate icons. |
 | 28 | 2.5.3 | Added journal table presets, monthly release checks and IF sorting. Added full-text reflow, source tracking, institutional access and silent end-of-turn checks. |
+| 30 | 2.5.4 | Integrated [Yeeast1’s patches in #9](https://github.com/BioPeach/LiteratureKing/issues/9). Native selection, five floating reader modes, script positioning and optional Chrome launch. |
 
 ## Development
 

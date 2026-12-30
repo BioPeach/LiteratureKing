@@ -6,21 +6,21 @@
 
 **把助手引用的论文收进本地文献库，保留当时的问题和引用理由。**
 
-[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.3 升级说明](docs/2.5.3.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
+[下载 Windows x64](https://github.com/BioPeach/LiteratureKing/releases/latest)　 ·　 [2.5.4 升级说明](docs/2.5.4.md)　 ·　 [助手接入](docs/codex.md)　 ·　 [44 页图文手册](docs/guide-zh-CN.pdf)　 ·　 [隐私说明](PRIVACY.md)　 ·　 [English](README.en.md)
 
 </div>
 
-> **Windows 2.5.3 · 相比 2.5.2**　修复部分期刊分区与 IF 不显示、钩子反馈打断回答的问题。新增影响因子排序，找不到 PDF 时可归档网页全文。[查看更新说明](docs/2.5.3.md)
+> **Windows 2.5.4 · 相比 2.5.3**　修复部分 PDF 难以划词、复制的问题。新增五种取词视图，支持双栏重排、上下标识别和可选的 Chrome 启动方式。[查看用法](docs/2.5.4.md)
 
 ## 从一次提问找回原文
 
 写综述时，有时只记得当初问过什么。打开**检索足迹**，找到那次回答，就能看到引用了哪些论文、各自用来说明什么。点击题名回到文献详情，打开 PDF 后还可以在“讨论”或“方法”里查找关键词，回到原文核对。
 
-| 核心功能 | 在 2.5.3 里可以做什么 |
+| 核心功能 | 在 2.5.4 里可以做什么 |
 | --- | --- |
 | [自动入库与检索足迹](#记录为什么引用) | 按需接入 Codex、ChatGPT Work 本地会话和 DeepSeek Harness。收录最终回答实际引用的论文，尝试补齐可获取的 PDF。一次回答记一条足迹，本地查阅不计 |
 | [全文与章节检索](#从关键词回到具体段落) | 搜中英文题名、摘要、正文、笔记、附件和 PPT。限定章节，查看命中次数与上下文，点击正文命中跳转到所在页 |
-| [PDF 阅读与笔记](#让笔记和证据放在一起) | 跨页预览图表，划词高亮或批注。追加 Word 笔记和可编辑的单页 PPT，用 Markdown 写公式，实时预览 KaTeX 排版 |
+| [PDF 阅读与笔记](#让笔记和证据放在一起) | [划词取词](docs/2.5.4.md)、双栏重排、跨页预览图表、高亮和批注。追加 Word 笔记和可编辑的单页 PPT，用 Markdown 写公式，实时预览 KaTeX 排版 |
 | [智能检索与插件](#智能检索与插件) | 用自己的模型生成双语检索词，确认后在本地查找。给插件单独授权一个科研项目，允许只读检索或读取题录 |
 | [收录与整理](#收录与归类) | 拖入 PDF 核对题录，按项目和对话归类。用收藏夹整理精读清单，跨项目共用原文，审核重复条目 |
 | 引用与导出 | 单篇或批量导出，提供 9 种引文样式、10 种文件格式，含 GB/T 7714、AMA、NLM、NBIB 和 RIS |
@@ -226,6 +226,7 @@ Word 支持基础样式、表格和部分内嵌 PNG、JPEG，复杂图表与浮�
 | 12 月 24 日 | [2.5.1](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.5.1) | 跨页多选、整组移动和收藏。阅读器可切换笔记与详情，设置集中管理，软件与钩子可分别选择更新方式。 |
 | 12 月 27 日 | [2.5.2](https://github.com/BioPeach/LiteratureKing/releases/tag/v2.5.2) | 统一 Windows 启动程序、阅读窗口和快捷方式的任务栏标识，修复重复图标。感谢 [#8](https://github.com/BioPeach/LiteratureKing/issues/8) 的反馈。 |
 | 12 月 28 日 | [2.5.3](docs/2.5.3.md) | 修复空期刊表、旧题录评分缺失和结束钩子打断对话。加入 JCR 预设、月度检查、年度表导入和跨页 IF 排序。原文归档支持本地复用、PMC 网页重排、机构入口、版本升级与缺失原因。新安装默认开启软件自动更新。 |
+| 12 月 30 日 | [2.5.4](docs/2.5.4.md) | 感谢 [Yeeast1 在 #9 提交补丁与测试](https://github.com/BioPeach/LiteratureKing/issues/9)。恢复原生划词，新增五种浮窗视图、独立翻页、上下标识别和 Chrome 启动参数。修正原版对照缩放后文字层错位，适配深浅主题。 |
 
 <details>
 <summary>展开 12 月 21 日的本地迭代记录，逐版查看</summary>
